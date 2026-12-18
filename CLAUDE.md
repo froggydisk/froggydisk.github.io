@@ -412,7 +412,7 @@ dist를 임시 폴더에 복사해 측정 스크립트를 `</body>` 앞에 끼�
   dialog도 서버 렌더링이라 pagefind가 색인한다 (`data-pagefind-ignore` 걸지 말 것)
 - **영상**: `public/img/projects/<slug>.mp4` + 같은 이름 `.webp` 포스터, 960×600(16:10).
   **포스터는 반드시 첫 프레임** (다르면 재생 시작 때 화면이 튄다). 다시 만들 때는
-  `scripts/project-media/build.sh [gaze|gc|econix|flight|lens]` — puppeteer-core로 시스템 크롬을 띄워 데모를 screencast한다.
+  `scripts/project-media/build.sh [gaze|gc|econix|flight|lens|hongo]` — puppeteer-core로 시스템 크롬을 띄워 데모를 screencast한다.
   puppeteer-core는 의존성이 아니니 `npm i --no-save puppeteer-core`
 - **Moody는 영상이 없다.** 카드에 원래의 `MoodySplitView` 애니메이션을 그대로 넣는다.
   Blender로 액자를 렌더링한 영상을 넣어봤지만 저자가 이상하다고 해서 뺐다.

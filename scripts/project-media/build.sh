@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# /projects/ 카드 영상 재생성. 사용법: scripts/project-media/build.sh [gaze|gc|econix|flight|lens|wepling ...]
+# /projects/ 카드 영상 재생성. 사용법: scripts/project-media/build.sh [gaze|gc|econix|flight|lens|wepling|hongo ...]
 # 결과: public/img/projects/<slug>.mp4 + 첫 프레임 .webp 포스터
 # 필요: ffmpeg, cwebp, Google Chrome, puppeteer-core (npm i --no-save puppeteer-core)
 set -euo pipefail
@@ -17,6 +17,14 @@ encode() { # name vf slug [fps] [crf] [poster quality]
 
 for n in ${@:-gaze gc econix flight lens}; do
   case $n in
+    # Hongō는 녹화하지 않는다. gallery 저장소의 Rust 투어 영상(1920x1080, 24fps, 20초)을 16:10으로 잘라 쓴다.
+    # 은행잎이 빽빽해 crf 24면 15MB가 나온다. crf 33으로 4MB 아래에 맞췄다
+    hongo)  ffmpeg -loglevel error -y -i "${HONGO_MP4:-$HOME/Desktop/gallery/hongo/output/Hongo.mp4}" -an \
+              -vf 'crop=1728:1080,scale=960:600:flags=lanczos,fade=t=out:st=19.5:d=0.5' -c:v libx264 -preset slow \
+              -crf 33 -tune film -pix_fmt yuv420p -movflags +faststart "$HERE/hongo.mp4" \
+            && ffmpeg -loglevel error -y -i "$HERE/hongo.mp4" -frames:v 1 "$HERE/poster.png" \
+            && cwebp -quiet -q 80 "$HERE/poster.png" -o "$OUT/autumn-in-hongo.webp" \
+            && mv "$HERE/hongo.mp4" "$OUT/autumn-in-hongo.mp4" && rm "$HERE/poster.png" ;;
     # 로컬 위플링 데모 서버(기본 5180)가 있어야 하므로 명시적으로 선택할 때만 녹화한다.
     wepling) node record-demo.mjs wepling && encode 'frames-wepling/f%04d.jpg' 'setsar=1' wepling 60 16 93 ;;
     gaze)   node record-demo.mjs gaze   && encode 'frames-gaze/f%04d.jpg' 'scale=960:600' i-see-you ;;

@@ -27,6 +27,23 @@ interface Project {
 
 const projects: Project[] = [
   {
+    slug: 'autumn-in-hongo',
+    title: 'Autumn in Hongō',
+    category: '3D Walkthrough',
+    year: '2026',
+    icon: '/img/autumn-in-hongo-icon.webp',
+    video: '/img/projects/autumn-in-hongo.mp4',
+    poster: '/img/projects/autumn-in-hongo.webp',
+    body: '도쿄대 정문에서 은행나무 길을 지나 야스다 강당까지 걸어가는 가을 산책.',
+    link: { href: 'https://gallery-lime-chi.vercel.app/hongo.html', label: '데모' },
+    duties: [
+      'Blender로 정문 · 강당 외관 모델링, Rust로 은행나무와 낙엽 절차 생성',
+      'Rust → WebAssembly 워커에서 장면을 준비하고 WebGL 2 · GLSL로 렌더링',
+      '나무 흔들림에 맞춰 바람과 잎사귀 소리를 직접 합성',
+    ],
+    tags: ['Rust', 'WebAssembly', 'WebGL 2', 'GLSL', 'Blender'],
+  },
+  {
     slug: 'wepling',
     title: '위플링',
     category: 'Wedding Planner',
