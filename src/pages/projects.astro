@@ -183,7 +183,7 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 >
   <div class="pj-shell">
     <header class="pj-head">
-      <h1 class="pj-title">Projects</h1>
+      <h1 class="pj-title">Projects<span class="pj-count" aria-hidden="true">{String(projects.length).padStart(2, '0')}</span></h1>
     </header>
 
     <ul class="pj-grid">
@@ -218,7 +218,6 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
               </span>
             </span>
             <span class="pj-caption">
-              <img class="pj-icon" src={p.icon} alt="" width="36" height="36" loading="lazy" decoding="async" />
               <span class="pj-names">
                 <span class="pj-name">{p.title}</span>
                 <span class="pj-cat">{p.category}</span>
@@ -261,6 +260,12 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
               <p class="pj-sheet-cat">{p.category} · {p.year}</p>
               <h2 class="pj-sheet-title" id={`pj-${p.slug}-title`}>{p.title}</h2>
             </div>
+            {p.link && (
+              <a class="pj-cta" href={p.link.href} target="_blank" rel="noopener noreferrer">
+                {p.link.label}
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
+              </a>
+            )}
           </div>
 
           <p class="pj-sheet-text">{p.body}</p>
@@ -281,12 +286,6 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
             </div>
           </div>
 
-          {p.link && (
-            <a class="pj-cta" href={p.link.href} target="_blank" rel="noopener noreferrer">
-              {p.link.label}
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" /></svg>
-            </a>
-          )}
         </div>
       </div>
     </dialog>
@@ -373,10 +372,17 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 </script>
 
 <style>
-/* 기본 .wrapper는 본문 폭(672px)이다. 이 페이지만 카드 두 열이 들어가도록 넓힌다.
+/* 기본 .wrapper는 본문 폭(672px)이다. 이 페이지는 네비게이션 바와 같은 폭(1280px + 좌우 40px)을 써서
+   헤더와 카드의 좌우 끝을 맞춘다. 모바일 여백(22px)은 editorial.css가 둘 다 같게 준다.
    book.css의 .wrapper-wide 규칙은 책 페이지에서만 로드되므로 여기서 따로 준다. */
 :global(.wrapper.wrapper-wide) {
-  max-width: 1120px;
+  max-width: 1280px;
+}
+@media screen and (min-width: 769px) {
+  :global(.wrapper.wrapper-wide) {
+    padding-left: 40px;
+    padding-right: 40px;
+  }
 }
 :global(html.pj-lock) {
   overflow: hidden;
@@ -387,7 +393,7 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 }
 
 .pj-head {
-  margin: 5rem 0 2.5rem;
+  margin: 3.5rem 0 2.5rem;
 }
 .pj-title {
   font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem);
@@ -396,6 +402,18 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   line-height: 1.05;
   margin: 0;
   color: var(--ink);
+}
+/* 갤러리 목록 첫 페이지처럼 제목 오른쪽 위에 작품 수를 작게 붙인다. 배열 길이에서 세므로 손댈 일이 없다 */
+.pj-count {
+  margin-left: 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.3em;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--muted);
+  vertical-align: top;
+  position: relative;
+  top: 0.35em;
 }
 
 .pj-grid {
@@ -432,7 +450,9 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   aspect-ratio: 16 / 10;
   border-radius: 14px;
   overflow: hidden;
-  background: #0e0d0c;
+  /* 예전엔 #0e0d0c였다. 둥근 모서리의 반투명 가장자리 픽셀 사이로 그 검정이 비쳐
+     라이트 모드에서 카드 테두리에 가는 검은 선이 보였다. 페이지 배경색이면 비쳐도 안 보인다 */
+  background: var(--bg);
   /* 사파리가 border-radius + overflow 안에서 transform 중인 video 모서리를 잘못 자르는 것을 막는다 */
   isolation: isolate;
   box-shadow: 0 0 0 1px var(--rule);
@@ -474,10 +494,21 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   object-fit: cover;
   margin: 0;
   border-radius: 0;
-  transition: transform 0.9s cubic-bezier(0.16, 1, 0.3, 1);
+  transition:
+    transform 0.9s cubic-bezier(0.16, 1, 0.3, 1),
+    filter 0.4s ease;
 }
 .pj-card:hover .pj-video {
   transform: scale(1.035);
+}
+/* 다크 모드에서 흰 배경 영상(위플링 · econix)이 형광판처럼 튀어 다른 카드의 시선을 다 가져간다.
+   영상 전체를 조금 낮추고, 커서가 올라가거나 설명 창에서 볼 때는 원래 밝기로 돌린다 */
+:global(body[data-theme='dark']) .pj-video {
+  filter: brightness(0.86);
+}
+:global(body[data-theme='dark']) .pj-card:hover .pj-video,
+:global(body[data-theme='dark']) .pj-card:focus-visible .pj-video {
+  filter: none;
 }
 
 .pj-more {
@@ -504,42 +535,44 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   transform: none;
 }
 
+/* 작품 라벨처럼 한 줄로 둔다: 제목 — 분류 ··· 연도. 앱 아이콘은 카드에서 빼고 dialog에만 둔다
+   (아이콘 + 굵은 제목 + 회색 분류 두 줄은 앱 목록 행처럼 읽혔다) */
 .pj-caption {
   display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-top: 16px;
-}
-.pj-icon {
-  width: 36px;
-  height: 36px;
-  border-radius: 9px;
-  object-fit: cover;
-  margin: 0;
-  flex: none;
+  align-items: baseline;
+  gap: 16px;
+  margin-top: 12px;
 }
 .pj-names {
   display: flex;
-  flex-direction: column;
+  align-items: baseline;
+  gap: 0.4em;
   min-width: 0;
   flex: 1;
+  white-space: nowrap;
 }
 .pj-name {
-  font-size: 17px;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.4;
 }
 .pj-cat {
-  font-size: 13px;
+  font-size: 14px;
   color: var(--muted);
   line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pj-cat::before {
+  content: '— ';
 }
 .pj-year {
   font-family: var(--font-mono);
   font-size: 12px;
   color: var(--muted);
+  flex: none;
 }
 
 /* ---------- dialog ---------- */
@@ -548,7 +581,10 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   margin: auto;
   padding: 0;
   border: 0;
-  width: min(920px, calc(100vw - 32px));
+  /* 16:10 영상이 화면 높이의 55%를 넘지 않도록 폭을 높이에 묶는다 (88dvh × 10/16 ≈ 55dvh).
+     영상 높이만 자르면 위플링처럼 화면 위쪽에 글씨가 있는 영상이 잘리므로 창 전체를 줄인다.
+     900px 높이 노트북에서 창을 열자마자 데모 버튼까지 보인다 */
+  width: min(920px, calc(100vw - 32px), max(600px, 88dvh));
   max-width: none;
   max-height: calc(100dvh - 48px);
   border-radius: 18px;
@@ -611,7 +647,7 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 }
 
 .pj-sheet-media {
-  background: #0e0d0c;
+  background: var(--bg);
 }
 .pj-sheet-video {
   display: block;
@@ -734,11 +770,14 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   color: var(--muted);
 }
 
+/* 데모 버튼은 제목 줄 오른쪽 끝에 둔다. 창 높이가 낮으면 본문 아래 버튼은 스크롤해야 보였다 */
 .pj-cta {
   display: inline-flex;
   align-items: center;
+  align-self: center;
+  flex: none;
   gap: 8px;
-  margin-top: 2rem;
+  margin-left: auto;
   padding: 11px 20px;
   border-radius: 999px;
   background: var(--ink);
@@ -763,7 +802,7 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 
 @media screen and (max-width: 768px) {
   .pj-head {
-    margin: 3.25rem 0 2rem;
+    margin: 2.5rem 0 2rem;
   }
   .pj-grid {
     grid-template-columns: 1fr;
