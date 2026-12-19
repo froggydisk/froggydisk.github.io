@@ -58,6 +58,8 @@ const modified = bookModified(chapters, meta);
     <div class="book-front-text">
       {meta.data.subtitle && <p class="book-lede">{meta.data.subtitle}</p>}
       <p>{meta.data.description}</p>
+      {/* 읽은 기록이 있을 때만 아래 스크립트가 채우고 hidden을 푼다 */}
+      <a class="book-resume" hidden data-pagefind-ignore></a>
     </div>
   </div>
 
@@ -80,7 +82,7 @@ const modified = bookModified(chapters, meta);
         <ul class="book-part-list">
           {part.chapters.map((ch, ci) => (
             <li>
-              <a class="book-ch" href={ch.href} data-stub={ch.stub || undefined}>
+              <a class="book-ch" href={ch.href} data-ch={ch.id} data-stub={ch.stub || undefined}>
                 <span class="book-ch-num">{pi + 1}.{String(ci + 1).padStart(2, '0')}</span>
                 <span class="book-ch-title">
                   {ch.title}
@@ -94,4 +96,45 @@ const modified = bookModified(chapters, meta);
       ))}
     </nav>
   </Fragment>
+
+  {/*
+    이어 읽기. BookLayout이 장마다 남기는 기록(book-reading)을 읽어 표지에 이어 읽기 링크를 달고,
+    목차에서 한 번이라도 연 장에 표시를 붙인다. ClientRouter 스왑마다 다시 돌므로 dataset으로 멱등하게 한다
+  */}
+  <script is:inline define:vars={{ slug: meta.id, total: toc.reduce((n, p) => n + p.chapters.filter((c) => c.index > 0).length, 0) }}>
+    (() => {
+      const draw = () => {
+        const link = document.querySelector('.book-resume');
+        if (!link || link.dataset.drawn) return;
+        link.dataset.drawn = '1';
+        let r;
+        try { r = JSON.parse(localStorage.getItem('book-reading') || '{}')[slug]; } catch { return; }
+        if (!r || !r.href) return;
+        const read = new Set(r.read || []);
+        for (const a of document.querySelectorAll('.book-ch[data-ch]')) {
+          if (read.has(a.dataset.ch)) a.classList.add('is-read');
+        }
+        const done = Math.min(total, read.size);
+        link.href = r.href;
+        link.style.setProperty('--p', `${total ? Math.round((done / total) * 100) : 0}%`);
+        const t = document.createElement('span');
+        t.className = 'book-resume-text';
+        t.textContent = (r.index > 0 ? `${r.index}장부터 이어 읽기` : '이어 읽기') + ' →';
+        const ch = document.createElement('span');
+        ch.className = 'book-resume-ch';
+        ch.textContent = r.title;
+        const meta = document.createElement('span');
+        meta.className = 'book-resume-meta';
+        meta.textContent = `${total}장 중 ${done}장 읽음`;
+        const bar = document.createElement('span');
+        bar.className = 'book-resume-bar';
+        link.append(t, ch, bar, meta);
+        link.hidden = false;
+      };
+      // 이 스크립트는 본문 칸에 그려져 목차(contents 칸)보다 먼저 실행된다. 문서를 다 읽은 뒤에 돈다
+      if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', draw, { once: true });
+      else draw();
+      document.addEventListener('astro:page-load', draw);
+    })();
+  </script>
 </BookLayout>

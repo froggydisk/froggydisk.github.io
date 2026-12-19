@@ -793,3 +793,59 @@
   .book-contents .book-part:nth-of-type(6) .book-part-icon { animation-delay: -2.5s; }
   .book-contents .book-part:nth-of-type(7) .book-part-icon { animation-delay: -3s; }
 }
+
+/* ---------- 이어 읽기 (표지 페이지) ----------
+   [book]/index.astro의 인라인 스크립트가 읽은 기록이 있을 때만 채운다.
+   .book-front-text 안이라 본문 링크 규칙(클레이 밑줄)을 여기서 풀어 준다 */
+.book-front-text a.book-resume {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.25rem 0.8rem;
+  margin-top: 1.4rem;
+  padding: 0.9rem 1rem;
+  border: 1px solid var(--rule);
+  border-radius: 8px;
+  color: var(--ink);
+  text-decoration: none;
+  transition: border-color 0.18s ease;
+}
+.book-front-text a.book-resume[hidden] { display: none; }
+.book-front-text a.book-resume:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+.book-resume-text { font-size: 15px; font-weight: 600; color: var(--accent-strong); }
+.book-resume-ch {
+  grid-column: 1 / -1;
+  font-size: 14px;
+  color: var(--body);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.book-resume-meta { grid-row: 1; grid-column: 2; font-size: 12px; color: var(--muted); align-self: center; }
+.book-resume-bar {
+  grid-column: 1 / -1;
+  position: relative;
+  height: 3px;
+  margin-top: 0.4rem;
+  border-radius: 2px;
+  background: var(--rule);
+  overflow: hidden;
+}
+.book-resume-bar::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--p);
+  background: var(--accent);
+}
+/* 목차에서 한 번이라도 연 장 */
+.book-ch.is-read .book-ch-title::after {
+  content: '읽음';
+  margin-left: 0.5rem;
+  padding: 0 0.4rem;
+  border-radius: 3px;
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--accent-strong);
+  background: color-mix(in srgb, var(--accent) 14%, transparent);
+  vertical-align: 0.12em;
+}
