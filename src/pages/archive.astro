@@ -56,7 +56,7 @@ const jsonLd = pageJsonLd({
 <BaseLayout title="Archive" description={description} jsonLd={jsonLd} showStars={false} transitions wide>
   <div class="ar" data-view="card">
     <header class="ar-head">
-      <h1>Archive <span class="ar-count">{posts.length}</span></h1>
+      <h1 class="page-title">Archive<span class="ar-count page-count">{String(posts.length).padStart(2, '0')}</span></h1>
     </header>
 
     <div class="ar-tools" data-pagefind-ignore>
@@ -208,20 +208,6 @@ const jsonLd = pageJsonLd({
   }
   .ar-head h1 {
     margin: 0;
-    font-size: clamp(2.1rem, 4.6vw, 3.4rem);
-    font-weight: 600;
-    letter-spacing: -0.035em;
-    line-height: 1.1;
-    color: var(--ink);
-  }
-  .ar-count {
-    margin-left: 0.25em;
-    font-family: var(--font-mono);
-    font-size: 0.32em;
-    font-weight: 500;
-    letter-spacing: 0;
-    color: var(--muted);
-    vertical-align: 0.9em;
   }
 
   .ar-tools {

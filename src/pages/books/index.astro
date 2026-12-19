@@ -75,8 +75,7 @@ const shelfData = Object.fromEntries(
 <BaseLayout title="Books" description={description} jsonLd={jsonLd} transitions wide>
   <div class="lib">
     <header class="lib-head">
-      <h1 class="lib-title">Books</h1>
-      <span class="lib-count">{String(books.length).padStart(2, '0')}</span>
+      <h1 class="lib-title page-title">Books<span class="lib-count page-count">{String(books.length).padStart(2, '0')}</span></h1>
     </header>
 
     {books.length === 0 && <p class="lib-empty">아직 공개한 책이 없습니다.</p>}
@@ -280,7 +279,7 @@ const shelfData = Object.fromEntries(
 <style>
   /* 서재만 넓게 쓴다. 폭은 Projects와 같이 네비게이션 바(1280px + 좌우 40px)에 맞춘다.
      이 사이트는 border-box가 아니므로 max-width는 콘텐츠 폭이다 */
-  :global(body .wrapper.wrapper-wide) { max-width: 1280px; padding-left: 20px; padding-right: 20px; }
+  :global(body .wrapper.wrapper-wide) { max-width: 1280px; padding-left: 22px; padding-right: 22px; }
   @media screen and (min-width: 769px) {
     :global(body .wrapper.wrapper-wide) { padding-left: 40px; padding-right: 40px; }
   }
@@ -294,9 +293,8 @@ const shelfData = Object.fromEntries(
   .lib :global(li::before) { content: none; }
 
 
-  .lib-head { display: flex; align-items: baseline; gap: 0.7rem; margin: 2.4rem 0 2.2rem; }
-  .lib-title { margin: 0; font-size: 2.4rem; font-weight: 600; letter-spacing: -0.02em; }
-  .lib-count { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+  .lib-head { display: flex; align-items: baseline; gap: 0.7rem; margin: 2.7rem 0 2.2rem; }
+  .lib-title { margin: 0; }
 
   /* ---------- 대표 책 ---------- */
   .lib-hero {
@@ -507,8 +505,7 @@ const shelfData = Object.fromEntries(
     .lib-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   }
   @media screen and (max-width: 640px) {
-    .lib-head { margin: 1.6rem 0 1.4rem; }
-    .lib-title { font-size: 2rem; }
+    .lib-head { margin: 1.48rem 0 1.4rem; }
     .lib-hero { grid-template-columns: 112px minmax(0, 1fr); gap: 1.2rem; padding: 1.3rem; align-items: start; }
     .lib-hero-title { font-size: 1.35rem; }
     .lib-hero-sub { font-size: 14px; }

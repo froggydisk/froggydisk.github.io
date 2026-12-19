@@ -1,12 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { Icon } from 'astro-icon/components';
 import { getCollection } from 'astro:content';
 
 const posts = await getCollection('blog');
 const firstYear = posts.map((p) => p.id.slice(0, 4)).sort()[0];
 
 const description =
-  'froggydisk를 쓰는 소프트웨어 엔지니어 소개와 연락처. 개발하다 막힌 문제와 해결 과정을 기록합니다.';
+  'froggydisk를 쓰는 소프트웨어 엔지니어 소개와 링크드인. 개발하다 막힌 문제와 해결 과정을 기록합니다.';
 
 const jsonLd = {
   '@context': 'https://schema.org',
@@ -24,19 +25,72 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title="About" description={description} showStars={false} jsonLd={jsonLd}>
-  <header class="header">
-    <h1 class="header-title">About</h1>
+<BaseLayout title="About" description={description} showStars={false} jsonLd={jsonLd} wide>
+  <!-- 다른 메뉴(Archive · Books · Projects)와 같은 자리에 제목을 둔다. 본문만 읽기 폭으로 좁힌다 -->
+  <header class="ab-head">
+    <h1 class="page-title">About</h1>
   </header>
 
-  <div class="page-content">
+  <div class="page-content ab-body">
     <p>
       커브컴퍼니의 소프트웨어 엔지니어로서 QA에서 시작해 현재는 서버 인프라 구축과 AI 모델 개발을 맡아서 하고 있습니다. {firstYear}년부터 현재까지 총 {posts.length}편의 글에 걸쳐 개발 중 마주친 문제와 그 해결 과정을 기록하고 있습니다. 
     </p>
-
-    <h2>연락처</h2>
-    <ul>
-      <li><a href="https://www.linkedin.com/in/seum-kim/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
-    </ul>
   </div>
+
+  <!-- 본문 링크 규칙(클레이 밑줄)이 걸리지 않게 .page-content 밖에 둔다 -->
+  <p class="ab-links">
+    <a href="https://www.linkedin.com/in/seum-kim/" target="_blank" rel="noopener noreferrer">
+      <Icon name="ph:linkedin-logo-fill" size={20} aria-hidden="true" />
+      LinkedIn
+    </a>
+  </p>
+  <script is:inline>
+    /* 등장 움직임. 처음 상태는 JS가 붙이는 클래스에만 걸어 둔다 (JS가 없거나 움직임 줄이기면 정적) */
+    (() => {
+      const init = () => {
+        const root = document.querySelector('.ab-head');
+        if (!root || root.dataset.anim) return;
+        root.dataset.anim = '1';
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        document.body.classList.add('ab-animate');
+      };
+      init();
+      document.addEventListener('astro:page-load', init);
+    })();
+  </script>
 </BaseLayout>
+
+<style>
+  /* 다른 메뉴 페이지와 같은 폭 (헤더 1280px + 좌우 40px) */
+  :global(.wrapper.wrapper-wide) { max-width: 1280px; }
+  @media (min-width: 769px) {
+    :global(.wrapper.wrapper-wide) { padding-left: 40px; padding-right: 40px; }
+  }
+  .ab-head { padding: 3.2rem 0 2rem; }
+  .ab-head h1 { margin: 0; }
+  @media (max-width: 600px) { .ab-head { padding: 2rem 0 1.4rem; } }
+  .ab-body { max-width: var(--measure, 700px); margin-bottom: 0; }
+  .ab-links { margin: 0.2rem 0 4rem; }
+  @keyframes ab-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  :global(.ab-animate) .ab-head,
+  :global(.ab-animate) .ab-body > *,
+  :global(.ab-animate) .ab-links {
+    animation: ab-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) backwards;
+  }
+  :global(.ab-animate) .ab-body > * { animation-delay: 0.12s; }
+  :global(.ab-animate) .ab-links { animation-delay: 0.24s; }
+  .ab-links a {
+    display: inline-flex; align-items: center; gap: 0.45rem;
+    padding: 0.5rem 1rem 0.5rem 0.8rem;
+    border: 1px solid var(--rule); border-radius: 999px;
+    font-size: 0.95rem; font-weight: 500; color: var(--ink); text-decoration: none;
+    transition: border-color 0.2s, transform 0.15s;
+  }
+  .ab-links a:hover { border-color: var(--ink); }
+  .ab-links a:active { transform: scale(0.95); }
+  .ab-links a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ab-links :global(svg) { display: block; flex: none; color: #0a66c2; }
+</style>

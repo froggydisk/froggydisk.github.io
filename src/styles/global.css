@@ -16,6 +16,27 @@ body.theme-switching *::before,
 body.theme-switching *::after {
   transition: background-color 180ms ease, border-color 180ms ease, color 180ms ease;
 }
+/* 테마 전환은 View Transition으로 화면 전체를 교차 페이드한다 (Navbar.astro).
+   theme-vt는 그 동안만 html에 붙는다. editorial.css의 페이지 이동용 규칙(밀려 올라가기 ·
+   new 지연 · 헤더 old 숨김)이 그대로 걸리면 두 화면이 어긋나 겹쳐 보이므로 전부 덮는다.
+   plus-lighter + isolate는 브라우저 기본 교차 페이드와 같은 합성이다 (중간에 어두워지지 않는다) */
+@keyframes theme-vt-out { to { opacity: 0; } }
+@keyframes theme-vt-in { from { opacity: 0; } }
+html.theme-vt::view-transition-group(*) {
+  animation: none;
+}
+html.theme-vt::view-transition-image-pair(*) {
+  isolation: isolate;
+}
+html.theme-vt::view-transition-old(*) {
+  display: block;
+  animation: theme-vt-out 260ms ease both;
+  mix-blend-mode: plus-lighter;
+}
+html.theme-vt::view-transition-new(*) {
+  animation: theme-vt-in 260ms ease both;
+  mix-blend-mode: plus-lighter;
+}
 @media (prefers-reduced-motion: reduce) {
   body.theme-switching,
   body.theme-switching *,

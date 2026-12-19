@@ -183,7 +183,7 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 >
   <div class="pj-shell">
     <header class="pj-head">
-      <h1 class="pj-title">Projects<span class="pj-count" aria-hidden="true">{String(projects.length).padStart(2, '0')}</span></h1>
+      <h1 class="pj-title page-title">Projects<span class="pj-count page-count" aria-hidden="true">{String(projects.length).padStart(2, '0')}</span></h1>
     </header>
 
     <ul class="pj-grid">
@@ -291,6 +291,59 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
     </dialog>
   ))}
 </BaseLayout>
+
+<script is:inline>
+  /*
+   * 등장 움직임 (서재와 같은 방식). 처음 상태는 JS가 붙이는 클래스에만 걸어 둔다 —
+   * JS가 없거나 움직임 줄이기 설정이면 정적인 페이지가 그대로 보인다.
+   * ClientRouter 페이지라 즉시 한 번 + astro:page-load마다 돌리고, dataset으로 멱등하게 만든다.
+   */
+  (() => {
+    const init = () => {
+      const root = document.querySelector('.pj-shell');
+      if (!root || root.dataset.anim) return;
+      root.dataset.anim = '1';
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      root.classList.add('pj-animate');
+
+      // 작품 수 00 → 08
+      const count = root.querySelector('.pj-count');
+      const n = count ? parseInt(count.textContent, 10) : 0;
+      if (count && n > 0) {
+        const t0 = performance.now();
+        const tick = (now) => {
+          const k = Math.min(1, (now - t0) / 700);
+          count.textContent = String(Math.round(n * (1 - Math.pow(1 - k, 3)))).padStart(2, '0');
+          if (k < 1) requestAnimationFrame(tick);
+        };
+        count.textContent = '00';
+        requestAnimationFrame(tick);
+      }
+
+      // 카드: 한 줄 안에서는 왼쪽부터 차례로
+      if (!('IntersectionObserver' in window)) return;
+      const grid = root.querySelector('.pj-grid');
+      const cols = grid ? getComputedStyle(grid).gridTemplateColumns.split(' ').length || 1 : 1;
+      const items = root.querySelectorAll('.pj-grid > .pj-item');
+      items.forEach((el, i) => {
+        el.style.setProperty('--d', `${(i % cols) * 90}ms`);
+        el.classList.add('pj-pending');
+      });
+      const io = new IntersectionObserver(
+        (entries) =>
+          entries.forEach((e) => {
+            if (!e.isIntersecting) return;
+            e.target.classList.add('pj-in');
+            io.unobserve(e.target);
+          }),
+        { rootMargin: '0px 0px -8%' },
+      );
+      items.forEach((el) => io.observe(el));
+    };
+    init();
+    document.addEventListener('astro:page-load', init);
+  })();
+</script>
 
 <script>
   // ClientRouter가 걸린 페이지다. 모듈 스크립트는 스왑 뒤 다시 돌지 않으므로
@@ -431,27 +484,10 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 }
 
 .pj-head {
-  margin: 3.5rem 0 2.5rem;
+  margin: 3.2rem 0 2.5rem;
 }
 .pj-title {
-  font-size: clamp(2.2rem, 1.4rem + 3vw, 3.4rem);
-  font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.05;
   margin: 0;
-  color: var(--ink);
-}
-/* 갤러리 목록 첫 페이지처럼 제목 오른쪽 위에 작품 수를 작게 붙인다. 배열 길이에서 세므로 손댈 일이 없다 */
-.pj-count {
-  margin-left: 0.35em;
-  font-family: var(--font-mono);
-  font-size: 0.3em;
-  font-weight: 400;
-  letter-spacing: 0;
-  color: var(--muted);
-  vertical-align: top;
-  position: relative;
-  top: 0.35em;
 }
 
 .pj-grid {
@@ -522,6 +558,24 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 }
 .pj-item::before {
   content: none !important;
+}
+
+
+/* ---------- 등장 움직임 (JS가 .pj-animate를 붙였을 때만) ---------- */
+@keyframes pj-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes pj-card-in {
+  from { opacity: 0; transform: translateY(24px) scale(0.96); }
+  to { opacity: 1; transform: none; }
+}
+.pj-animate .pj-head { animation: pj-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.pj-animate .pj-item.pj-pending { opacity: 0; }
+/* fill은 backwards만 — 끝난 뒤 transform을 붙잡고 있으면 호버 확대와 겹친다 */
+.pj-animate .pj-item.pj-in {
+  opacity: 1;
+  animation: pj-card-in 0.75s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms) backwards;
 }
 
 .pj-card {
@@ -907,7 +961,7 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 
 @media screen and (max-width: 768px) {
   .pj-head {
-    margin: 2.5rem 0 2rem;
+    margin: 2rem 0 2rem;
   }
   .pj-grid {
     grid-template-columns: 1fr;

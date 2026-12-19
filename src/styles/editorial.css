@@ -224,6 +224,30 @@ body[data-theme="dark"] .navbar .menu .menu-link { color: var(--ink); }
 }
 .header .tags .tag:hover { color: var(--ink); }
 
+.page-title,
+.header .header-title.page-title {
+  /* 메뉴 페이지(Archive · Books · Projects · About) 제목. 네 곳이 같은 크기여야 해서 한 곳에 둔다 (2026-12) */
+  font-family: var(--font-sans);
+  font-size: clamp(2.1rem, 1.4rem + 3vw, 3.4rem);
+  font-weight: 600;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  color: var(--ink);
+}
+
+.page-title .page-count {
+  /* 제목 오른쪽 위에 붙는 개수. 두 자리(05 · 08 · 49)로 맞춘다 */
+  margin-left: 0.35em;
+  font-family: var(--font-mono);
+  font-size: 0.3em;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  vertical-align: top;
+  position: relative;
+  top: 0.35em;
+}
+
 .header .header-title {
   font-family: var(--font-sans);
   font-size: clamp(1.95rem, 1.3rem + 2.5vw, 2.8rem);
@@ -234,7 +258,7 @@ body[data-theme="dark"] .navbar .menu .menu-link { color: var(--ink); }
   color: var(--ink);
 }
 @media screen and (max-width: 768px) {
-  .header .header-title { font-size: 1.95rem; line-height: 1.2; }
+  .header .header-title:not(.page-title) { font-size: 1.95rem; line-height: 1.2; }
 }
 
 .post-meta {
