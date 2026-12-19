@@ -367,14 +367,18 @@ mark,
   padding: 15px 30px;
 }
 
+/* 다크 모드 별. 화면 전체에 고정하지 않고 첫 화면 위쪽에만 둔다 (2026-12-19).
+   커버 카드 사이로 별이 지나가며 시선을 끌었다. 아래로 갈수록 흐려져 사라진다 */
 .background {
-  position: fixed;
+  position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 100%;
+  height: 100vh;
   z-index: 0;
   pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 92%);
 }
 
 .menu {

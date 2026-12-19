@@ -196,6 +196,14 @@ npm run check    # dist 검사: sitemap 두 벌 일치·깨진 내부 링크·�
 - **Palette**: 아이보리 `#faf9f5` / 잉크 `#141413` / 클레이 액센트 `#cc785c`, 다크는 `#191816` / `#f5f3ec` / `#d9836a`
 - **Toggle**: Navbar sun/moon icon. `<button id="mode">`다 — 예전엔 `href` 없는 `<a>`라 키보드로 닿지 않았다.
   아이콘만 있는 버튼·링크(테마, GitHub)는 `aria-label`과 `:focus-visible` 테두리를 함께 둔다
+- **헤더·푸터 (2026-12 개편)**: 헤더는 왼쪽 알약 메뉴 · 가운데 사이트 이름(`FROGGYDISK`, 대문자는 CSS. O는 레코드판 모양 원(구멍 · 빛 반사 · 클레이 원반 · 연한 테, `.sh-o`, 3.6초에 한 바퀴 돈다)이고 글자 o는 font-size 0으로 남겨 둔다 — 그래서 원 크기는 em이 아니라 px다) · 오른쪽 검색·테마·GitHub.
+  검색은 `/` 또는 ⌘K로 여는 `<dialog>`이고 빌드본에서는 pagefind UI를, 개발 서버에서는 글 제목 목록으로 대신한다.
+  **pagefind 경로를 `import('/pagefind/…')` 문자열로 바로 넘기지 말 것** — Vite가 개발 서버에서 풀려다
+  Navbar 스크립트 전체가 실패해 메뉴·테마 버튼까지 죽는다. 변수로 넘긴다.
+  pagefind 스타일은 `#site-search` id로 덮는다 (Astro 범위 선택자는 `:where()`라 특이도가 0이어서 나중에 불리는 pagefind CSS에 진다).
+  푸터는 예전 기본형(편지봉투 resume · 개인정보처리방침 · 저작권)을 `.wrapper` 밖에서 헤더 폭(1280px)으로 한 줄에 펼친다.
+  2026-12에 링크 묶음형 푸터를 만들었다가 저자가 되돌렸다.
+  옛 `.menu` 규칙은 global.css에 남아 있지만 더는 걸리지 않는다
 - **Diagram Theming**: 10+ CSS variables per diagram component
 
 ### 3. Content Enhancement
@@ -403,7 +411,7 @@ dist를 임시 폴더에 복사해 측정 스크립트를 `</body>` 앞에 끼�
 
 ### 7-1. Projects 페이지 (`/projects/`)
 
-같은 크기 카드의 2열 그리드. 페이지 폭은 네비게이션 바와 같은 1280px + 좌우 40px이라 헤더와 카드 끝이 맞는다.
+같은 크기 카드를 한 줄에 넷씩 두 줄(2026-12, 1100px 아래는 2열). 넷일 때는 캡션의 분류를 이름 아래 줄로 내린다. 페이지 폭은 네비게이션 바와 같은 1280px + 좌우 40px이라 헤더와 카드 끝이 맞는다.
 제목 옆에 작품 수(`08`)가 붙고, 카드 아래 캡션은 작품 라벨처럼 한 줄이다(`제목 — 분류 ··· 연도`, 앱 아이콘은 dialog에만).
 누르면 dialog가 열리고 데모 버튼은 제목 줄 오른쪽 끝에 있다. dialog 폭은 화면 높이에 묶여 영상이 55dvh를 넘지 않는다.
 2026-12에 비대칭(대표작 폭 전체) · 묶음(Products/Experiments) · 3열 · 잡지 목차형 · 포스터형(제목을 영상 위에)을
@@ -425,7 +433,7 @@ dist를 임시 폴더에 복사해 측정 스크립트를 `</body>` 앞에 끼�
   ID 접두사(`data-uid`)를 붙인다 — 겹치면 url(#…)이 display:none 안의 첫 정의를 가리켜 채우기가 사라진다.
   카드 안 그림에는 `pointer-events: none`이 필요하다. 매 프레임 SVG를 새로 그려서 누르는 사이
   커서 밑 도형이 바뀌면 click이 성립하지 않아, 액자 위를 누르면 모달이 안 떴다.
-- **재생**: `preload="none"` + IntersectionObserver로 화면 안 카드만 `play()`.
+- **재생**: PC(`hover: hover` + `pointer: fine`)에서는 커서·포커스가 올라간 카드만 재생하고 떠나면 첫 프레임으로 되감는다 (4열이라 8개가 한 화면에 다 들어와 한꺼번에 돌았다). 터치 화면은 `preload="none"` + IntersectionObserver로 화면 안 카드만 `play()`.
   `prefers-reduced-motion`이면 포스터만. dialog가 열린 동안 뒤 카드 영상은 멈춘다
 - **폭**: `wide` prop을 쓰고 페이지 스타일에서 `.wrapper.wrapper-wide`를 1120px로 연다
   (book.css의 같은 규칙은 책 페이지에서만 로드된다)

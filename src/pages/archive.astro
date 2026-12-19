@@ -1,17 +1,49 @@
 ---
+/**
+ * 전체 글 (2026-12 개편).
+ * 카테고리 탭(커버 색 묶음과 같은 기준) · 카드/목록 전환 · 연도별 묶음 · 제목 즉석 거르기.
+ * 사이트 전체 검색은 헤더(`/`)가 맡는다. 여기 입력칸은 이 목록만 거른다.
+ */
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
-import PostItem from '../components/PostItem.astro';
-import { pageJsonLd, postSlug } from '../utils/seo';
+import { Icon } from 'astro-icon/components';
+import PostCover from '../components/PostCover.astro';
+import { familyOf, type Family } from '../utils/cover';
+import { pageJsonLd, postSlug, postDate, formatDate, parseTags } from '../utils/seo';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => {
-    const dateA = a.id.slice(0, 10);
-    const dateB = b.id.slice(0, 10);
-    return dateB.localeCompare(dateA);
-  });
+const posts = (await getCollection('blog')).sort((a, b) => b.id.slice(0, 10).localeCompare(a.id.slice(0, 10)));
 
-const description = `froggydisk 기술 블로그의 전체 글 ${posts.length}편 목록. 프론트엔드, 쿠버네티스·DevOps, ML/DL 문제 해결 기록을 검색하고 연도순으로 훑어볼 수 있습니다.`;
+const items = posts.map((p) => {
+  const tags = parseTags(p.data.tags);
+  return {
+    slug: postSlug(p.id),
+    title: p.data.title,
+    tag: tags[0],
+    tags,
+    fam: familyOf(tags[0]),
+    year: p.id.slice(0, 4),
+    date: formatDate(postDate(p.id)),
+    image: p.data.image,
+  };
+});
+
+const LABEL: Record<Family, string> = {
+  ai: 'AI',
+  ml: 'ML · 하드웨어',
+  infra: '인프라',
+  frontend: '프론트엔드',
+  data: '데이터 · 보안',
+  base: '기타',
+};
+// 글이 있는 묶음만, 많은 순. 기타는 맨 끝
+const tabs = (Object.keys(LABEL) as Family[])
+  .map((f) => ({ f, n: items.filter((i) => i.fam === f).length }))
+  .filter((t) => t.n > 0)
+  .sort((a, b) => (a.f === 'base' ? 1 : b.f === 'base' ? -1 : b.n - a.n));
+
+const years = [...new Set(items.map((i) => i.year))];
+
+const description = `froggydisk 기술 블로그의 전체 글 ${posts.length}편 목록. 프론트엔드, 쿠버네티스·DevOps, ML/DL 문제 해결 기록을 분야별·연도별로 훑어볼 수 있습니다.`;
 const jsonLd = pageJsonLd({
   type: 'CollectionPage',
   path: '/archive/',
@@ -21,85 +53,430 @@ const jsonLd = pageJsonLd({
 });
 ---
 
-<BaseLayout
-  title="Archive"
-  description={description}
-  jsonLd={jsonLd}
-  showStars={false}
-  transitions
->
-  <header class="header" style="margin-bottom: 2em;">
-    <h1 class="header-title">Archive</h1>
-  </header>
+<BaseLayout title="Archive" description={description} jsonLd={jsonLd} showStars={false} transitions wide>
+  <div class="ar" data-view="card">
+    <header class="ar-head">
+      <h1>Archive <span class="ar-count">{posts.length}</span></h1>
+    </header>
 
-  <div class="search-article">
-    <div id="search">
-      <label for="search-fallback">
-        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position:absolute; left:12px; top:12px; opacity:0.5;"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-      </label>
-      <input type="search" id="search-fallback" placeholder="Search posts..." />
+    <div class="ar-tools" data-pagefind-ignore>
+      <div class="ar-tabs" role="tablist" aria-label="분야">
+        <button type="button" class="ar-tab" role="tab" aria-selected="true" data-fam="all">전체 <span>{items.length}</span></button>
+        {tabs.map((t) => (
+          <button type="button" class="ar-tab" role="tab" aria-selected="false" data-fam={t.f}>{LABEL[t.f]} <span>{t.n}</span></button>
+        ))}
+      </div>
+      <div class="ar-right">
+        <label class="ar-filter">
+          <Icon name="lucide:search" size={15} />
+          <input type="search" placeholder="제목·태그로 거르기" aria-label="제목·태그로 거르기" />
+        </label>
+        <div class="ar-views" role="group" aria-label="보기 방식">
+          <button type="button" data-v="card" aria-pressed="true" aria-label="카드로 보기"><Icon name="lucide:layout-grid" size={16} /></button>
+          <button type="button" data-v="list" aria-pressed="false" aria-label="목록으로 보기"><Icon name="lucide:list" size={16} /></button>
+        </div>
+      </div>
     </div>
-  </div>
 
-  {posts.map((post) => <PostItem post={post} showTag />)}
+    <p class="ar-empty" hidden>맞는 글이 없습니다.</p>
+
+    {years.map((y) => {
+      const list = items.filter((i) => i.year === y);
+      return (
+        <section class="ar-year" data-year={y}>
+          <h2 class="ar-year-h"><span>{y}</span><span class="ar-year-n" data-n>{list.length}편</span></h2>
+          <div class="ar-grid">
+            {list.map((i) => (
+              <a class="ar-item" href={`/${i.slug}/`} data-fam={i.fam} data-q={`${i.title} ${i.tags.join(' ')}`.toLowerCase()}>
+                <div class="ar-cover"><PostCover slug={i.slug} tag={i.tag} image={i.image} /></div>
+                <div class="ar-text">
+                  <p class="ar-meta">{i.tag && <span class="ar-chip">{i.tag}</span>}<time>{i.date}</time></p>
+                  <h3 class="ar-title">{i.title}</h3>
+                </div>
+              </a>
+            ))}
+          </div>
+        </section>
+      );
+    })}
+  </div>
 </BaseLayout>
 
-{import.meta.env.PROD && <link href="/pagefind/pagefind-ui.css" rel="stylesheet" />}
+<script>
+  // ClientRouter 페이지라 모듈 스크립트는 한 번만 돈다. 리스너는 document에 위임하고
+  // 초기 상태 적용은 astro:page-load에서 멱등하게 다시 한다
+  const KEY = 'archive-view';
+  let fam = 'all';
+  let q = '';
 
-<script is:inline define:vars={{ isProd: import.meta.env.PROD }}>
-  function attachFallback() {
-    var fallback = document.getElementById('search-fallback');
-    if (!fallback || fallback.dataset.ready) return;
-    fallback.dataset.ready = '1';
-    fallback.addEventListener('input', function() {
-      var query = this.value.toLowerCase().trim();
-      document.querySelectorAll('.post-item').forEach(function(item) {
-        var title = item.querySelector('.post-item-title').textContent.toLowerCase();
-        var tags = (item.getAttribute('data-tags') || '').toLowerCase();
-        var hit = !query || title.includes(query) || tags.includes(query);
-        item.style.display = hit ? '' : 'none';
+  function apply() {
+    const root = document.querySelector<HTMLElement>('.ar');
+    if (!root) return;
+    let shown = 0;
+    root.querySelectorAll<HTMLElement>('.ar-year').forEach((sec) => {
+      let n = 0;
+      sec.querySelectorAll<HTMLElement>('.ar-item').forEach((it) => {
+        const ok = (fam === 'all' || it.dataset.fam === fam) && (!q || (it.dataset.q || '').includes(q));
+        it.hidden = !ok;
+        if (ok) n++;
       });
+      sec.hidden = n === 0;
+      const c = sec.querySelector<HTMLElement>('[data-n]');
+      if (c) c.textContent = `${n}편`;
+      shown += n;
+    });
+    const empty = root.querySelector<HTMLElement>('.ar-empty');
+    if (empty) empty.hidden = shown > 0;
+  }
+
+  function setView(v: string) {
+    const root = document.querySelector<HTMLElement>('.ar');
+    if (!root) return;
+    root.dataset.view = v;
+    root.querySelectorAll<HTMLElement>('.ar-views button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.v === v)));
+  }
+
+  function init() {
+    const root = document.querySelector<HTMLElement>('.ar');
+    if (!root || root.dataset.ready) return;
+    root.dataset.ready = '1';
+    fam = 'all';
+    q = '';
+    setView(localStorage.getItem(KEY) === 'list' ? 'list' : 'card');
+    // 태그 페이지처럼 #fam-infra 로 들어오면 그 탭을 연다
+    const m = location.hash.match(/^#fam-(\w+)$/);
+    if (m && root.querySelector(`.ar-tab[data-fam="${m[1]}"]`)) selectTab(m[1]);
+    reveal(root);
+  }
+
+  function selectTab(f: string) {
+    fam = f;
+    document.querySelectorAll<HTMLElement>('.ar-tab').forEach((t) => t.setAttribute('aria-selected', String(t.dataset.fam === f)));
+    apply();
+  }
+
+  // 홈과 같은 등장 애니메이션. 초기 숨김은 JS가 붙인다 (CSS에 opacity:0을 두지 않는다)
+  function reveal(root: HTMLElement) {
+    if (matchMedia('(prefers-reduced-motion: reduce)').matches || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((es) => {
+      for (const e of es) if (e.isIntersecting) { e.target.classList.add('rv-in'); io.unobserve(e.target); }
+    }, { rootMargin: '0px 0px -6%' });
+    root.querySelectorAll<HTMLElement>('.ar-item').forEach((el, i) => {
+      el.style.setProperty('--rv-d', `${(i % 3) * 0.07}s`);
+      el.classList.add('rv');
+      io.observe(el);
     });
   }
 
-  async function initSearch() {
-    var el = document.getElementById('search');
-    if (!el || el.dataset.ready) return;
-    el.dataset.ready = '1';
-    if (!isProd) {
-      attachFallback();
-      return;
+  document.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const tab = t.closest<HTMLElement>('.ar-tab');
+    if (tab) return selectTab(tab.dataset.fam || 'all');
+    const vb = t.closest<HTMLElement>('.ar-views button');
+    if (vb) {
+      localStorage.setItem(KEY, vb.dataset.v || 'card');
+      setView(vb.dataset.v || 'card');
     }
-    try {
-      await import('/pagefind/pagefind-ui.js');
-      el.innerHTML = '';
-      new PagefindUI({ element: '#search', showSubResults: true, showImages: false });
-    } catch (e) {
-      attachFallback();
-    }
-  }
-  // 뷰 트랜지션 스왑 뒤에도 새 노드에 다시 붙여야 한다.
-  // dataset.ready 플래그는 노드에 붙으므로 스왑되면 자연히 초기화된다.
-  initSearch();
-  document.addEventListener('astro:page-load', initSearch);
+  });
+  document.addEventListener('input', (e) => {
+    const t = e.target as HTMLInputElement;
+    if (!t.closest('.ar-filter')) return;
+    q = t.value.trim().toLowerCase();
+    apply();
+  });
+
+  init();
+  document.addEventListener('astro:page-load', init);
 </script>
 
 <style>
-  :global(.pagefind-ui) {
-    --pagefind-ui-scale: 0.9;
-    --pagefind-ui-primary: #6b6a63;
-    --pagefind-ui-text: #2b2a26;
-    --pagefind-ui-background: #faf9f5;
-    --pagefind-ui-border: #e3e0d8;
-    --pagefind-ui-border-width: 1px;
-    --pagefind-ui-border-radius: 5px;
-    --pagefind-ui-font: 'Pretendard Variable', Pretendard, Roboto, sans-serif;
+  :global(.wrapper.wrapper-wide) {
+    max-width: 1280px;
+  }
+  @media (min-width: 769px) {
+    :global(.wrapper.wrapper-wide) {
+      padding-left: 40px;
+      padding-right: 40px;
+    }
+  }
+  .ar {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .ar-head {
+    padding: 3.2rem 0 2rem;
+  }
+  .ar-head h1 {
+    margin: 0;
+    font-size: clamp(2.1rem, 4.6vw, 3.4rem);
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+    color: var(--ink);
+  }
+  .ar-count {
+    margin-left: 0.25em;
+    font-family: var(--font-mono);
+    font-size: 0.32em;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+    vertical-align: 0.9em;
   }
 
-  :global(body[data-theme="dark"] .pagefind-ui) {
-    --pagefind-ui-primary: #918e84;
-    --pagefind-ui-text: #dedbd0;
-    --pagefind-ui-background: #191816;
-    --pagefind-ui-border: #2d2b26;
+  .ar-tools {
+    position: sticky;
+    top: 0;
+    z-index: 5;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 20px;
+    padding: 12px 0;
+    margin-bottom: 1.6rem;
+    background: color-mix(in srgb, var(--bg) 88%, transparent);
+    backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--rule);
+  }
+  .ar-tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .ar-tab {
+    padding: 6px 13px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--body);
+    font: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.25s, color 0.25s, border-color 0.25s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .ar-tab:active,
+  .ar-views button:active {
+    transform: scale(0.93);
+  }
+  .ar-tab span {
+    margin-left: 2px;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .ar-tab:hover {
+    background: var(--bg-soft);
+    color: var(--ink);
+  }
+  .ar-tab[aria-selected='true'] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .ar-tab[aria-selected='true'] span {
+    color: inherit;
+    opacity: 0.7;
+  }
+  .ar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .ar-filter {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    height: 34px;
+    padding: 0 12px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    color: var(--muted);
+  }
+  .ar-filter:focus-within {
+    border-color: var(--accent);
+  }
+  .ar-filter input {
+    width: 150px;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    font-size: 14px;
+  }
+  .ar-views {
+    display: flex;
+    padding: 3px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+  .ar-views button {
+    display: inline-flex;
+    transition: background 0.25s, color 0.25s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+    padding: 5px 9px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .ar-views button[aria-pressed='true'] {
+    background: var(--bg-soft);
+    color: var(--ink);
+  }
+  .ar-tab:focus-visible,
+  .ar-views button:focus-visible,
+  .ar-item:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+  .ar-empty {
+    padding: 4rem 0;
+    text-align: center;
+    color: var(--muted);
+  }
+
+  .ar-year {
+    margin-bottom: 3rem;
+  }
+  .ar-year-h {
+    display: flex;
+    align-items: baseline;
+    gap: 10px;
+    margin: 0 0 1.2rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    color: var(--ink);
+  }
+  .ar-year-n {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0;
+    color: var(--muted);
+  }
+
+  /* 카드 보기 */
+  .ar-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.6rem 28px;
+  }
+  .ar-item {
+    display: block;
+    color: inherit;
+    text-decoration: none;
+  }
+  .ar-item[hidden],
+  .ar-year[hidden] {
+    display: none;
+  }
+  .ar-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0.95rem 0 0;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .ar-chip {
+    padding: 2px 9px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: var(--bg-soft);
+    color: var(--body);
+    font-size: 12px;
+  }
+  .ar-title {
+    margin: 0.55rem 0 0;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.42;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+    word-break: keep-all;
+    transition: color 0.2s;
+  }
+  .ar-item:hover .ar-title {
+    color: var(--accent-strong);
+  }
+
+  /* 목록 보기: 커버를 숨기고 한 줄씩. 날짜 · 제목 · 태그 */
+  .ar[data-view='list'] .ar-grid {
+    display: block;
+    border-top: 1px solid var(--rule);
+  }
+  .ar[data-view='list'] .ar-cover {
+    display: none;
+  }
+  .ar[data-view='list'] .ar-item {
+    border-bottom: 1px solid var(--rule);
+  }
+  .ar[data-view='list'] .ar-text {
+    display: grid;
+    grid-template-columns: 140px minmax(0, 1fr);
+    align-items: baseline;
+    gap: 16px;
+    padding: 1.05rem 0;
+  }
+  .ar[data-view='list'] .ar-meta {
+    margin: 0;
+    flex-direction: row-reverse;
+    justify-content: flex-end;
+    order: 0;
+  }
+  .ar[data-view='list'] .ar-chip {
+    display: none;
+  }
+  .ar[data-view='list'] .ar-title {
+    margin: 0;
+    font-size: 1.05rem;
+    font-weight: 500;
+  }
+
+  /* 등장 애니메이션 (rv는 JS가 붙인다) */
+  .ar :global(.rv) {
+    opacity: 0;
+    transform: translateY(22px);
+  }
+  .ar :global(.rv.rv-in) {
+    opacity: 1;
+    transform: none;
+    transition: opacity 0.7s ease-out var(--rv-d, 0s), transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0s);
+  }
+  .ar[data-view='list'] :global(.rv) {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (max-width: 960px) {
+    .ar-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .ar-head {
+      padding: 2rem 0 1.4rem;
+    }
+    .ar-tools {
+      position: static;
+    }
+    .ar-right {
+      width: 100%;
+    }
+    .ar-filter {
+      flex: 1;
+    }
+    .ar-filter input {
+      width: 100%;
+    }
+    .ar-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .ar[data-view='list'] .ar-text {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+    }
   }
 </style>

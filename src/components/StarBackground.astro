@@ -47,7 +47,8 @@
 
   function loop() {
     rafId = requestAnimationFrame(loop);
-    frame();
+    // 별은 첫 화면에만 있다. 그 아래로 내려가면 그리지 않는다
+    if (window.scrollY < window.innerHeight) frame();
   }
 
   function startLoop() {
@@ -107,9 +108,10 @@
       return new three.Points(geometry, material);
     }
 
-    starGroup.add(createStarLayer(1400, 0.003, 0.45));
-    starGroup.add(createStarLayer(500, 0.005, 0.75));
-    starGroup.add(createStarLayer(100, 0.01, 1.0));
+    // 2026-12-19에 3분의 1로 줄였다 (2,000 → 670)
+    starGroup.add(createStarLayer(470, 0.003, 0.45));
+    starGroup.add(createStarLayer(170, 0.005, 0.75));
+    starGroup.add(createStarLayer(30, 0.01, 1.0));
 
     scene.add(parallaxGroup);
     camera.position.z = 1;
@@ -188,10 +190,10 @@
     z-index: 0;
     pointer-events: none;
     opacity: 0;
+    /* 점 격자는 2026-12-19에 뺐다. 글 커버 그림과 겹쳐 화면이 어수선했다. 종이 결만 남긴다 */
     background-image:
-      radial-gradient(circle, rgba(20, 20, 19, 0.5) 1px, transparent 1.2px),
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    background-size: 24px 24px, 200px 200px;
+    background-size: 200px 200px;
     mix-blend-mode: multiply;
   }
   :global(body:not([data-theme="dark"])) .light-layer {

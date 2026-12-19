@@ -1,0 +1,127 @@
+---
+/**
+ * 글 커버. frontmatter `image`가 있으면 그 그림을, 없으면 슬러그로 추상 도형 그림을 그린다.
+ * 장식이라 스크린 리더에는 숨긴다 (제목이 바로 옆에 있다).
+ */
+import { coverShapes, W, H } from '../utils/cover';
+
+interface Props {
+  slug: string;
+  tag?: string;
+  image?: string;
+  /** 틀 비율. 목록 카드는 16/10, 글 머리는 더 납작하게 쓴다. 도형 그림은 가운데를 잘라 맞춘다 */
+  ratio?: string;
+  /** 첫 화면 그림이면 lazy로 미루지 않는다 */
+  eager?: boolean;
+}
+
+const { slug, tag, image, ratio, eager = false } = Astro.props;
+const { p, shapes } = coverShapes(slug, tag);
+// 같은 페이지에 같은 글이 두 번 나와도 필터 id가 겹치지 않게 한다
+const fid = `grain-${slug.replace(/[^a-z0-9]/gi, '')}-${Math.random().toString(36).slice(2, 7)}`;
+
+// 도형마다 떠다니는 방향·폭·주기를 다르게 준다. 단위는 SVG 사용자 좌표(1600 폭 기준)다.
+// 채운 path는 물결이라 옆으로만 흐르고, 나머지는 작은 원을 그리며 떠다닌다
+const motion = (i: number, wave: boolean) => {
+  const a = (i * 2.399) % (Math.PI * 2);
+  const amp = wave ? 0 : 10 + (i % 4) * 5;
+  const dx = wave ? (i % 2 ? 70 : -70) : Math.cos(a) * amp;
+  const dy = wave ? 0 : Math.sin(a) * amp;
+  return `--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px;--d:${(wave ? 9 : 5.5) + (i % 5) * 1.3}s;--l:${-(i * 0.9)}s`;
+};
+---
+
+<div class="cover" aria-hidden="true" data-cover style={ratio ? `aspect-ratio:${ratio}` : undefined}>
+  {image ? (
+    <img src={image} alt="" loading={eager ? 'eager' : 'lazy'} decoding="async" />
+  ) : (
+    <svg viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <filter id={fid} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />
+          <feColorMatrix type="saturate" values="0" />
+          <feComponentTransfer><feFuncA type="table" tableValues="0 0.16" /></feComponentTransfer>
+        </filter>
+      </defs>
+      <rect width={W} height={H} fill={p.bg} />
+      {shapes.map((s, i) =>
+        s.k === 'circle' ? (
+          <circle class="cv-f" style={motion(i, false)} cx={s.cx} cy={s.cy} r={s.r} fill={s.fill ?? 'none'} stroke={s.stroke} stroke-width={s.sw} />
+        ) : s.k === 'rect' ? (
+          <rect class="cv-f" style={motion(i, false)} x={s.x} y={s.y} width={s.w} height={s.h} rx={s.rx} fill={s.fill ?? 'none'} stroke={s.sw ? s.stroke : undefined} stroke-width={s.sw || undefined} />
+        ) : (
+          <path class="cv-f" style={motion(i, !!s.fill)} d={s.d} fill={s.fill ?? 'none'} stroke={s.stroke} stroke-width={s.sw} stroke-linecap="round" />
+        )
+      )}
+      <rect width={W} height={H} filter={`url(#${fid})`} />
+    </svg>
+  )}
+</div>
+
+<style>
+  .cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    border-radius: 6px;
+    background: var(--bg-soft);
+  }
+  .cover svg,
+  .cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  :global(a:hover) > .cover svg,
+  :global(a:hover) > .cover img,
+  :global(a:focus-visible) > .cover svg,
+  :global(a:focus-visible) > .cover img {
+    transform: scale(1.035);
+  }
+  /* 화면 안에 있을 때만 움직인다 (cv-on은 아래 스크립트가 붙인다).
+     map으로 그린 SVG 자식에는 스코프 속성이 안 붙어서 :global로 잡는다 */
+  .cover :global(.cv-f) {
+    animation: cv-float var(--d) ease-in-out var(--l) infinite alternate;
+    animation-play-state: paused;
+  }
+  .cover:global(.cv-on) :global(.cv-f) {
+    animation-play-state: running;
+  }
+  @keyframes cv-float {
+    from {
+      transform: translate(calc(var(--dx) * -1), calc(var(--dy) * -1));
+    }
+    to {
+      transform: translate(var(--dx), var(--dy));
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .cover svg,
+    .cover img {
+      transition: none;
+    }
+    .cover :global(.cv-f) {
+      animation: none;
+    }
+  }
+</style>
+
+<script>
+  // ClientRouter 페이지에서는 모듈 스크립트가 다시 돌지 않으므로 astro:page-load에도 건다.
+  // dataset으로 같은 커버를 두 번 관찰하지 않는다
+  function watchCovers() {
+    const covers = document.querySelectorAll<HTMLElement>('[data-cover]:not([data-cv])');
+    if (!covers.length || !('IntersectionObserver' in window)) return;
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) e.target.classList.toggle('cv-on', e.isIntersecting);
+    });
+    covers.forEach((c) => {
+      c.dataset.cv = '1';
+      io.observe(c);
+    });
+  }
+  watchCovers();
+  document.addEventListener('astro:page-load', watchCovers);
+</script>

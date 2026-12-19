@@ -23,6 +23,29 @@ export async function getStaticPaths() {
 }
 
 const { post, prev, next } = Astro.props;
+
+// 함께 읽을 글: 태그가 겹치는 글을 겹친 수 → 최신순으로 세 편. 모자라면 최신 글로 채운다
+const all = (await getCollection('blog')).filter((p) => p.id !== post.id);
+const mine = new Set(parseTags(post.data.tags));
+const scored = all
+  .map((p) => ({ p, n: parseTags(p.data.tags).filter((t) => mine.has(t)).length }))
+  .sort((a, b) => b.n - a.n || b.p.id.localeCompare(a.p.id));
+const related = scored.slice(0, 3).map(({ p }) => ({
+  slug: postSlug(p.id),
+  title: p.data.title,
+  tag: parseTags(p.data.tags)[0],
+  date: postDate(p.id),
+  image: p.data.image,
+}));
+
+// 읽는 시간: 한국어 본문 기준 분당 약 600자. 코드블록·JSX·마크업은 뺀다
+const plain = (post.body ?? '')
+  .replace(/```[\s\S]*?```/g, '')
+  .replace(/^(import|export) .*$/gm, '')
+  .replace(/<[^>]+>/g, '')
+  .replace(/[#*`>|\-]/g, '')
+  .replace(/\s+/g, '');
+const minutes = Math.max(1, Math.round(plain.length / 600));
 const { Content } = await render(post);
 
 const slug = postSlug(post.id);
@@ -45,6 +68,9 @@ const description = post.data.description?.trim() || excerpt(post.body ?? '');
   use_math={post.data.use_math}
   prev={prev}
   next={next}
+  related={related}
+  minutes={minutes}
+  slug={slug}
   sourcePath={post.filePath}
 >
   <Content />

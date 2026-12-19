@@ -11,6 +11,7 @@ import rehypeSlug from 'rehype-slug';
 import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeRaw from 'rehype-raw';
 import rehypeImageAttrs from './src/plugins/rehype-image-attrs.mjs';
+import rehypeStripHeadingMark from './src/plugins/rehype-strip-heading-mark.mjs';
 import devEditor from './src/integrations/dev-editor.mjs';
 import { isStubFile } from './src/utils/stub.mjs';
 
@@ -251,6 +252,8 @@ export default defineConfig({
       remarkPlugins: [remarkMath],
       rehypePlugins: [
         rehypeSlug,
+        // id가 정해진 뒤에 `▍` 표시를 뗀다. 순서를 바꾸면 #앵커가 깨진다
+        rehypeStripHeadingMark,
         // 앵커는 마우스용 장식이다. 이름 없는 링크로 읽히지 않게 보조기술과 탭 순서에서 뺀다
         [
           rehypeAutolinkHeadings,

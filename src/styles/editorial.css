@@ -646,22 +646,66 @@ body[data-theme="dark"] .toc-nav .toc-list .toc-item a.active {
   font-weight: 500;
 }
 .toc-nav .toc-list .toc-item.toc-h3 a { padding-left: 0.8rem; font-size: 12px; }
+
+/* 글 페이지 목차 (2026-12): h2 번호 + 왼쪽 세로선, 읽는 곳은 클레이 막대 */
+.toc-sidebar:not(.toc-inline) .toc-list { border-left: 1px solid var(--rule); }
+.toc-sidebar:not(.toc-inline) .toc-list .toc-item a {
+  display: flex;
+  gap: 8px;
+  margin-left: -1px;
+  padding-left: 12px;
+  border-left: 2px solid transparent;
+  transition: color 0.2s, border-color 0.2s;
+}
+.toc-sidebar:not(.toc-inline) .toc-list .toc-item.toc-h3 a { padding-left: 32px; }
+.toc-sidebar:not(.toc-inline) .toc-list .toc-item a.active,
+body[data-theme="dark"] .toc-sidebar:not(.toc-inline) .toc-list .toc-item a.active {
+  border-left: 2px solid var(--accent);
+}
+.toc-num {
+  flex: none;
+  width: 14px;
+  font-family: var(--font-mono);
+  font-size: 10.5px;
+  line-height: 1.9;
+  color: var(--muted);
+  opacity: 0.7;
+}
+a.active .toc-num { color: var(--accent-strong); opacity: 1; }
 body[data-theme="dark"] .toc-nav .toc-title { border-bottom-color: var(--rule); }
 body[data-theme="dark"] .toc-nav .toc-list .toc-item a { border-left: 0; }
 
+/* 푸터: 헤더와 같은 폭에 한 줄로 펼친다 (2026-12). 왼쪽 저작권, 오른쪽 링크 */
 .footer {
-  margin-top: 5em;
-  margin-bottom: 2em;
-  padding-top: 0;
-  border-top: 0;
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: row-reverse;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.6rem 2rem;
+  max-width: 1280px;
+  margin: 6rem auto 0;
+  padding: 1.6rem 40px 2rem;
+  /* border-top은 padding까지 그어 헤더 글자선보다 40px씩 넘친다. 선을 콘텐츠 폭에만 깐다 */
+  background: linear-gradient(var(--rule), var(--rule)) 40px 0 / calc(100% - 80px) 1px no-repeat;
+  text-align: left;
 }
 @media screen and (max-width: 768px) {
-  .footer { margin-top: 3em; }
+  .footer {
+    flex-direction: column-reverse;
+    align-items: flex-start;
+    margin-top: 4rem;
+    padding: 1.4rem 22px 1.8rem;
+    background-position: 22px 0;
+    background-size: calc(100% - 44px) 1px;
+  }
 }
 .footer-row {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: wrap;
   gap: 0.15rem 0.7rem;
 }
@@ -697,7 +741,7 @@ body[data-theme="dark"] .footer span.footer_item,
 body[data-theme="dark"] .footer a.footer_item:not(:last-child) { color: var(--muted); }
 .footer .footer_copyright {
   display: block;
-  margin-top: 0.5rem;
+  margin-top: 0;
   font-size: 12.5px;
   color: var(--muted);
   opacity: 1;

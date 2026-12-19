@@ -1,16 +1,31 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import PostCover from '../components/PostCover.astro';
 import { getCollection } from 'astro:content';
-import PostItem from '../components/PostItem.astro';
+import { postSlug, postDate, formatDate, parseTags, excerpt } from '../utils/seo';
+import { bookHref, bookOf } from '../utils/book';
 
-const posts = (await getCollection('blog'))
-  .sort((a, b) => {
-    const dateA = a.id.slice(0, 10);
-    const dateB = b.id.slice(0, 10);
-    return dateB.localeCompare(dateA);
-  });
+const posts = (await getCollection('blog')).sort((a, b) => b.id.slice(0, 10).localeCompare(a.id.slice(0, 10)));
 
-const recentPosts = posts.slice(0, 8);
+const card = (post: (typeof posts)[number], len = 120) => ({
+  href: `/${postSlug(post.id)}/`,
+  slug: postSlug(post.id),
+  title: post.data.title,
+  tag: parseTags(post.data.tags)[0],
+  date: formatDate(postDate(post.id)),
+  image: post.data.image,
+  summary: post.data.description?.trim() || excerpt(post.body ?? '', len),
+});
+
+const [lead, ...rest] = posts.map((p) => card(p, 150));
+const side = rest.slice(0, 3);
+const more = rest.slice(3, 9);
+
+const books = (await getCollection('bookMeta'))
+  .filter((b) => !b.data.sample)
+  .sort((a, b) => +new Date(String(b.data.published)) - +new Date(String(a.data.published)));
+const chapterCount = (await getCollection('book')).filter((c) => !c.data.draft);
+const countOf = (id: string) => chapterCount.filter((c) => bookOf(c.id) === id).length;
 
 const description =
   'froggydisk의 기술 블로그. React Native·Next.js 프론트엔드, 쿠버네티스·CI/CD 인프라, ' +
@@ -27,240 +42,369 @@ const jsonLd = {
 };
 ---
 
-<BaseLayout title="프론트엔드·인프라·ML 기술 블로그" description={description} jsonLd={jsonLd} transitions>
-  <div class="author">
-    <video class="author-avatar" src="/img/profile.mp4" autoplay loop muted playsinline></video>
-    <h1 class="author-name"><span class="masked-name" data-masked-heading>./workspace</span></h1>
-    <div class="content">
-      <p class="content__text">$ whoami</p>
-      <div class="content__list">
-        <p class="content__list__item">"froggy_disk"</p>
-        <p class="content__list__item">"frontend"</p>
-        <p class="content__list__item">"ML/DL"</p>
-        <p class="content__list__item">"devops"</p>
-      </div>
+<BaseLayout title="" description={description} jsonLd={jsonLd} transitions wide>
+  <div class="hm">
+    <section class="hm-intro">
+      <h1 class="hm-title"><span class="hm-line"><span style="--i:0">만들면서 부딪힌 문제와</span></span><br /><span class="hm-line"><span style="--i:1">풀어 간 과정을 기록합니다</span></span></h1>
+    </section>
+
+    <div class="hm-bar" data-rv>
+      <h2>최신 글</h2>
+      <span>{lead.date}</span>
     </div>
+
+    <section class="hm-lead">
+      <a class="hm-feature" data-rv href={lead.href}>
+        <PostCover slug={lead.slug} tag={lead.tag} image={lead.image} />
+        <p class="hm-meta">{lead.tag && <span class="hm-chip">{lead.tag}</span>}<span>{lead.date}</span></p>
+        <h3 class="hm-feature-title">{lead.title}</h3>
+        <p class="hm-summary">{lead.summary}</p>
+      </a>
+
+      <div class="hm-side">
+        {side.map((c) => (
+          <a class="hm-row" data-rv href={c.href}>
+            <div class="hm-row-text">
+              <p class="hm-meta">{c.tag && <span class="hm-chip">{c.tag}</span>}<span>{c.date}</span></p>
+              <h3 class="hm-row-title">{c.title}</h3>
+            </div>
+            <PostCover slug={c.slug} tag={c.tag} image={c.image} />
+          </a>
+        ))}
+      </div>
+    </section>
+
+    <div class="hm-bar" data-rv>
+      <h2>더 읽을 글</h2>
+      <a href="/archive/">전체 글 보기 <span aria-hidden="true">→</span></a>
+    </div>
+
+    <section class="hm-grid">
+      {more.map((c) => (
+        <a class="hm-card" data-rv href={c.href}>
+          <PostCover slug={c.slug} tag={c.tag} image={c.image} />
+          <p class="hm-meta">{c.tag && <span class="hm-chip">{c.tag}</span>}<span>{c.date}</span></p>
+          <h3 class="hm-card-title">{c.title}</h3>
+        </a>
+      ))}
+    </section>
+
+    <div class="hm-bar" data-rv>
+      <h2>서재</h2>
+      <a href="/books/">서재 가기 <span aria-hidden="true">→</span></a>
+    </div>
+
+    <section class="hm-shelf">
+      {books.map((b) => (
+        <a class="hm-book" data-rv href={bookHref(b.id)}>
+          <div class="hm-book-cover">
+            {b.data.cover ? <img src={b.data.cover} alt="" loading="lazy" decoding="async" /> : <span>{b.data.title}</span>}
+          </div>
+          <h3 class="hm-book-title">{b.data.title}</h3>
+          <p class="hm-book-meta">{countOf(b.id)}장{b.data.status === 'writing' ? ' · 연재 중' : ''}</p>
+        </a>
+      ))}
+    </section>
   </div>
-
-  <h2 class="posts-item-note">Recent Posts</h2>
-  {recentPosts.map((post) => <PostItem post={post} level={3} />)}
-  <a class="posts-more" href="/archive/">전체 글 {posts.length}편 보기 →</a>
-  <style>
-    /* 제목 순서(h1 다음 h2) 때문에 h4에서 h2로 바꿨다. .page-content h2의 크기·여백이
-       걸리지 않게 h4일 때 값을 그대로 둔다 */
-    .posts-item-note {
-      font-size: 1.05rem;
-      line-height: inherit;
-      margin-top: 2.1rem;
-    }
-    :global(html) {
-      overflow: hidden;
-    }
-    :global(body > .wrapper) {
-      display: flex;
-      flex-direction: column;
-      height: calc(100vh - 76px);
-      height: calc(100dvh - 76px);
-      overflow-y: auto;
-      -webkit-overflow-scrolling: touch;
-      scrollbar-width: none;
-    }
-    @media screen and (max-width: 768px) {
-      :global(body > .wrapper) {
-        height: 100vh;
-        height: 100dvh;
-      }
-    }
-    :global(body > .wrapper)::-webkit-scrollbar {
-      display: none;
-    }
-    :global(.wrapper > .page-content) {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      margin-bottom: 0;
-    }
-    .author-name {
-      margin-top: 0;
-    }
-    .author {
-      margin-top: auto;
-      margin-bottom: 1.5rem;
-      padding-top: 2rem;
-    }
-    @media screen and (max-width: 768px) {
-      .author {
-        padding-top: 60px;
-      }
-    }
-    :global(.post-item:last-of-type) {
-      margin-bottom: auto;
-    }
-    :global(.footer) {
-      flex-shrink: 0;
-    }
-  </style>
-
-  <style>
-    /* reactbits "Masked Heading" 방식: 글자 모양으로 클립된 채움이 천천히 흐르고 커서에 반응 */
-    .masked-name {
-      --mask-ink: var(--ink);
-      --mask-a: #8b7062;
-      --mask-b: #a8907e;
-      display: inline-block;
-      background-image: linear-gradient(
-        112deg,
-        var(--mask-ink) 0%,
-        var(--mask-ink) 30%,
-        var(--mask-a) 44%,
-        var(--mask-b) 51%,
-        var(--mask-a) 58%,
-        var(--mask-ink) 72%,
-        var(--mask-ink) 100%
-      );
-      background-size: 260% 260%;
-      background-position: 50% 50%;
-      background-repeat: no-repeat;
-      will-change: background-position;
-    }
-    :global(body[data-theme="dark"]) .masked-name {
-      --mask-a: #b6a293;
-      --mask-b: #d3c3b3;
-    }
-    @supports ((-webkit-background-clip: text) or (background-clip: text)) {
-      .masked-name {
-        -webkit-background-clip: text;
-        background-clip: text;
-        -webkit-text-fill-color: transparent;
-      }
-    }
-    /* reactbits "Fold Text": 글자마다 위쪽 힌지를 축으로 접혀 있다가 펴진다 */
-    .fold-seg {
-      display: inline-block;
-      perspective: 700px;
-      transform-style: preserve-3d;
-    }
-    .fold-piece {
-      display: inline-block;
-      transform-origin: 50% 0%;
-      backface-visibility: hidden;
-      animation: fold-in 0.65s cubic-bezier(0.215, 0.61, 0.355, 1) var(--fold-delay, 0s) both;
-    }
-    @keyframes fold-in {
-      from {
-        opacity: 0;
-        transform: rotateX(-92deg);
-      }
-      to {
-        opacity: 1;
-        transform: rotateX(0deg);
-      }
-    }
-    @media (prefers-reduced-motion: reduce) {
-      .fold-piece {
-        animation: none;
-        opacity: 1;
-        transform: none;
-      }
-    }
-  </style>
-
 </BaseLayout>
+
+<style>
+  /* 네비게이션 바와 같은 폭(1280px + 좌우 40px). book.css의 같은 규칙은 책 페이지에서만 로드된다 */
+  :global(.wrapper.wrapper-wide) {
+    max-width: 1280px;
+  }
+  @media screen and (min-width: 769px) {
+    :global(.wrapper.wrapper-wide) {
+      padding-left: 40px;
+      padding-right: 40px;
+    }
+  }
+
+  .hm {
+    padding-bottom: 6rem;
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .hm a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .hm h2,
+  .hm h3 {
+    margin: 0;
+  }
+
+  /* 머리 */
+  .hm-intro {
+    padding: 3.2rem 0 3.6rem;
+  }
+  .hm-title {
+    margin: 0;
+    font-size: clamp(2.1rem, 4.6vw, 3.7rem);
+    line-height: 1.16;
+    font-weight: 600;
+    letter-spacing: -0.035em;
+    color: var(--ink);
+  }
+
+  /* 구획 머리줄: 헤어라인 위에 라벨과 오른쪽 링크 */
+  .hm-bar {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.9rem;
+    margin: 0 0 1.6rem;
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+  .hm-bar h2 {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--ink);
+    letter-spacing: 0;
+  }
+  .hm-bar a:hover {
+    color: var(--ink);
+  }
+
+  .hm-meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .hm-chip {
+    padding: 2px 9px;
+    border-radius: 999px;
+    background: var(--bg-soft);
+    border: 1px solid var(--rule);
+    color: var(--body);
+    font-size: 0.74rem;
+  }
+
+  /* 대표 글 + 옆 목록 */
+  .hm-lead {
+    display: grid;
+    grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
+    gap: 48px;
+    margin-bottom: 4.5rem;
+  }
+  .hm-feature .hm-meta {
+    margin-top: 1.1rem;
+  }
+  .hm-feature-title {
+    margin-top: 0.7rem !important;
+    font-size: clamp(1.6rem, 2.6vw, 2.15rem);
+    line-height: 1.25;
+    font-weight: 600;
+    letter-spacing: -0.025em;
+    color: var(--ink);
+  }
+  .hm-summary {
+    margin: 0.8rem 0 0;
+    font-size: 1rem;
+    line-height: 1.7;
+    color: var(--body);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .hm-side {
+    display: flex;
+    flex-direction: column;
+  }
+  .hm-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 150px;
+    gap: 20px;
+    align-items: start;
+    padding: 1.3rem 0;
+    border-bottom: 1px solid var(--rule);
+  }
+  .hm-row:first-child {
+    padding-top: 0;
+  }
+  .hm-row-title {
+    margin-top: 0.55rem !important;
+    font-size: 1.12rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  /* 카드 격자 */
+  .hm-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 44px 32px;
+    margin-bottom: 4.5rem;
+  }
+  .hm-card .hm-meta {
+    margin-top: 0.95rem;
+  }
+  .hm-card-title {
+    margin-top: 0.55rem !important;
+    font-size: 1.15rem;
+    line-height: 1.4;
+    font-weight: 600;
+    letter-spacing: -0.015em;
+    color: var(--ink);
+  }
+
+  .hm-feature:hover .hm-feature-title,
+  .hm-row:hover .hm-row-title,
+  .hm-card:hover .hm-card-title {
+    color: var(--accent-strong);
+  }
+  .hm-feature-title,
+  .hm-row-title,
+  .hm-card-title {
+    transition: color 0.2s;
+  }
+
+  /* 서재 */
+  .hm-shelf {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 32px;
+  }
+  .hm-book-cover {
+    aspect-ratio: 1 / 1.414;
+    overflow: hidden;
+    border-radius: 4px;
+    background: var(--bg-soft);
+    box-shadow: 0 1px 0 var(--rule);
+  }
+  .hm-book-cover img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .hm-book:hover .hm-book-cover img {
+    transform: translateY(-4px);
+  }
+  .hm-book-title {
+    margin-top: 0.85rem !important;
+    font-size: 0.98rem;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  .hm-book-meta {
+    margin: 0.25rem 0 0;
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+
+  /* 첫 화면: 제목이 줄마다 아래에서 올라오고, 이름과 부제가 뒤따라 나타난다.
+     키프레임이 끝나면 보이는 상태로 남으므로 스크립트가 없어도 내용이 가려지지 않는다 */
+  .hm-line {
+    display: inline-block;
+    overflow: hidden;
+    vertical-align: top;
+    padding-bottom: 0.06em;
+  }
+  .hm-line > span {
+    display: inline-block;
+    animation: hm-rise 1s cubic-bezier(0.16, 1, 0.3, 1) calc(0.12s + var(--i) * 0.11s) both;
+  }
+  @keyframes hm-rise {
+    from {
+      transform: translateY(105%);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes hm-fade {
+    from {
+      opacity: 0;
+      transform: translateY(8px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  /* 스크롤 등장. 숨긴 상태(.rv)는 스크립트가 붙인다 — CSS에 바로 두면 스크립트가 없을 때 영영 안 보인다 */
+  :global(.hm .rv) {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  :global(.hm .rv.rv-in) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.7s ease-out var(--rv-d, 0s),
+      transform 0.9s cubic-bezier(0.16, 1, 0.3, 1) var(--rv-d, 0s);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .hm-line > span {
+      animation: none;
+    }
+  }
+
+  @media (max-width: 960px) {
+    .hm-lead {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 32px;
+    }
+    .hm-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .hm-shelf {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 600px) {
+    .hm-intro {
+      padding: 2rem 0 2.4rem;
+    }
+    .hm-grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .hm-row {
+      grid-template-columns: minmax(0, 1fr) 108px;
+    }
+    .hm-shelf {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 22px;
+    }
+  }
+</style>
 
 <script is:inline>
   (function () {
-    var heading = document.querySelector('[data-masked-heading]');
-    if (!heading) return;
-    var hit = heading.closest('.author') || heading;
-    var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    var label = heading.textContent;
-    // span에는 aria-label을 달 수 없다(역할 없는 요소). 이름은 제목(h1)에 준다
-    (heading.closest('h1') || heading).setAttribute('aria-label', label);
-
-    var visual = document.createElement('span');
-    visual.setAttribute('aria-hidden', 'true');
-    Array.prototype.forEach.call(label, function (ch, i) {
-      var seg = document.createElement('span');
-      seg.className = 'fold-seg';
-      var piece = document.createElement('span');
-      piece.className = 'fold-piece';
-      piece.style.setProperty('--fold-delay', (i * 0.045).toFixed(3) + 's');
-      piece.textContent = ch === ' ' ? '\u00A0' : ch;
-      seg.appendChild(piece);
-      visual.appendChild(seg);
-    });
-    heading.textContent = '';
-    heading.appendChild(visual);
-
-    if (reduce) return;
-
-    var DRIFT = 14, PARALLAX = 18;
-    var x = 0, y = 0, tx = 0, ty = 0, clock = 0, last = performance.now();
-
-    // 헤딩 위치는 pointermove 마다 다시 재면 매 이벤트가 강제 레이아웃을 유발한다.
-    // 한 번 재서 캐시하고, 레이아웃이 바뀔 수 있는 시점(리사이즈·스크롤)에만 버린다.
-    var rect = null;
-    function headingRect() {
-      if (!rect) rect = heading.getBoundingClientRect();
-      return rect;
+    // 홈은 ClientRouter 페이지라 스왑 뒤에도 다시 돌아야 한다. dataset으로 멱등하게 만든다
+    function reveal() {
+      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      if (!('IntersectionObserver' in window)) return;
+      var els = document.querySelectorAll('.hm [data-rv]:not([data-rv-done])');
+      if (!els.length) return;
+      var io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) {
+          if (!e.isIntersecting) return;
+          e.target.classList.add('rv-in');
+          io.unobserve(e.target);
+        });
+      }, { rootMargin: '0px 0px -8%' });
+      els.forEach(function (el) {
+        el.dataset.rvDone = '1';
+        // 같은 줄의 형제끼리 조금씩 늦게 시작한다 (최대 5칸)
+        var sib = Array.prototype.filter.call(el.parentNode.children, function (c) { return c.hasAttribute('data-rv'); });
+        el.style.setProperty('--rv-d', Math.min(sib.indexOf(el), 5) * 0.08 + 's');
+        el.classList.add('rv');
+        io.observe(el);
+      });
     }
-    function dropRect() { rect = null; }
-    window.addEventListener('resize', dropRect);
-    window.addEventListener('scroll', dropRect, { passive: true });
-    // 홈은 .wrapper 가 실제 스크롤 컨테이너다
-    var scroller = document.querySelector('.wrapper');
-    if (scroller) scroller.addEventListener('scroll', dropRect, { passive: true });
-
-    var rafId = null;
-    var lastWritten = '';
-
-    function frame(now) {
-      rafId = requestAnimationFrame(frame);
-      var dt = Math.min(0.05, (now - last) / 1000);
-      last = now;
-      clock += dt;
-      var dx = Math.sin(clock * 0.34) * DRIFT;
-      var dy = Math.cos(clock * 0.27) * DRIFT * 0.6;
-      var ease = 1 - Math.exp(-dt / 0.18);
-      x += (tx + dx - x) * ease;
-      y += (ty + dy - y) * ease;
-      var pos = (50 + x).toFixed(2) + '% ' + (50 + y).toFixed(2) + '%';
-      // 값이 그대로면 쓰지 않는다 (불필요한 스타일 무효화 방지)
-      if (pos !== lastWritten) {
-        heading.style.backgroundPosition = pos;
-        lastWritten = pos;
-      }
-    }
-
-    function start() {
-      if (rafId !== null) return;
-      last = performance.now();
-      rafId = requestAnimationFrame(frame);
-    }
-    function stop() {
-      if (rafId === null) return;
-      cancelAnimationFrame(rafId);
-      rafId = null;
-    }
-
-    hit.addEventListener('pointermove', function (e) {
-      var r = headingRect();
-      var nx = ((e.clientX - r.left) / (r.width || 1)) * 2 - 1;
-      var ny = ((e.clientY - r.top) / (r.height || 1)) * 2 - 1;
-      tx = Math.max(-1, Math.min(1, nx)) * -PARALLAX;
-      ty = Math.max(-1, Math.min(1, ny)) * -PARALLAX;
-    });
-    hit.addEventListener('pointerleave', function () { tx = 0; ty = 0; });
-
-    // 화면에서 벗어나면 멈춘다. 보이지도 않는 텍스트를 매 프레임 다시 그릴 이유가 없다.
-    if ('IntersectionObserver' in window) {
-      new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) start();
-        else stop();
-      }).observe(heading);
-    } else {
-      start();
-    }
+    reveal();
+    document.addEventListener('astro:page-load', reveal);
   })();
 </script>

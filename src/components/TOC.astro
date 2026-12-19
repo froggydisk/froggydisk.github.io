@@ -59,12 +59,23 @@ const {
     sidebar.style.display = '';
 
     const headings = article.querySelectorAll<HTMLHeadingElement>('h2, h3');
+    // 글 페이지(떠 있는 목차)에서만 h2에 번호를 붙인다. 책은 장 번호 체계가 따로 있다
+    const numbered = !sidebar.classList.contains('toc-inline');
+    let n = 0;
     headings.forEach((h) => {
       const li = document.createElement('li');
       li.className = `toc-item toc-${h.tagName.toLowerCase()}`;
       const a = document.createElement('a');
       a.href = `#${h.id}`;
-      a.textContent = h.textContent?.replace(/^#\s*/, '') || '';
+      const text = h.textContent?.replace(/^#\s*/, '').replace(/^[▍▌]\s*/, '') || '';
+      if (numbered && h.tagName === 'H2') {
+        const num = document.createElement('span');
+        num.className = 'toc-num';
+        num.textContent = String(++n).padStart(2, '0');
+        a.append(num, text);
+      } else {
+        a.textContent = text;
+      }
       a.addEventListener('click', (e) => {
         e.preventDefault();
         h.scrollIntoView({ behavior: 'smooth' });

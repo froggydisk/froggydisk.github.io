@@ -1,5 +1,15 @@
 ---
+/**
+ * 사이트 헤더 (2026-12-19 개편).
+ * 왼쪽 알약 모양 메뉴, 가운데 사이트 이름, 오른쪽 검색·테마·GitHub.
+ *
+ * 바깥 `.navbar`는 그대로 둔다. view-transition-name, z-index:3(.wrapper 위), 폭 1280px 규칙이
+ * 여기에 걸려 있고 책 레이아웃·DiagramZoom이 그 값을 전제로 짜여 있다.
+ * 안쪽은 예전 `.menu` 클래스를 쓰지 않는다 — global.css의 옛 메뉴 규칙 수십 줄을 피하려는 것이다.
+ */
 import { Icon } from 'astro-icon/components';
+import { getCollection } from 'astro:content';
+import { postSlug } from '../utils/seo';
 
 interface Props {
   currentPath: string;
@@ -8,103 +18,659 @@ interface Props {
 const { currentPath } = Astro.props;
 
 const menus = [
-  { title: 'Home', url: '/', external: false },
-  { title: 'Archive', url: '/archive/', external: false },
-  { title: 'Books', url: '/books/', external: false },
-  { title: 'Projects', url: '/projects/', external: false },
+  { title: 'Archive', url: '/archive/' },
+  { title: 'Books', url: '/books/' },
+  { title: 'Projects', url: '/projects/' },
+  { title: 'About', url: '/about/' },
 ];
 
-// /books/ 는 하위 경로가 있으므로 접두사로 판정한다. '/' 는 완전일치여야 한다.
-const isActive = (url: string) =>
-  url === '/' ? currentPath === '/' : currentPath.startsWith(url);
+const isActive = (url: string) => currentPath.startsWith(url);
+
+// 검색 대체 목록. 개발 서버에는 pagefind 색인이 없고, 색인을 못 불러온 경우에도 제목 검색은 되게 한다
+const searchList = (await getCollection('blog'))
+  .sort((a, b) => b.id.localeCompare(a.id))
+  .map((p) => [p.data.title, `/${postSlug(p.id)}/`]);
 ---
 
 <div class="navbar" role="navigation">
-  <nav class="menu">
-    <button id="menu-toggle" class="menu-icon" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu">
-      <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 512 512">
-        <path d="M64,384H448V341.33H64Zm0-106.67H448V234.67H64ZM64,128v42.67H448V128Z" />
-      </svg>
-    </button>
-    <!-- href 없는 <a>는 탭으로 닿지 않는다. 키보드로도 켜고 끌 수 있게 버튼으로 둔다 -->
-    <button id="mode" type="button" aria-label="다크 모드 전환">
-      <Icon name="lucide:sun" class="mode-sunny" size={22} />
-      <Icon name="ph:moon" class="mode-moon" size={22} style="stroke: currentColor; stroke-width: 4px;" />
-    </button>
-    <div class="trigger" id="site-menu">
-      <div class="trigger-container">
-        {menus.map((menu) => (
-          menu.external ? (
-            <a class="menu-link" href={menu.url} target="_blank" rel="noopener">{menu.title}</a>
-          ) : (
-            <a class:list={['menu-link', { active: isActive(menu.url) }]} href={menu.url}>{menu.title}</a>
-          )
-        ))}
-        <a class="menu-link rss" href="https://github.com/froggydisk" aria-label="GitHub">
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-            <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
-          </svg>
-        </a>
-      </div>
+  <div class="sh">
+    <nav class="sh-nav" id="site-menu" aria-label="주 메뉴">
+      <span class="sh-thumb" aria-hidden="true"></span>
+      {menus.map((m) => (
+        <a class:list={['sh-pill', { active: isActive(m.url) }]} href={m.url} aria-current={isActive(m.url) ? 'page' : undefined}>{m.title}</a>
+      ))}
+    </nav>
+
+    <a class="sh-brand" href="/" aria-label="froggydisk 홈">
+      <img src="/img/profile.png" alt="" width="31" height="31" />
+      <span>fr<span class="sh-o">o</span>ggydisk</span>
+    </a>
+
+    <div class="sh-tools">
+      <button class="sh-icon sh-search-btn" type="button" data-search-open aria-label="검색 (/)">
+        <Icon name="lucide:search" size={18} />
+        <span class="sh-kbd" aria-hidden="true">/</span>
+      </button>
+      <!-- 키보드로도 닿도록 버튼으로 둔다 -->
+      <button id="mode" class="sh-icon" type="button" aria-label="다크 모드 전환">
+        <Icon name="lucide:sun" class="mode-sunny" size={18} />
+        <Icon name="lucide:moon" class="mode-moon" size={18} />
+      </button>
+      <a class="sh-icon sh-gh" href="https://github.com/froggydisk" aria-label="GitHub">
+        <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
+          <path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/>
+        </svg>
+      </a>
+      <button id="menu-toggle" class="sh-icon sh-burger" type="button" aria-label="메뉴" aria-expanded="false" aria-controls="site-menu">
+        <Icon name="lucide:menu" size={20} class="i-open" />
+        <Icon name="lucide:x" size={20} class="i-close" />
+      </button>
     </div>
-  </nav>
+  </div>
 </div>
+
+<dialog class="sx" id="site-search" aria-label="사이트 검색">
+  <div class="sx-box">
+    <div class="sx-head">
+      <span>검색</span>
+      <button type="button" class="sx-close" data-search-close aria-label="닫기"><Icon name="lucide:x" size={18} /></button>
+    </div>
+    <div id="sx-ui"></div>
+    <div class="sx-fallback" hidden>
+      <input type="search" class="sx-input" placeholder="글 제목으로 찾기" aria-label="글 제목으로 찾기" />
+      <ul class="sx-results"></ul>
+    </div>
+  </div>
+</dialog>
+<script type="application/json" id="sx-data" set:html={JSON.stringify(searchList)} />
 
 <script>
   // 리스너는 document에 한 번만 붙인다. 요소 참조를 모듈 최상단에 캡처해두면
-  // 뷰 트랜지션(책 섹션)에서 노드가 교체된 뒤 죽은 참조를 붙들고 있게 된다.
+  // 뷰 트랜지션에서 노드가 교체된 뒤 죽은 참조를 붙들고 있게 된다.
   let switchTimer: number | undefined;
+
+  function setMenu(open: boolean) {
+    document.querySelector('.navbar')?.classList.toggle('sh-open', open);
+    document.querySelector('.wrapper')?.classList.toggle('blurry', open);
+    document.getElementById('menu-toggle')?.setAttribute('aria-expanded', String(open));
+  }
+
+  // ---- 검색 ----
+  let pagefindReady: Promise<boolean> | null = null;
+
+  function loadPagefind(): Promise<boolean> {
+    if (pagefindReady) return pagefindReady;
+    pagefindReady = (async () => {
+      if (import.meta.env.DEV) return false;
+      try {
+        const css = document.createElement('link');
+        css.rel = 'stylesheet';
+        css.href = '/pagefind/pagefind-ui.css';
+        document.head.appendChild(css);
+        // 빌드 뒤에만 있는 파일이다. 문자열을 바로 넘기면 Vite가 개발 서버에서 경로를 풀려다
+        // 모듈 전체를 실패시켜 메뉴·테마 버튼까지 죽는다. 변수로 넘긴다
+        const src = '/pagefind/pagefind-ui.js';
+        await import(/* @vite-ignore */ src);
+        return true;
+      } catch {
+        return false;
+      }
+    })();
+    return pagefindReady;
+  }
+
+  function fallback(dialog: HTMLElement) {
+    const box = dialog.querySelector<HTMLElement>('.sx-fallback');
+    if (!box || box.dataset.ready) return box?.querySelector<HTMLInputElement>('input')?.focus();
+    box.dataset.ready = '1';
+    box.hidden = false;
+    const data: [string, string][] = JSON.parse(document.getElementById('sx-data')?.textContent || '[]');
+    const input = box.querySelector<HTMLInputElement>('input')!;
+    const list = box.querySelector('ul')!;
+    const render = () => {
+      const q = input.value.trim().toLowerCase();
+      const hits = data.filter(([t]) => !q || t.toLowerCase().includes(q)).slice(0, 8);
+      list.innerHTML = '';
+      for (const [t, href] of hits) {
+        const li = document.createElement('li');
+        const a = document.createElement('a');
+        a.href = href;
+        a.textContent = t;
+        li.appendChild(a);
+        list.appendChild(li);
+      }
+    };
+    input.addEventListener('input', render);
+    render();
+    input.focus();
+  }
+
+  async function openSearch() {
+    const dialog = document.getElementById('site-search') as HTMLDialogElement | null;
+    if (!dialog || dialog.open) return;
+    setMenu(false);
+    dialog.showModal();
+    const ui = dialog.querySelector<HTMLElement>('#sx-ui');
+    if (ui && !ui.dataset.ready && (await loadPagefind())) {
+      ui.dataset.ready = '1';
+      // @ts-ignore pagefind-ui.js가 전역에 올린다
+      new PagefindUI({ element: '#sx-ui', showSubResults: true, showImages: false, autofocus: true });
+      return;
+    }
+    if (ui?.dataset.ready) {
+      ui.querySelector<HTMLInputElement>('input')?.focus();
+      return;
+    }
+    fallback(dialog);
+  }
+
+  document.addEventListener('keydown', (e) => {
+    const t = e.target as HTMLElement | null;
+    const typing = t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.isContentEditable);
+    if ((e.key === '/' && !typing) || (e.key.toLowerCase() === 'k' && (e.metaKey || e.ctrlKey))) {
+      e.preventDefault();
+      openSearch();
+    }
+    if (e.key === 'Escape' && document.querySelector('.navbar.sh-open')) {
+      setMenu(false);
+      (document.getElementById('menu-toggle') as HTMLElement | null)?.focus();
+    }
+  });
 
   document.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     if (!target) return;
 
-    // 메뉴 토글
+    if (target.closest('[data-search-open]')) return void openSearch();
+    if (target.closest('[data-search-close]')) return void (document.getElementById('site-search') as HTMLDialogElement)?.close();
+    // 대화상자 바깥(배경)을 누르면 닫는다
+    if (target instanceof HTMLDialogElement && target.id === 'site-search') return target.close();
+
     if (target.closest('#menu-toggle')) {
-      const menu = document.querySelector('.menu');
-      const wrapper = document.querySelector('.wrapper');
-      const isOpen = menu?.classList.toggle('menu-open');
-      wrapper?.classList.toggle('blurry', !!isOpen);
-      target.closest('#menu-toggle')?.setAttribute('aria-expanded', String(!!isOpen));
+      setMenu(!document.querySelector('.navbar.sh-open'));
       return;
     }
 
     // 모드 전환: 리로드 없이 제자리에서 바꾼다.
-    // (예전엔 location.reload()를 했다. 속성 하나 바꾸면 되는 일에 전체 내비게이션 비용을 냈다.)
     if (target.closest('#mode')) {
       const next = localStorage.getItem('theme') === 'dark' ? 'light' : 'dark';
       localStorage.setItem('theme', next);
 
-      // 색 전환용 트랜지션은 이 순간에만 붙인다. 단, 클래스 추가와 테마 변경이
-      // 같은 tick에 일어나면 브라우저가 "트랜지션이 있던 이전 상태"를 본 적이 없어서
-      // 애니메이션이 걸리지 않는다. offsetWidth를 읽어 스타일을 한 번 확정시킨다.
+      // 클래스 추가와 테마 변경이 같은 tick이면 트랜지션이 안 걸린다. offsetWidth로 스타일을 한 번 확정한다
       document.body.classList.add('theme-switching');
       void document.body.offsetWidth;
-
       window.clearTimeout(switchTimer);
-      switchTimer = window.setTimeout(() => {
-        document.body.classList.remove('theme-switching');
-      }, 220);
+      switchTimer = window.setTimeout(() => document.body.classList.remove('theme-switching'), 220);
 
-      if (next === 'dark') {
-        document.body.setAttribute('data-theme', 'dark');
-      } else {
-        document.body.removeAttribute('data-theme');
-      }
+      if (next === 'dark') document.body.setAttribute('data-theme', 'dark');
+      else document.body.removeAttribute('data-theme');
 
-      document
-        .getElementById('theme-color-meta')
-        ?.setAttribute('content', next === 'dark' ? '#191816' : '#faf9f5');
-
+      document.getElementById('theme-color-meta')?.setAttribute('content', next === 'dark' ? '#191816' : '#faf9f5');
       // 별 배경처럼 JS로 테마에 반응해야 하는 쪽에 알린다
       document.dispatchEvent(new CustomEvent('themechange', { detail: { theme: next } }));
     }
   });
 
-  // 페이지를 넘기면 열려 있던 메뉴는 닫는다
-  document.addEventListener('astro:page-load', () => {
-    document.querySelector('.menu')?.classList.remove('menu-open');
-    document.querySelector('.wrapper')?.classList.remove('blurry');
-    document.getElementById('menu-toggle')?.setAttribute('aria-expanded', 'false');
+  // ---- 메뉴 선택 표시 ----
+  // 검은 알약(.sh-thumb) 하나가 선택된 메뉴 뒤에 깔린다. 지난 페이지에서의 자리를 sessionStorage에
+  // 적어 두었다가, 새 페이지에서 그 자리에 먼저 놓고 지금 메뉴로 미끄러뜨린다.
+  // 라우터가 없는 페이지(글 등)는 새로 로드되지만 같은 방법이 그대로 먹는다
+  const THUMB_KEY = 'nav-thumb';
+  type Box = { x: number; y: number; w: number; h: number };
+  const boxOf = (el: HTMLElement): Box => ({ x: el.offsetLeft, y: el.offsetTop, w: el.offsetWidth, h: el.offsetHeight });
+
+  function placeThumb() {
+    const nav = document.querySelector<HTMLElement>('.sh-nav');
+    const thumb = nav?.querySelector<HTMLElement>('.sh-thumb');
+    if (!nav || !thumb) return;
+    const active = nav.querySelector<HTMLElement>('.sh-pill.active');
+    const put = (b: Box, on: boolean) => {
+      thumb.style.transform = `translate(${b.x}px, ${b.y}px)`;
+      thumb.style.width = `${b.w}px`;
+      thumb.style.height = `${b.h}px`;
+      thumb.style.opacity = on ? '1' : '0';
+    };
+    let prev: Box | null = null;
+    try { prev = JSON.parse(sessionStorage.getItem(THUMB_KEY) || 'null'); } catch {}
+    const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    thumb.classList.remove('sh-thumb-anim');
+    if (active) {
+      const now = boxOf(active);
+      if (prev && !reduce) {
+        put(prev, true);
+        void thumb.offsetWidth; // 시작 자리를 확정한 뒤에 트랜지션을 켠다
+        thumb.classList.add('sh-thumb-anim');
+      }
+      put(now, true);
+      sessionStorage.setItem(THUMB_KEY, JSON.stringify(now));
+    } else {
+      // 홈처럼 선택된 메뉴가 없으면 지난 자리에서 사라진다
+      if (prev && !reduce) {
+        put(prev, true);
+        void thumb.offsetWidth;
+        thumb.classList.add('sh-thumb-anim');
+        put({ ...prev }, false);
+      } else {
+        thumb.style.opacity = '0';
+      }
+      sessionStorage.removeItem(THUMB_KEY);
+    }
+  }
+
+  // 페이지를 넘기면 열려 있던 메뉴와 검색은 닫는다
+  document.addEventListener('astro:page-load', () => { setMenu(false); placeThumb(); });
+  placeThumb();
+  window.addEventListener('resize', () => {
+    const t = document.querySelector<HTMLElement>('.sh-thumb');
+    t?.classList.remove('sh-thumb-anim');
+    const a = document.querySelector<HTMLElement>('.sh-pill.active');
+    if (t && a) {
+      t.style.transform = `translate(${a.offsetLeft}px, ${a.offsetTop}px)`;
+      t.style.width = `${a.offsetWidth}px`;
+      t.style.height = `${a.offsetHeight}px`;
+    }
   });
+  document.addEventListener('astro:before-swap', () => (document.getElementById('site-search') as HTMLDialogElement | null)?.close());
 </script>
+
+<style>
+  .sh {
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .sh-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    justify-self: center;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 650;
+    letter-spacing: -0.02em;
+  }
+  /* 가운데 놓인 이름을 로고처럼 대문자 + 자간으로 쓴다. 스크린 리더는 aria-label을 읽는다 */
+  .sh-brand span {
+    text-transform: uppercase;
+    font-size: 21px;
+    letter-spacing: 0.03em;
+    font-weight: 700;
+  }
+  /* O를 클레이색 원(디스크)으로 그린다. 글자 'o'는 font-size 0으로 남겨 복사·검색엔진에는 froggydisk로 읽힌다.
+     `.sh-brand span`(글자 크기 21px)보다 특이도가 높아야 하므로 .sh-brand를 앞에 붙인다 */
+  .sh-brand .sh-o {
+    display: inline-block;
+    /* font-size가 0이라 em을 쓰면 크기도 0이 된다. 대문자 O(21px) 크기에 맞춰 px로 준다 */
+    width: 15px;
+    height: 15px;
+    margin: 0 1px;
+    border-radius: 50%;
+    /* 레코드판: 가운데 구멍(바탕색) · 빛 반사 두 줄 · 클레이 원반 · 연한 바깥 테.
+       동심원만으로는 돌아도 티가 안 나서, 비대칭인 반사(conic)를 얹고 원반째 돌린다 */
+    background:
+      radial-gradient(circle, var(--bg) 0 1.8px, transparent 2.3px),
+      conic-gradient(
+        transparent 0deg 18deg,
+        rgba(255, 255, 255, 0.5) 38deg,
+        transparent 62deg 198deg,
+        rgba(255, 255, 255, 0.32) 218deg,
+        transparent 242deg
+      ),
+      radial-gradient(
+        circle,
+        var(--accent) 0 4.3px,
+        color-mix(in srgb, var(--accent) 58%, #fff) 4.8px
+      );
+    animation: sh-spin 3.6s linear infinite;
+    font-size: 0;
+    /* overflow를 주면 상자 아래 끝이 기준선이 된다. 없으면 크기 0 글자의 기준선을 따라 원이 아래로 처진다 */
+    overflow: hidden;
+    vertical-align: baseline;
+  }
+  /* 커서를 올리면 바늘을 올린 듯 빨리 돈다 */
+  .sh-brand:hover .sh-o {
+    animation-duration: 1.2s;
+  }
+  @keyframes sh-spin {
+    to {
+      transform: rotate(1turn);
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .sh-brand .sh-o {
+      animation: none;
+    }
+  }
+  .sh-brand img {
+    width: 31px;
+    height: 31px;
+    border-radius: 50%;
+    background: #fff;
+    object-fit: cover;
+  }
+
+  .sh-nav {
+    position: relative;
+    display: flex;
+    gap: 6px;
+    justify-self: start;
+  }
+  .sh-thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 0;
+    border-radius: 999px;
+    background: var(--ink);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .sh-thumb-anim {
+    transition:
+      transform 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      width 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      height 0.5s cubic-bezier(0.16, 1, 0.3, 1),
+      opacity 0.35s ease;
+  }
+  .sh-pill {
+    position: relative;
+    z-index: 1;
+    padding: 6px 14px;
+    border-radius: 999px;
+    border: 1px solid var(--rule);
+    color: var(--body);
+    text-decoration: none;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.3;
+    transition: background 0.2s, border-color 0.2s, color 0.35s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sh-pill:hover {
+    background: var(--bg-soft);
+    color: var(--ink);
+  }
+  /* 누르는 순간 살짝 눌린다 */
+  .sh-pill:active {
+    transform: scale(0.93);
+  }
+  /* 채우기는 뒤의 .sh-thumb가 맡는다. 알약 자체는 투명하게 둬야 미끄러지는 것이 보인다 */
+  .sh-pill.active,
+  .sh-pill.active:hover {
+    background: transparent;
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .sh-icon:active {
+    transform: scale(0.9);
+  }
+
+  .sh-tools {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    justify-self: end;
+  }
+  .sh-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    height: 34px;
+    min-width: 34px;
+    padding: 0 8px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink);
+    cursor: pointer;
+    text-decoration: none;
+    transition: background 0.2s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .sh-icon:hover {
+    background: var(--bg-soft);
+  }
+  .sh-search-btn {
+    border: 1px solid var(--rule);
+    padding: 0 8px 0 11px;
+  }
+  .sh-kbd {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    line-height: 1;
+    padding: 3px 6px;
+    border-radius: 5px;
+    background: var(--bg-soft);
+    color: var(--muted);
+  }
+  .sh-brand:focus-visible,
+  .sh-pill:focus-visible,
+  .sh-icon:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+
+  /* 테마 아이콘: 라이트에서는 달(다크로 가는 버튼), 다크에서는 해 */
+  #mode :global(.mode-sunny) {
+    display: none;
+  }
+  :global(body[data-theme='dark']) #mode :global(.mode-sunny) {
+    display: block;
+  }
+  :global(body[data-theme='dark']) #mode :global(.mode-moon) {
+    display: none;
+  }
+
+  .sh-burger,
+  .sh-burger :global(.i-close) {
+    display: none;
+  }
+
+  @media (max-width: 768px) {
+    /* 메뉴는 화면 전체 서랍(fixed)이라 격자 칸을 차지하지 않는다. 이름은 왼쪽, 도구는 오른쪽 */
+    .sh {
+      grid-template-columns: 1fr auto;
+    }
+    .sh-brand {
+      justify-self: start;
+    }
+    .sh-brand span {
+      font-size: 18px;
+    }
+    .sh-brand .sh-o {
+      width: 13px;
+      height: 13px;
+    }
+    .sh-brand img {
+      width: 28px;
+      height: 28px;
+    }
+    .sh-kbd,
+    .sh-gh {
+      display: none;
+    }
+    .sh-search-btn {
+      border: 0;
+      padding: 0 8px;
+    }
+    .sh-burger {
+      display: inline-flex;
+    }
+    .sh-nav {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      background: var(--bg);
+      opacity: 0;
+      visibility: hidden;
+      transition: opacity 0.25s, visibility 0s linear 0.25s;
+    }
+    .sh-pill {
+      font-size: 22px;
+      padding: 10px 28px;
+    }
+    :global(.navbar.sh-open) .sh-nav {
+      opacity: 1;
+      visibility: visible;
+      transition: opacity 0.25s;
+    }
+    :global(.navbar.sh-open) .sh-burger :global(.i-open) {
+      display: none;
+    }
+    :global(.navbar.sh-open) .sh-burger :global(.i-close) {
+      display: block;
+    }
+  }
+
+  /* 검색 대화상자 */
+  .sx {
+    width: min(640px, calc(100vw - 32px));
+    max-height: min(70vh, 640px);
+    margin: 12vh auto auto;
+    padding: 0;
+    border: 1px solid var(--rule);
+    border-radius: 14px;
+    background: var(--bg);
+    color: var(--body);
+    overflow: auto;
+  }
+  .sx::backdrop {
+    background: rgba(20, 20, 19, 0.35);
+    backdrop-filter: blur(3px);
+  }
+  .sx[open] {
+    animation: sx-in 0.28s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  @keyframes sx-in {
+    from {
+      opacity: 0;
+      transform: translateY(-10px) scale(0.98);
+    }
+  }
+  .sx-box {
+    padding: 14px 18px 18px;
+  }
+  .sx-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--muted);
+  }
+  .sx-close {
+    display: inline-flex;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 6px;
+  }
+  .sx-close:hover {
+    color: var(--ink);
+    background: var(--bg-soft);
+  }
+  .sx-input {
+    width: 100%;
+    box-sizing: border-box;
+    padding: 12px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 10px;
+    background: var(--bg-soft);
+    color: var(--ink);
+    font: inherit;
+    font-size: 16px;
+  }
+  .sx-input:focus {
+    outline: 2px solid var(--accent);
+    outline-offset: 0;
+  }
+  .sx-results {
+    list-style: none;
+    margin: 10px 0 0;
+    padding: 0;
+  }
+  .sx-results :global(li::before) {
+    content: none;
+  }
+  .sx-results :global(li) {
+    margin: 0;
+    padding: 0;
+  }
+  .sx-results :global(a) {
+    display: block;
+    padding: 10px 12px;
+    border-radius: 8px;
+    color: var(--ink);
+    text-decoration: none;
+    font-size: 15px;
+  }
+  .sx-results :global(a:hover),
+  .sx-results :global(a:focus-visible) {
+    background: var(--bg-soft);
+    outline: none;
+  }
+  /* pagefind 결과를 사이트 톤에 맞춘다. pagefind CSS가 나중에 불려 같은 특이도면 진다.
+     Astro 범위 선택자는 :where()라 특이도가 0이므로 id로 올린다 */
+  #site-search :global(.pagefind-ui) {
+    --pagefind-ui-scale: 0.85;
+    --pagefind-ui-primary: var(--accent-strong);
+    --pagefind-ui-text: var(--ink);
+    --pagefind-ui-background: var(--bg);
+    --pagefind-ui-border: var(--rule);
+    --pagefind-ui-tag: var(--bg-soft);
+    --pagefind-ui-border-width: 1px;
+    --pagefind-ui-border-radius: 10px;
+    --pagefind-ui-font: var(--font-sans);
+  }
+  /* 모달 안에서는 필터 열이 결과를 좁힌다 */
+  #site-search :global(.pagefind-ui__filter-panel) {
+    display: none;
+  }
+  #site-search :global(.pagefind-ui__result) {
+    padding: 18px 0;
+  }
+  /* global.css가 모든 ul·ol 항목에 마커(﹣ · 번호)를 넣는다 */
+  #site-search :global(li::before) {
+    content: none;
+  }
+  #site-search :global(.pagefind-ui__search-input:focus) {
+    outline: 2px solid var(--accent);
+    outline-offset: -1px;
+  }
+  #site-search :global(.pagefind-ui__result-title) {
+    font-weight: 600;
+  }
+  #site-search :global(.pagefind-ui__result-link) {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  #site-search :global(.pagefind-ui__result-link:hover) {
+    color: var(--accent-strong);
+  }
+  #site-search :global(mark) {
+    background: color-mix(in srgb, var(--accent) 22%, transparent);
+    color: inherit;
+    border-radius: 2px;
+    padding: 0 1px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sx[open] {
+      animation: none;
+    }
+    .sh-pill:active,
+    .sh-icon:active {
+      transform: none;
+    }
+  }
+</style>

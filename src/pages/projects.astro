@@ -305,10 +305,26 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
     v.play().catch(() => {});
   }
 
+  // 마우스가 있는 화면(PC)에서는 4열이라 카드 8개가 한 화면에 다 들어온다. 보이는 대로 재생하면
+  // 영상 8개가 한꺼번에 돌아서, 평소엔 첫 프레임(=포스터)만 두고 커서·포커스가 올라간 카드만 재생한다.
+  // 터치 화면은 올릴 커서가 없으니 예전처럼 화면에 들어온 카드를 재생한다
+  const hoverMode = () => window.matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const cardVideo = (el: EventTarget | null) =>
+    (el as HTMLElement | null)?.closest?.('.pj-card')?.querySelector<HTMLVideoElement>('video[data-pj-video]') ?? null;
+  function stop(v: HTMLVideoElement) {
+    v.pause();
+    // 첫 프레임으로 되감는다. 포스터가 첫 프레임이라 튀지 않는다
+    if (v.readyState > 0) v.currentTime = 0;
+  }
+
   function watch() {
     io?.disconnect();
     const cards = document.querySelectorAll<HTMLVideoElement>('.pj-grid video[data-pj-video]');
     if (!cards.length) return;
+    if (hoverMode()) {
+      cards.forEach((v) => v.pause());
+      return;
+    }
     io = new IntersectionObserver(
       (entries) => {
         for (const e of entries) {
@@ -336,6 +352,28 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
 
   if (!(window as any).__pjBound) {
     (window as any).__pjBound = true;
+
+    // 카드 위에 커서가 들어오고 나갈 때. mouseenter는 버블링하지 않아 mouseover/mouseout으로 위임한다
+    document.addEventListener('mouseover', (e) => {
+      if (!hoverMode() || document.querySelector('.pj-dialog[open]')) return;
+      const v = cardVideo(e.target);
+      if (v && !cardVideo(e.relatedTarget as Node)?.isSameNode(v)) play(v);
+    });
+    document.addEventListener('mouseout', (e) => {
+      if (!hoverMode()) return;
+      const v = cardVideo(e.target);
+      if (v && !cardVideo(e.relatedTarget as Node)?.isSameNode(v)) stop(v);
+    });
+    document.addEventListener('focusin', (e) => {
+      if (!hoverMode()) return;
+      const v = cardVideo(e.target);
+      if (v) play(v);
+    });
+    document.addEventListener('focusout', (e) => {
+      if (!hoverMode()) return;
+      const v = cardVideo(e.target);
+      if (v) stop(v);
+    });
 
     document.addEventListener('click', (e) => {
       const t = e.target as HTMLElement;
@@ -421,12 +459,66 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 44px 28px;
+  /* 2026-12: 한 줄에 넷, 두 줄 (작품 8개). 좁아지면 둘씩 */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 40px 22px;
+}
+@media screen and (max-width: 1100px) {
+  .pj-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 44px 28px;
+  }
 }
 .pj-item {
+  position: relative;
   margin: 0;
   padding: 0;
+}
+
+/* 넷플릭스식: 커서를 올린 카드의 영상 틀이 앞으로 나오며 커지고, 그 카드만 영상이 돈다 (재생은 스크립트).
+   캡션까지 키우면 연도가 옆 카드 제목에 붙어서 틀만 키운다.
+   스치듯 지나갈 때 출렁이지 않게 커지는 쪽에만 짧은 지연을 둔다 */
+@media (hover: hover) and (pointer: fine) {
+  .pj-media {
+    /* 커질 때 영상 재생이 같이 시작돼 첫 프레임에서 끊겨 보였다. 레이어를 미리 잡아 둔다 */
+    will-change: transform;
+    backface-visibility: hidden;
+    transition:
+      transform 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .pj-item:hover {
+    z-index: 2;
+  }
+  .pj-item:hover .pj-media,
+  .pj-card:focus-visible .pj-media {
+    transform: scale(1.06);
+    box-shadow:
+      0 0 0 1px var(--rule),
+      0 20px 44px rgba(20, 20, 19, 0.18);
+    transition-delay: 0.08s;
+  }
+  /* 틀이 커지니 영상 안쪽 확대는 끈다. 안쪽까지 커지면 영상 가장자리가 잘린다.
+     아래쪽(파일 뒤)의 기본 hover 규칙과 특이도가 같으면 그쪽이 이기므로 .pj-item을 앞에 붙인다 */
+  .pj-item .pj-card:hover .pj-video,
+  .pj-item .pj-card:focus-visible .pj-video {
+    transform: none;
+  }
+  /* 줄 양 끝 카드는 안쪽으로 커진다. 넷일 때만 */
+  @media (min-width: 1101px) {
+    .pj-item:nth-child(4n + 1) .pj-media {
+      transform-origin: left center;
+    }
+    .pj-item:nth-child(4n) .pj-media {
+      transform-origin: right center;
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pj-item:hover .pj-media,
+  .pj-card:focus-visible .pj-media {
+    transform: none;
+  }
 }
 .pj-item::before {
   content: none !important;
@@ -550,6 +642,19 @@ const jsonLd = pageJsonLd({ type: 'CollectionPage', path: '/projects/', name: 'P
   min-width: 0;
   flex: 1;
   white-space: nowrap;
+}
+/* 넷씩 놓이면 카드가 좁아 '이름 — 분류'가 한 줄에 안 들어간다. 분류를 이름 아래로 내린다 */
+@media screen and (min-width: 1101px) {
+  .pj-names {
+    flex-direction: column;
+    gap: 1px;
+  }
+  .pj-names .pj-cat::before {
+    content: none;
+  }
+  .pj-names .pj-cat {
+    font-size: 13px;
+  }
 }
 .pj-name {
   font-size: 15px;
