@@ -1,0 +1,29 @@
+title: 정보 이론
+subtitle: 엔트로피에서 오류 정정 부호까지
+description: >-
+  정보량과 엔트로피에서 시작해 무손실 압축, 채널 용량, 오류 정정 부호, 손실 압축을 차례로 다루고
+  교차 엔트로피 손실과 언어 모델처럼 머신러닝에 쓰이는 자리까지 설명한다.
+author: froggydisk
+status: writing
+published: 2026-12-19
+last_modified_at: 2026-12-19
+cover: /img/information-theory-cover.webp
+parts:
+  - dir: 01-entropy
+    title: 정보량과 엔트로피
+    icon: lucide:dice-5
+  - dir: 02-source-coding
+    title: 무손실 압축
+    icon: lucide:archive
+  - dir: 03-channel
+    title: 통신 채널과 용량
+    icon: lucide:radio-tower
+  - dir: 04-error-correction
+    title: 오류 정정 부호
+    icon: lucide:shield-check
+  - dir: 05-lossy
+    title: 손실 압축
+    icon: lucide:image-down
+  - dir: 06-machine-learning
+    title: 정보 이론과 머신러닝
+    icon: lucide:brain-circuit
