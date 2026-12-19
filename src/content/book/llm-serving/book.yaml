@@ -3,31 +3,32 @@ subtitle: 추론 엔진 안에서 일어나는 일
 description: >-
   공개 가중치 모델을 자체 GPU에 올려 서비스할 때 추론 엔진 안에서 무슨 일이
   일어나는지 설명한다. 프리필과 디코드가 각각 어느 자원에 묶이는지에서 시작해
-  배치와 스케줄링, KV 캐시 메모리, 양자화, 디코딩 가속, 여러 장비로 나누는 법,
-  측정과 운영까지 인프라·ML 엔지니어가 설계를 고를 때 필요한 원리를 다룬다.
+  KV 캐시 메모리, 배치와 스케줄링, 양자화와 LoRA, 커널과 투기적 디코딩,
+  MoE와 여러 장비로 나누는 법, 측정과 비용까지 인프라·ML 엔지니어가 설계를
+  고를 때 필요한 원리를 다룬다.
 author: froggydisk
 cover: /img/llm-serving-cover.webp
-status: writing
+status: done
 published: 2026-10-09
-last_modified_at: 2026-10-09
+last_modified_at: 2026-12-19
 parts:
   - dir: 01-foundations
     title: 측정의 기준
     icon: lucide:gauge
-  - dir: 02-batching
-    title: 배치와 스케줄링
-    icon: lucide:layers
-  - dir: 03-memory
+  - dir: 02-memory
     title: KV 캐시와 메모리
     icon: lucide:memory-stick
+  - dir: 03-batching
+    title: 배치와 스케줄링
+    icon: lucide:layers
   - dir: 04-quantization
-    title: 양자화
+    title: 모델을 가볍게
     icon: lucide:binary
   - dir: 05-decoding
-    title: 디코딩 가속
+    title: 실행과 커널
     icon: lucide:zap
   - dir: 06-distributed
-    title: 분산 서빙
+    title: 여러 장비로
     icon: lucide:network
   - dir: 07-operations
     title: 운영

@@ -81,6 +81,13 @@ const redirects = Object.fromEntries(
   Object.entries(LEGACY_SLUGS).map(([from, to]) => [`/${from}`, `/${to}/`])
 );
 
+// 책 장을 합치거나 옮겨 사라진 URL. 장 라우트보다 리다이렉트가 이긴다.
+const BOOK_REDIRECTS = {
+  // 2026-12 『LLM 서빙 실전』 개편: 정적 배치를 연속 배치 장의 첫 절로 합쳤다
+  '/books/llm-serving/batching/static-batching': '/books/llm-serving/batching/continuous-batching/',
+};
+Object.assign(redirects, BOOK_REDIRECTS);
+
 /** 포스트 파일에서 마지막 수정일을 읽어 sitemap lastmod로 쓸 맵을 만든다. */
 function buildLastmodMap() {
   const dir = fileURLToPath(new URL('./src/content/blog', import.meta.url));
