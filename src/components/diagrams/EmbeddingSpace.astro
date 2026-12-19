@@ -5,7 +5,7 @@
  */
 const points = [
   { label: '교육비 안내', x: 300, y: 100 },
-  { label: '휴가 신청', x: 130, y: 120 },
+  { label: '휴가 신청', x: 130, y: 82 },
   { label: '출장 교통비', x: 330, y: 215 },
   { label: '계정 비밀번호', x: 110, y: 235 },
   { label: '노트북 고장', x: 215, y: 248 },
@@ -15,9 +15,9 @@ const target = points[0];
 
 const NX = 432;
 const notes = [
-  ['좌표 하나에 ‘교육비’ 같은', '이름은 없다'],
+  ['좌표마다 ‘교육비’ 같은', '이름이 붙어 있지는 않다'],
   ['실제 모델은 384차원을', '돌려준다'],
-  ['해시와 다르다. 비슷한 뜻이', '가까이 오도록 학습된 결과다'],
+  ['뜻이 비슷한 문장이', '가까이 모이도록 학습했다'],
   ['IT-1042 같은 식별자는', '정확 일치로 찾는다'],
 ];
 const H = 300;
@@ -52,7 +52,7 @@ const H = 300;
 <circle cx={query.x} cy={query.y} r="6" fill="var(--accent-strong)"/>
 <text class="pt" x={query.x - 10} y={query.y + 4} text-anchor="end" fill="var(--accent-strong)">{query.label}</text>
 
-<!-- 오른쏙 설명 -->
+<!-- 오른쪽 설명 -->
 {notes.map((n, i) => (
   <>
     <circle cx={NX + 5} cy={64 + i * 54} r="2.5" fill="var(--muted)"/>

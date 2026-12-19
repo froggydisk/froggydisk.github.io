@@ -29,7 +29,10 @@ const chipX = (stage: number, k: number) => cx(stage) + 12 + k * (CHIP_W + CHIP_
 const chipY = (laneY: number) => laneY + (LANE_H - CHIP_H) / 2;
 
 const LAST_BOTTOM = lanes[2].y + LANE_H; // 228
-const H = LAST_BOTTOM + 44; // 272
+const H = LAST_BOTTOM + 16; // 244
+const glyph = (ok: boolean, cx: number, cy: number) => ok
+  ? `M ${cx - 3} ${cy + 0.2} L ${cx - 0.8} ${cy + 2.4} L ${cx + 3.2} ${cy - 2.4}`
+  : `M ${cx - 2.6} ${cy - 2.6} L ${cx + 2.6} ${cy + 2.6} M ${cx + 2.6} ${cy - 2.6} L ${cx - 2.6} ${cy + 2.6}`;
 ---
 
 <div class="dg">
@@ -66,7 +69,7 @@ const H = LAST_BOTTOM + 44; // 272
             {c.missing && (
               <>
                 <circle cx={chipX(stage, k) + CHIP_W} cy={chipY(l.y)} r="7" fill="var(--accent-strong)"/>
-                <text class="ic" x={chipX(stage, k) + CHIP_W} y={chipY(l.y) + 3.5} text-anchor="middle" fill="var(--bg)">✕</text>
+                <path d={glyph(false, chipX(stage, k) + CHIP_W, chipY(l.y))} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
               </>
             )}
           </>
@@ -80,13 +83,12 @@ const H = LAST_BOTTOM + 44; // 272
     {l.lostAt === 2 && (
       <>
         <circle cx={cx(2) + CW} cy={l.y} r="7" fill="var(--accent-strong)"/>
-        <text class="ic" x={cx(2) + CW} y={l.y + 3.5} text-anchor="middle" fill="var(--bg)">✕</text>
+        <path d={glyph(false, cx(2) + CW, l.y)} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
       </>
     )}
   </>
 ))}
 
-<text class="cap" x={cx(2) + CW / 2} y={LAST_BOTTOM + 24} text-anchor="middle" fill="var(--muted)">화면에서는 셋이 같은 오답이다</text>
 
 </svg>
 </div>
@@ -98,7 +100,6 @@ const H = LAST_BOTTOM + 44; // 272
 .dg .lane { font-size: 12.5px; font-weight: 550; }
 .dg .m { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
 .dg .ans { font-size: 12.5px; font-weight: 550; }
-.dg .ic { font-size: 9px; font-weight: 700; }
 .dg .cap { font-size: 11px; }
 .dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
 @media (max-width: 700px) {

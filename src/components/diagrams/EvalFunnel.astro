@@ -8,20 +8,20 @@ const BAR_X = 230;
 const BAR_MAX = 300; // 4건 = 300px
 const BAR_H = 22;
 const rows = [
-  { k: 'cases', n: 4, note: 'R01~R04' },
-  { k: 'model_calls', n: 3, note: 'R04는 권한이 없어 부르지 않음' },
-  { k: 'complete_generations', n: 3, note: '셋 다 종료 토큰까지 생성' },
-  { k: 'contract_passed', n: 0, note: '필수 필드 누락으로 셋 다 contract_failed', bad: true },
-  { k: 'status_matches', n: 1, note: 'R04만 · 생성 없이 insufficient_evidence', ok: true },
+  { k: '사례', n: 4, note: 'R01~R04' },
+  { k: '모델 호출', n: 3, note: 'R04는 찾은 문서가 없어 부르지 않았다' },
+  { k: '생성 완료', n: 3, note: '셋 다 답을 끝까지 썼다' },
+  { k: '형식 검사 통과', n: 0, note: '필수 필드가 빠져 셋 다 실패 (contract_failed)', bad: true },
+  { k: '기대 상태 일치', n: 1, note: 'R04만 · 모델 없이 근거 부족으로 답했다', ok: true },
 ].map((r, i) => ({ ...r, y: 52 + i * 32, w: (r.n / 4) * BAR_MAX }));
-const H = 258;
+const H = 216;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="평가 실행기 결과. 사례 4건 중 모델 호출 3건, 생성 완료 3건, 형식 통과 0건, 기대 상태 일치 1건이다. 생성 완료 3/3과 상태 일치 1/4은 같은 실행이고 분모가 다르다. 의미 검토는 not_scored로 남기고 채택 판단은 hold다">
+     aria-label="평가 실행기 결과. 사례 4건 중 모델 호출 3건, 생성 완료 3건, 형식 통과 0건, 기대 상태 일치 1건이다. 생성 완료 3/3과 상태 일치 1/4은 같은 실행이고 분모가 다르다. 의미 검토는 미채점으로 남기고 채택은 보류한다">
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">evaluation.py · rag-local-v2.json · adoption: hold</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">RAG 실행 기록 채점 결과 · 채택 보류</text>
 
 {rows.map((r) => (
   <>
@@ -33,8 +33,6 @@ const H = 258;
   </>
 ))}
 
-<text class="cap" x="24" y={H - 30} fill="var(--body)">생성 완료 3/3과 상태 일치 1/4은 같은 실행이다. 무엇을 분모로 삼느냐가 숫자를 정한다</text>
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">의미 검토는 not_scored로 남긴다. 미채점을 0점이나 통과로 바꾸지 않는다 · 입력 파일 SHA-256과 평가기 버전을 함께 기록</text>
 
 </svg>
 </div>
@@ -43,10 +41,9 @@ const H = 258;
 .dg { margin: 2.4rem 0; }
 .dg svg { display: block; width: 100%; height: auto; }
 .dg text { font-family: var(--font-sans); }
-.dg .m { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
+.dg .m { font-size: 12px; font-weight: 550; }
 .dg .val { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
 .dg .note { font-size: 10px; }
-.dg .cap { font-size: 10.5px; }
 .dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
 @media (max-width: 700px) {
   .dg { overflow-x: auto; }

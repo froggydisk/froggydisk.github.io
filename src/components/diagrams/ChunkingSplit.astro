@@ -11,12 +11,12 @@ const rows = [
   { y: 112, label: '가운데 근처 문단 경계에서 둘로 → 각각 다시 검사', parts: [[X0, 330], [342, X1]] },
   { y: 174, label: '모두 480 이하 · 겹침 없음', parts: [[X0, 176], [188, 330], [342, 494], [506, X1]] },
 ];
-const H = 250;
+const H = 218;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="예산 480토큰을 넘는 규정 전문을 가운데 근처 문단 경계에서 둘로 나누고, 나뉜 부분에 같은 검사를 다시 해서 모두 480 이하가 될 때까지 나눈다. 겹침은 없다. 마지막 청크에 예외 조항만 떨어져 남으면 본문과 조건이 분리되므로 확인이 필요하다">
+     aria-label="예산 480토큰을 넘는 규정 전문을 가운데 근처 문단 경계에서 둘로 나누고, 나뉜 부분에 같은 검사를 다시 해서 모두 480 이하가 될 때까지 나눈다. 겹침은 없다. 마지막 청크에는 본문에서 떨어져 나간 예외 조항만 남는다">
 
 <defs>
   <marker id="csEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -49,7 +49,7 @@ const H = 250;
 ))}
 <text class="cap" x={X1} y={rows[0].y + 17} text-anchor="end" fill="var(--muted)">점선 = 문단 경계</text>
 
-<text class="cap" x={X0} y={H - 12} fill="var(--body)">예외 조항이 본문과 다른 청크에 떨어지면 근거 해석이 어긋난다. 제목·문장 경계·겹침을 붙일지는 같은 질의로 다시 재서 정한다</text>
+<text class="cap" x={X1} y={rows[2].y - 8} text-anchor="end" fill="var(--accent-strong)">본문에서 떨어져 나간 예외 조항</text>
 
 </svg>
 </div>

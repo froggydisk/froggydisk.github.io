@@ -13,14 +13,14 @@ const cells = [
   { r: 1, c: 0, label: 'B만 성공', n: 4, tone: 'ink' },
   { r: 1, c: 1, label: '둘 다 실패', n: 28, tone: 'muted' },
 ];
-const H = 270;
+const H = 222;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="후보 A와 B를 같은 질문 100개로 짝 비교한 예시. 둘 다 성공 60, A만 성공 8, B만 성공 4, 둘 다 실패 28이다. A 68퍼센트와 B 64퍼센트의 평균 차이 4퍼센트포인트는 A만 성공과 B만 성공 열두 사례에서 나오므로 그 사례를 읽어야 원인이 보인다. 100건 중 90건과 10건 중 9건은 점 추정치가 같아도 정보량이 다르다">
+     aria-label="후보 A와 B를 같은 질문 100개로 짝 비교한 예시. 둘 다 성공 60, A만 성공 8, B만 성공 4, 둘 다 실패 28이다. A 68퍼센트와 B 64퍼센트의 평균 차이 4퍼센트포인트는 A만 성공과 B만 성공 열두 사례에서 나오므로 그 사례를 읽어야 원인이 보인다">
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">같은 질문으로 짝 비교 · 100문항 예시</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">같은 질문 100개로 두 후보를 짝 비교한 예</text>
 
 <text class="cap" x={GX + CW / 2} y={GY - 10} text-anchor="middle" fill="var(--muted)">B 성공</text>
 <text class="cap" x={GX + CW + CW / 2} y={GY - 10} text-anchor="middle" fill="var(--muted)">B 실패</text>
@@ -41,8 +41,6 @@ const H = 270;
 <text class="line" x="500" y={GY + 82} fill="var(--body)">열두 사례에서 나온다</text>
 <text class="cap" x="500" y={GY + 104} fill="var(--muted)">그 열두 개를 읽는다</text>
 
-<text class="cap" x="24" y={H - 30} fill="var(--body)">90/100과 9/10은 점 추정치가 같아도 확인한 정보량이 다르다. 같은 정책에서 파생된 질문 수는 독립 증거 수와 다르다</text>
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">그림자 실행은 읽기 전용 비교에 쓴다. 티켓 등록 후보는 제안만 비교하거나 분리된 가상 저장소를 쓴다</text>
 
 </svg>
 </div>

@@ -22,6 +22,9 @@ const notes = [
 ].map((n, i) => ({ ...n, y: NOTE_Y + i * NOTE_GAP }));
 
 const H = notes[2].y + 22; // 256
+const glyph = (ok: boolean, cx: number, cy: number) => ok
+  ? `M ${cx - 3} ${cy + 0.2} L ${cx - 0.8} ${cy + 2.4} L ${cx + 3.2} ${cy - 2.4}`
+  : `M ${cx - 2.6} ${cy - 2.6} L ${cx + 2.6} ${cy + 2.6} M ${cx + 2.6} ${cy - 2.6} L ${cx - 2.6} ${cy + 2.6}`;
 ---
 
 <div class="dg">
@@ -52,12 +55,12 @@ const H = notes[2].y + 22; // 256
 
 <!-- 탈락 -->
 <circle cx={stages[1].x + stages[1].w} cy={Y + H_BOX} r="7" fill="var(--accent-strong)"/>
-<text class="ic" x={stages[1].x + stages[1].w} y={Y + H_BOX + 3.5} text-anchor="middle" fill="var(--bg)">✕</text>
+<path d={glyph(false, stages[1].x + stages[1].w, Y + H_BOX)} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
 
 {notes.map((n) => (
   <>
     <circle cx="31" cy={n.y - 4} r="7" fill={n.ok ? 'var(--ink)' : 'var(--accent-strong)'}/>
-    <text class="ic" x="31" y={n.y - 0.5} text-anchor="middle" fill="var(--bg)">{n.ok ? '✓' : '✕'}</text>
+    <path d={glyph(n.ok, 31, n.y - 4)} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     <text class="note" x="46" y={n.y} fill="var(--body)">{n.text}</text>
   </>
 ))}
@@ -73,7 +76,6 @@ const H = notes[2].y + 22; // 256
 .dg .line { font-size: 11px; }
 .dg .m { font-family: var(--font-mono); font-size: 11px; font-weight: 600; }
 .dg .note { font-size: 11px; }
-.dg .ic { font-size: 9px; font-weight: 700; }
 .dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
 @media (max-width: 700px) {
   .dg { overflow-x: auto; }

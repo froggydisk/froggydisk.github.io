@@ -7,8 +7,8 @@ const W = 300;
 const Y = 50;
 const H_BOX = 112;
 const cols = [
-  { x: 24, title: '의미 검색', lines: ['임베딩 · 코사인 (큰 값이 앞)', '표현이 달라도 찾는다', '식별자·숫자는 약하다'] },
-  { x: 348, title: '키워드 검색 · FTS5 BM25', lines: ['검색어의 등장과 분포 (작은 값이 앞)', '식별자·정확한 단어에 강하다', '어휘가 다르면 놓친다'] },
+  { x: 24, title: '의미 검색', lines: ['임베딩 · 코사인 (큰 값이 앞)', '표현이 달라도 찾는다', '식별자와 숫자에 약하다'] },
+  { x: 348, title: '키워드 검색 · FTS5 BM25', lines: ['검색어의 빈도와 드문 정도 (작은 값이 앞)', '식별자와 정확한 단어에 강하다', '어휘가 다르면 놓친다'] },
 ];
 const EX_Y = 190;
 const examples = [
@@ -16,7 +16,13 @@ const examples = [
   { q: '“IT-1042”', sem: 'ok', kw: 'fix', note: '“IT-1042는”에 조사가 붙어 처음엔 못 찾음 → 숫자·한글 경계에 공백' },
 ].map((e, i) => ({ ...e, y: EX_Y + i * 30 }));
 const mark = { ok: { f: 'var(--ink)', c: '✓' }, bad: { f: 'var(--accent-strong)', c: '✕' }, fix: { f: 'var(--accent-strong)', c: '△' } };
-const H = 262;
+const glyph = (m: string, cx: number, cy: number) => ({
+  bad: `M ${cx - 2.6} ${cy - 2.6} L ${cx + 2.6} ${cy + 2.6} M ${cx + 2.6} ${cy - 2.6} L ${cx - 2.6} ${cy + 2.6}`,
+  ok: `M ${cx - 3} ${cy + 0.2} L ${cx - 0.8} ${cy + 2.4} L ${cx + 3.2} ${cy - 2.4}`,
+  fix: `M ${cx} ${cy - 2.8} L ${cx + 3} ${cy + 2.2} L ${cx - 3} ${cy + 2.2} Z`,
+  none: `M ${cx - 2.6} ${cy} L ${cx + 2.6} ${cy}`,
+} as Record<string, string>)[m];
+const H = 248;
 ---
 
 <div class="dg">
@@ -43,9 +49,10 @@ const H = 262;
   <>
     <text class="q" x="24" y={e.y + 12} fill="var(--ink)">{e.q}</text>
     <circle cx="180" cy={e.y + 8} r="7" fill={mark[e.sem].f}/>
-    <text class="ic" x="180" y={e.y + 11.5} text-anchor="middle" fill="var(--bg)">{mark[e.sem].c}</text>
+    {/* 글리프는 폰트마다 기준선이 달라 원 가운데에 안 온다. 선으로 그린다 */}
+    <path d={glyph(e.sem, 180, e.y + 8)} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     <circle cx="240" cy={e.y + 8} r="7" fill={mark[e.kw].f}/>
-    <text class="ic" x="240" y={e.y + 11.5} text-anchor="middle" fill="var(--bg)">{mark[e.kw].c}</text>
+    <path d={glyph(e.kw, 240, e.y + 8)} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
     <text class="note" x="270" y={e.y + 12} fill="var(--muted)">{e.note}</text>
   </>
 ))}
@@ -61,7 +68,6 @@ const H = 262;
 .dg .line { font-size: 11px; }
 .dg .q { font-size: 11.5px; font-weight: 550; }
 .dg .note { font-size: 10px; }
-.dg .ic { font-size: 9px; font-weight: 700; }
 .dg .cap { font-size: 10.5px; }
 .dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
 @media (max-width: 700px) {

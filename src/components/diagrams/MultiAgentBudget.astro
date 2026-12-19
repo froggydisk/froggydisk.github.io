@@ -5,16 +5,16 @@
  */
 const TOP = { x: 24, y: 46, w: 624, h: 44 };
 const SUBS = [
-  { x: 24, title: '하위 A · 문서 검색', tool: '도구: search만', budget: '예산 4 · 조직 A 자료만' },
-  { x: 348, title: '하위 B · 티켓 조회', tool: '도구: get_ticket만', budget: '예산 4 · 조직 A 티켓만' },
+  { x: 24, title: '하위 A · 문서 검색', tool: '도구: 문서 검색만', budget: '예산 4 · 조직 A 자료만' },
+  { x: 348, title: '하위 B · 티켓 조회', tool: '도구: 티켓 조회만', budget: '예산 4 · 조직 A 티켓만' },
 ].map((s) => ({ ...s, y: 138, w: 300, h: 64 }));
 const MERGE = { x: 186, y: 232, w: 300, h: 34 };
-const H = 296;
+const H = 282;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="상위 요청이 전체 예산 12와 시간 30초를 쥐고, 위임 메시지에 하위 작업과 자료와 허용 도구와 배분 예산과 반환 형식을 적어 하위 에이전트 둘에 넘긴다. 문서 검색 담당은 search만, 티켓 조회 담당은 get_ticket만 쓰고 각각 예산 4를 받는다. 하위 결과는 검증한 뒤 상위 문맥에 넣고, 하위의 출력으로 권한을 넓힐 수 없다">
+     aria-label="상위 요청이 전체 예산 12와 시간 30초를 쥐고, 위임 메시지에 하위 작업과 자료와 허용 도구와 배분 예산과 반환 형식을 적어 하위 에이전트 둘에 넘긴다. 문서 검색 담당은 문서 검색 도구만, 티켓 조회 담당은 티켓 조회 도구만 쓰고 각각 예산 4를 받는다. 하위 결과는 검증한 뒤 상위 문맥에 넣고, 하위의 출력으로 권한을 넓힐 수 없다">
 
 <defs>
   <marker id="mabEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -42,7 +42,6 @@ const H = 296;
 <rect x={MERGE.x} y={MERGE.y} width={MERGE.w} height={MERGE.h} rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.4"/>
 <text class="box" x={MERGE.x + MERGE.w / 2} y={MERGE.y + 22} text-anchor="middle" fill="var(--ink)">결과 검증 → 상위 문맥</text>
 
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">하위마다 10단계씩 개수 제한 없이 주면 전체 한도가 사라진다 · 하위의 출력으로 권한을 넓힐 수 없다 · 조직 B의 캐시·초안은 보이지 않는다</text>
 
 </svg>
 </div>

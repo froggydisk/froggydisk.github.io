@@ -9,7 +9,7 @@ const WY = 60;
 const R = 10; // r의 두께
 const BX = 300;
 const AX = 340;
-const H = 300;
+const H = 240;
 ---
 
 <div class="dg">
@@ -42,8 +42,6 @@ const H = 300;
 <text class="cap" x={AX + S + 42} y={WY + S / 2 - 8} fill="var(--ink)">B + A = 65,536개</text>
 <text class="cap" x={AX + S + 42} y={WY + S / 2 + 8} fill="var(--muted)">원래의 0.39%</text>
 
-<text class="cap" x="24" y={H - 30} fill="var(--body)">r이 작으면 학습 파라미터가 mn에서 r(m+n)으로 준다. 이 수는 한 행렬의 수이고 모델 전체 메모리나 속도와는 다르다</text>
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">QLoRA는 고정된 W를 4비트로 두고 어댑터를 학습한다. 저장 정밀도와 연산·어댑터·옵티마이저의 정밀도는 별개다</text>
 
 </svg>
 </div>

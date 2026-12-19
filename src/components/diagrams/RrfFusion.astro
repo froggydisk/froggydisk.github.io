@@ -17,7 +17,7 @@ const scores = [
 ].map((s, i) => ({ ...s, y: 60 + i * 42 }));
 const SX = 360;
 const SW = 288;
-const H = 236;
+const H = 192;
 ---
 
 <div class="dg">
@@ -60,7 +60,6 @@ const H = 236;
   </>
 ))}
 
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">합집합을 재정렬할 뿐이다. 어느 목록에도 없는 문서는 새로 못 찾고, 둘이 같은 오답을 높게 보면 그 오답을 더 밀어 올린다. 실험 상수는 60</text>
 
 </svg>
 </div>

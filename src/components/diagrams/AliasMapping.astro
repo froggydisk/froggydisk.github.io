@@ -15,7 +15,7 @@ const steps = [
 ].map((s, i) => ({ ...s, x: 24 + i * (W + GAP) }));
 const MID = Y + H_BOX / 2;
 const BAD_Y = 146;
-const H = 212;
+const H = 188;
 ---
 
 <div class="dg">
@@ -47,10 +47,9 @@ const H = 212;
 <text class="line" x="124" y={BAD_Y + 21} text-anchor="middle" fill="var(--muted)"><tspan class="m">s2</tspan> · 예산 때문에 빠진 후보</text>
 <path d={`M 226 ${BAD_Y + 17} H 262`} fill="none" stroke="var(--accent-strong)" stroke-width="1.2" stroke-dasharray="3 3" marker-end="url(#amEnd)"/>
 <circle cx="276" cy={BAD_Y + 17} r="7" fill="var(--accent-strong)"/>
-<text class="ic" x="276" y={BAD_Y + 20.5} text-anchor="middle" fill="var(--bg)">✕</text>
+<path d={`M 273.4 ${BAD_Y + 14.4} L 278.6 ${BAD_Y + 19.6} M 278.6 ${BAD_Y + 14.4} L 273.4 ${BAD_Y + 19.6}`} fill="none" stroke="var(--bg)" stroke-width="1.6" stroke-linecap="round"/>
 <text class="line" x="292" y={BAD_Y + 21} fill="var(--body)"><tspan class="m" fill="var(--ink)">unknown_source</tspan> · 이번 생성에 준 근거가 아니다</text>
 
-<text class="cap" x="336" y={H - 12} text-anchor="middle" fill="var(--muted)">별칭은 요청마다 새로 만든다. 다른 요청의 s1은 다른 문서다. 영구 출처 ID로 저장하지 않는다</text>
 
 </svg>
 </div>

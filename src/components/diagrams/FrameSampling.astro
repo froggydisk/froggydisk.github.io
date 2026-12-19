@@ -15,12 +15,12 @@ const events = [
 const fixed = [0, 2, 4, 6, 8, 10];
 const scene = [2.1, 5.8, 6.2];
 const AXIS_Y = 120;
-const H = 230;
+const H = 184;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="10초 영상에 사건 A가 2.1초, B가 5.8초, C가 6.2초에 있다. 2초 고정 간격 추출은 0, 2, 4, 6, 8, 10초 표본을 남겨 0.4초 차이인 B와 C가 6초 표본 하나로 뭉개진다. 장면 변화 기반 추출은 사건마다 후보 프레임을 남긴다. 생성 답변의 시각을 채점하기 전에 후보 프레임에 사건이 있었는지부터 채점한다">
+     aria-label="10초 영상에 사건 A가 2.1초, B가 5.8초, C가 6.2초에 있다. 2초 고정 간격 추출은 0, 2, 4, 6, 8, 10초 프레임을 남겨 0.4초 차이인 B와 C가 6초 프레임 하나에 묻힌다. 장면 변화 기반 추출은 사건마다 후보 프레임을 남긴다">
 
 <defs>
   <marker id="fsEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -35,7 +35,7 @@ const H = 230;
 {fixed.map((t) => (
   <rect x={tx(t) - 6} y="70" width="12" height="12" rx="2" fill="var(--ink)"/>
 ))}
-<text class="cap" x={tx(6) + 12} y="66" fill="var(--accent-strong)">6초 표본 하나에 B·C(0.4초 차이)가 뭉개진다</text>
+<text class="cap" x={tx(6) + 12} y="66" fill="var(--accent-strong)">0.4초 차이인 B와 C가 6초 프레임 하나에 묻힌다</text>
 
 <!-- 축과 사건 -->
 <path d={`M ${X0} ${AXIS_Y} H ${X1 + 8}`} fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#fsEnd)"/>
@@ -58,9 +58,6 @@ const H = 230;
   <rect x={tx(t) - 6} y="150" width="12" height="12" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
 ))}
 <text class="cap" x={tx(6.2) + 14} y="160" fill="var(--ink)">사건마다 후보 프레임이 남는다</text>
-
-<text class="cap" x="24" y={H - 30} fill="var(--body)">답변의 시각을 채점하기 전에 후보 프레임에 사건이 있었는지부터 채점한다. 관찰 자료의 누락과 생성 오류를 나눈다</text>
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">시각은 프레임 번호 ÷ FPS가 아니라 매체의 타임스탬프로 잡는다. 가변 프레임률에서는 나눗셈이 틀린다</text>
 
 </svg>
 </div>

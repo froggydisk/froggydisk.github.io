@@ -7,18 +7,18 @@ const W = 68;
 const GAP = 11; // 8 × 68 + 7 × 11 = 621
 const Y = 56;
 const H_BOX = 46;
-const steps = [['수신'], ['인증', '토큰'], ['입력', '검사'], ['검색'], ['문맥'], ['생성'], ['응답', '검증'], ['전송']].map((l, i) => ({ lines: l, x: 24 + i * (W + GAP), strong: i === 1 || i === 6 }));
+const steps = [['수신'], ['토큰', '확인'], ['입력', '검사'], ['검색'], ['문맥', '구성'], ['생성'], ['응답', '검증'], ['전송']].map((l, i) => ({ lines: l, x: 24 + i * (W + GAP), strong: i === 1 || i === 6 }));
 const MID = Y + H_BOX / 2;
 const LANES = [
-  { x: 24, label: '색인 갱신 · 관리 경로', sub: '읽기 요청과 다른 작업 · 순번 규칙' },
-  { x: 348, label: '티켓 등록 · 확인된 쓰기 경로', sub: '초안 → 확인 → 등록 · 멱등성' },
+  { x: 24, label: '색인 갱신 · 관리자가 돌리는 경로', sub: '순번과 지문이 같으면 건너뛴다' },
+  { x: 348, label: '티켓 등록 · 확인을 거친 쓰기 경로', sub: '초안 → 사용자 확인 → 등록 · 멱등성 키' },
 ].map((l) => ({ ...l, y: 140, w: 300, h: 50 }));
-const H = 258;
+const H = 208;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="읽기 요청은 수신, 토큰 인증, 입력 검사, 검색, 문맥, 생성, 응답 검증, 전송 여덟 단계를 지난다. 색인 갱신은 관리 경로, 티켓 등록은 확인된 쓰기 경로로 분리한다. 서버는 127.0.0.1에만 붙고 로컬 토큰을 요구하며 요청 본문은 question 하나만 받고 tenant를 추가하면 거부한다">
+     aria-label="직원의 질문은 수신, 토큰 확인, 입력 검사, 검색, 문맥 구성, 생성, 응답 검증, 전송 여덟 단계를 지난다. 색인 갱신은 관리자가 돌리는 경로로, 티켓 등록은 사용자 확인을 거친 쓰기 경로로 따로 둔다">
 
 <defs>
   <marker id="srpEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -26,8 +26,8 @@ const H = 258;
   </marker>
 </defs>
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">book_service.py의 요청 경로</text>
-<text class="cap" x="24" y={Y - 10} fill="var(--muted)">읽기 요청 · /ask · 같은 프로세스</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">질문 하나가 서버 안에서 지나는 길</text>
+<text class="cap" x="24" y={Y - 10} fill="var(--muted)">질문에 답하는 경로 · 한 프로세스 안</text>
 
 {steps.map((s) => (
   <>
@@ -41,7 +41,7 @@ const H = 258;
   <path d={`M ${s.x + W + 2} ${MID} H ${steps[i + 1].x - 3}`} fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#srpEnd)"/>
 ))}
 
-<text class="cap" x="24" y={LANES[0].y - 10} fill="var(--muted)">분리된 경로 · 데이터와 권한의 책임이 다르다</text>
+<text class="cap" x="24" y={LANES[0].y - 10} fill="var(--muted)">따로 두는 경로 · 바꾸는 데이터와 필요한 권한이 다르다</text>
 {LANES.map((l) => (
   <>
     <rect x={l.x} y={l.y} width={l.w} height={l.h} rx="3" fill="none" stroke="var(--rule)" stroke-width="1" stroke-dasharray="4 3"/>
@@ -50,8 +50,6 @@ const H = 258;
   </>
 ))}
 
-<text class="cap" x="24" y={H - 30} fill="var(--body)">127.0.0.1에만 바인딩 + 로컬 토큰. 루프백 주소가 신원을 증명하지 않으니 토큰 검사를 빼지 않는다</text>
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">본문은 question 하나 · tenant를 붙이면 거부 · HTTP 200 안에도 contract_failed가 있을 수 있다 · http.server는 교육용</text>
 
 </svg>
 </div>

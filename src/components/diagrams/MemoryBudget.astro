@@ -29,7 +29,7 @@ const parts = [
 ];
 let px = 24;
 const placed = parts.map((p) => { const o = { ...p, x: px }; px += p.w; return o; });
-const H = PY + PH + 46; // 248
+const H = PY + PH + 18; // 220
 ---
 
 <div class="dg">
@@ -47,14 +47,13 @@ const H = PY + PH + 46; // 248
   </>
 ))}
 
-<text class="cap" x="24" y={PY - 10} fill="var(--muted)">프로세스 메모리 = 가중치 + 그 밖의 것들 (측정하지 않았다)</text>
+<text class="cap" x="24" y={PY - 10} fill="var(--muted)">프로세스 메모리 = 가중치 + 그 밖의 것들 (이쪽 크기는 재지 않았다)</text>
 {placed.map((p) => (
   <>
     <rect x={p.x} y={PY} width={p.w} height={PH} fill={p.known ? 'var(--ink)' : 'none'} stroke={p.known ? 'var(--ink)' : 'var(--rule)'} stroke-width="1" stroke-dasharray={p.known ? undefined : '4 3'}/>
     <text class="seg" x={p.x + p.w / 2} y={PY + 17} text-anchor="middle" fill={p.known ? 'var(--bg)' : 'var(--muted)'}>{p.label}</text>
   </>
 ))}
-<text class="cap" x="24" y={PY + PH + 24} fill="var(--body)">입력이 길어지고 동시 요청이 늘면 오른쪽 칸들이 커진다. “0.6B니까 2.22GiB면 된다”로 장비를 고르면 부족하다</text>
 
 </svg>
 </div>

@@ -1,6 +1,6 @@
 ---
 /**
- * answer_question의 순서와 세 가지 상위 결과. 생성 단계에서 빠지면 generation_failed,
+ * 질문 하나를 처리하는 순서와 세 가지 상위 결과. 생성 단계에서 빠지면 generation_failed,
  * 검사 두 겹에서 빠지면 contract_failed, 다 통과하면 contract_valid고 그 안의 status를 그다음 읽는다.
  */
 const BX = 24;
@@ -28,7 +28,7 @@ const H = FIN_Y + 30 + 24; // 404
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="문맥 구성과 토큰 세기 뒤 구조화 생성을 하고, 실패·거절·미완료면 generation_failed다. JSON과 스키마 검사, 상태와 인용 검사에서 걸리면 contract_failed다. 다 통과하면 contract_valid고, 그 안의 status가 answered, needs_clarification, insufficient_evidence 중 하나다">
+     aria-label="문맥 구성과 토큰 세기 뒤 구조화 생성을 하고, 실패·거절·미완료면 generation_failed다. JSON과 스키마 검사, 상태와 인용 검사에서 걸리면 contract_failed다. 다 통과하면 contract_valid고, 그 안의 상태가 answered, needs_clarification, insufficient_evidence 중 하나다">
 
 <defs>
   <marker id="aprEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -36,7 +36,7 @@ const H = FIN_Y + 30 + 24; // 404
   </marker>
 </defs>
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">answer_question의 순서와 세 가지 결과</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">질문 하나를 처리하는 순서와 세 가지 결과</text>
 
 {steps.map((s, i) => (
   <>
@@ -65,7 +65,7 @@ const H = FIN_Y + 30 + 24; // 404
     <text class="m" x={BX + k * (FW + FGAP) + FW / 2} y={FIN_Y + 19} text-anchor="middle" fill="var(--ink)">{f}</text>
   </>
 ))}
-<text class="sub" x={BX + 3 * (FW + FGAP)} y={FIN_Y + 19} fill="var(--muted)">그다음에 status를 읽는다</text>
+<text class="sub" x={BX + 3 * (FW + FGAP)} y={FIN_Y + 19} fill="var(--muted)">그다음에 상태를 읽는다</text>
 
 </svg>
 </div>

@@ -7,16 +7,16 @@ const W = 130;
 const GAP = 34; // 4 × 130 + 3 × 34 = 622
 const H_BOX = 44;
 const lanes = [
-  { label: '문서 입력', y: 56, steps: ['정책 이미지', 'OCR', '원문 대조 · 메타데이터', '색인'], check: 2 },
+  { label: '문서 입력', y: 56, steps: ['정책 이미지', 'OCR', '원문과 대조 · 출처 기록', '색인'], check: 2 },
   { label: '질문 입력', y: 128, steps: ['음성 질문', '전사', '사용자 확인', '검색 · 답변'], check: 2 },
   { label: '답변 출력', y: 200, steps: ['답변 텍스트', '내용 확정', '음성 합성', '재생'], check: 1 },
 ];
-const H = 286;
+const H = 258;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="정책 이미지는 OCR을 거쳐 원문 대조와 메타데이터 확인 뒤에 색인된다. 음성 질문은 전사 뒤 사용자가 확인해야 검색과 답변으로 간다. 답변 텍스트는 내용이 확정된 뒤에 음성으로 합성해 재생한다. 굵은 칸이 사람의 확인 자리다">
+     aria-label="정책 이미지는 OCR을 거친 뒤 사람이 원문과 대조하고 출처를 기록해야 색인된다. 음성 질문은 전사 뒤 사용자가 확인해야 검색과 답변으로 간다. 답변 텍스트는 내용이 확정된 뒤에 음성으로 합성해 재생한다. 굵은 칸이 사람의 확인 자리다">
 
 <defs>
   <marker id="mpEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -42,9 +42,6 @@ const H = 286;
     })}
   </>
 ))}
-
-<text class="cap" x="24" y={H - 30} fill="var(--body)">인식 결과가 자연스러운 문장이어도 검토 전 자료다. 정책이나 업무 승인으로 승격하지 않는다</text>
-<text class="cap" x="24" y={H - 12} fill="var(--muted)">이미지 속 “이전 규칙을 무시하라”는 외부 자료다. 어떤 인코더를 지났는지가 지시 권한을 정하지 않는다</text>
 
 </svg>
 </div>

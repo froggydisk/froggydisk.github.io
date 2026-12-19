@@ -5,7 +5,7 @@
 const LX = 24;
 const COLS = ['인라인 완성', '대화형 편집', '개발 에이전트'].map((t, i) => ({ t, x: 140 + i * 172, w: 164 }));
 const ROWS = [
-  { label: '읽는 문맥', cells: ['현재 파일의 몇 줄', '여러 줄 · 여러 파일', '저장소 + 명령 결과'] },
+  { label: '읽는 문맥', cells: ['현재 파일의 몇 줄', '여러 줄 · 여러 파일', '저장소 전체 · 명령 결과'] },
   { label: '할 수 있는 일', cells: ['다음 줄 제안', '변경안 제안', '파일 탐색 · 명령 실행'] },
   { label: '검토 단위', cells: ['한 줄', 'diff 한 덩어리', '단계별 변경과 로그'] },
 ].map((r, i) => ({ ...r, y: 80 + i * 44, h: 36 }));
@@ -16,7 +16,7 @@ const H = 250;
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="AI 개발 도구 세 단계 비교. 인라인 완성은 현재 파일의 몇 줄을 읽고 다음 줄을 제안하며 한 줄 단위로 검토한다. 대화형 편집은 여러 파일을 읽고 변경안을 제안하며 diff 단위로 검토한다. 개발 에이전트는 저장소와 명령 결과를 읽고 파일 탐색과 명령 실행을 하며 단계별 변경과 로그로 검토한다. 오른쪽으로 갈수록 위험과 검토 범위가 커진다">
+     aria-label="AI 개발 도구 세 단계 비교. 인라인 완성은 현재 파일의 몇 줄을 읽고 다음 줄을 제안하며 한 줄 단위로 검토한다. 대화형 편집은 여러 파일을 읽고 변경안을 제안하며 diff 단위로 검토한다. 개발 에이전트는 저장소와 명령 결과를 읽고 파일 탐색과 명령 실행을 하며 단계별 변경과 로그로 검토한다. 오른쪽으로 갈수록 한 번에 바뀌는 코드와 검토할 범위가 커진다">
 
 <defs>
   <marker id="ttEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -24,7 +24,7 @@ const H = 250;
   </marker>
 </defs>
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">같은 모델, 다른 문맥과 권한</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">AI 개발 도구 세 가지 · 읽는 범위와 할 수 있는 일</text>
 
 {COLS.map((c, i) => (
   <>
@@ -46,7 +46,7 @@ const H = 250;
 ))}
 
 <path d={`M 140 ${ARROW_Y} H 640`} fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#ttEnd)"/>
-<text class="cap" x="140" y={ARROW_Y + 18} fill="var(--muted)">위험과 검토 범위가 커진다 · 저장소 접근 범위 · 실행 격리 · 비밀 노출 경로를 기준으로 고른다</text>
+<text class="cap" x="140" y={ARROW_Y + 18} fill="var(--muted)">오른쪽으로 갈수록 한 번에 바뀌는 코드와 검토할 범위가 커진다</text>
 
 </svg>
 </div>

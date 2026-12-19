@@ -9,13 +9,13 @@ const BH = 36;
 const TOP = 44;
 const STEP = 50;
 const steps = [
-  { label: '검색 후보', metric: 'Recall@k · MRR', note: '정답 없는 질문은 별도 집계' },
-  { label: '최종 문맥', metric: '정답 근거가 실제로 들어갔나', note: '예산 때문에 빠진 것을 잡는다' },
+  { label: '검색 후보', metric: 'Recall@k · MRR', note: '정답 문서가 없는 질문은 따로 센다' },
+  { label: '모델 입력', metric: '정답 문서가 모델 입력에 실제로 들어갔나', note: '토큰 예산에 밀려 빠진 문서를 잡는다' },
   { label: '생성 완료', metric: '정상 종료 · 출력 한도 · 연결 중단', note: '' },
   { label: '출력 형식', metric: '필수 필드 · 상태 · 인용 구조', note: '' },
-  { label: '답변 · 인용 정확성', metric: '주장별 지지 · 모순 · 누락', note: '문자열 존재와 의미 지지를 분리', strong: true },
-  { label: '보류 적절성', metric: '답변 가능 / 불가능별 오판', note: '전부 보류해도 점수가 나오는 지표는 금물' },
-  { label: '업무 성공', metric: '최종 DB 상태 · 중복 · 권한', note: '', strong: true },
+  { label: '답변 · 인용 정확성', metric: '주장마다 근거가 있는가 · 모순 · 누락', note: '구절이 있는지와 뜻이 맞는지를 따로 본다', strong: true },
+  { label: '보류 적절성', metric: '답할 수 있는 질문과 없는 질문에서 각각 잘못 판단한 수', note: '모두 보류해도 점수가 오르는 지표는 쓰지 않는다' },
+  { label: '업무 성공', metric: '최종 DB 상태 · 중복 등록 · 권한', note: '', strong: true },
 ].map((s, i) => ({ ...s, y: TOP + i * STEP }));
 const MIDX = BX + BW / 2;
 const NX = BX + BW + 22;
@@ -24,7 +24,7 @@ const H = steps[6].y + BH + 24; // 418
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="한 요청은 검색 후보의 Recall@k와 MRR, 최종 문맥에 정답 근거가 들어갔는지, 생성 완료, 출력 형식, 주장별 답변과 인용 정확성, 답변 가능 여부별 보류 적절성, 최종 DB 상태의 업무 성공 순으로 단계마다 다른 지표로 채점된다. 한 단계의 점수가 다음 단계를 보증하지 않는다">
+     aria-label="한 요청은 검색 후보의 Recall@k와 MRR, 모델 입력에 정답 문서가 들어갔는지, 생성 완료, 출력 형식, 주장마다 근거가 있는지 보는 답변과 인용 정확성, 답할 수 있는 질문과 없는 질문을 나눠 보는 보류 적절성, 최종 DB 상태의 업무 성공 순으로 단계마다 다른 지표로 채점된다. 한 단계의 점수가 다음 단계를 보증하지 않는다">
 
 <defs>
   <marker id="mlEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -32,7 +32,7 @@ const H = steps[6].y + BH + 24; // 418
   </marker>
 </defs>
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">한 요청, 일곱 자리의 채점</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">요청 하나를 일곱 단계에서 따로 채점한다</text>
 
 {steps.map((s, i) => (
   <>

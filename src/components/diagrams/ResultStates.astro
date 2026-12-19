@@ -1,6 +1,6 @@
 ---
 /**
- * 어댑터 normalize가 제공자 응답을 여섯 상태 중 하나로 분류하는 순서.
+ * 응답 분류기가 제공자 응답을 여섯 상태 중 하나로 분류하는 순서.
  * 네 질문을 내려가며 '아니오'면 오른쪽 상태로 빠지고, 다 통과하면 ok다.
  * interrupted는 스트림 전용이라 아래 캡션에 둔다.
  */
@@ -16,17 +16,17 @@ const rows = [
   { q: 'HTTP 응답을 받았나', state: 'upstream_error', tell: '전송·인증·요청·서버 실패. 분류 코드만 남긴다' },
   { q: '응답 상태가 completed인가', state: 'incomplete', tell: '텍스트가 있어도 비운다' },
   { q: '거절(refusal) 콘텐츠 없이 답했나', state: 'refused', tell: '일반 답변과 분리한다' },
-  { q: '완료된 assistant 텍스트가 있나', state: 'unexpected_output', tell: '출력 없음 · 도구 요청 · 모르는 형태 · 잘못된 JSON' },
+  { q: '완료된 답변 텍스트가 있나', state: 'unexpected_output', tell: '출력 없음 · 도구 요청 · 모르는 형태 · 잘못된 JSON' },
 ].map((r, i) => ({ ...r, y: TOP + i * STEP }));
 
 const FINAL_Y = TOP + rows.length * STEP; // 324
 const QMID = QX + QW / 2;
-const H = FINAL_Y + QH + 44; // 412
+const H = FINAL_Y + QH + 18; // 386
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="어댑터는 HTTP 응답을 못 받으면 upstream_error, 응답 상태가 completed가 아니면 incomplete, 거절 콘텐츠가 있으면 refused, 완료된 텍스트가 없으면 unexpected_output, 넷을 다 통과하면 ok로 분류한다. 스트림이 완료 이벤트 없이 끝나면 interrupted다">
+     aria-label="돌아온 응답은 HTTP 응답을 못 받으면 upstream_error, 응답 상태가 completed가 아니면 incomplete, 거절 콘텐츠가 있으면 refused, 완료된 텍스트가 없으면 unexpected_output, 넷을 다 통과하면 ok로 나뉜다. 스트림이 완료 이벤트 없이 끝나면 interrupted다">
 
 <defs>
   <marker id="rsEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -34,7 +34,7 @@ const H = FINAL_Y + QH + 44; // 412
   </marker>
 </defs>
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">normalize가 응답을 나누는 순서</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">돌아온 응답을 나누는 순서</text>
 
 {rows.map((r) => (
   <>

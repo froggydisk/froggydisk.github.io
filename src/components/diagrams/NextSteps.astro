@@ -6,15 +6,15 @@ const LX = 24;
 const SX = 130;
 const ROWS = [
   { y: 50, label: '품질', boxes: ['독립 평가 자료 준비', '출력 제약 · 대체 모델 비교', '파인튜닝 검토'], w: 158, gap: 22, lastDashed: true },
-  { y: 130, label: '운영', boxes: ['다중 사용자 인증', '확인 UI · 승인 만료·취소', '외부 결과 불명 처리', '워커 격리 · 실제 부하'], w: 116, gap: 18 },
+  { y: 130, label: '운영', boxes: ['다중 사용자 인증', '확인 UI · 승인 만료·취소', '등록 결과 재조회', '워커 격리 · 실제 부하'], w: 116, gap: 18 },
 ];
 const BH = 38;
-const H = 246;
+const H = 204;
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="다음 개선 순서. 품질은 독립 평가 자료 준비, 출력 제약과 대체 모델 비교, 그 뒤에야 파인튜닝 검토 순서다. 파인튜닝은 반복되는 행동 문제가 남고 검토 데이터가 충분할 때만 본다. 운영은 다중 사용자 인증, 확인 UI와 승인 만료·취소, 외부 결과 불명 처리, 워커 격리와 실제 부하 순서다. 자료가 늘어 검색이 병목이 될 때 하이브리드 색인과 근사 검색을 비교한다">
+     aria-label="다음 개선 순서. 품질은 독립 평가 자료 준비, 출력 제약과 대체 모델 비교, 그 뒤에야 파인튜닝 검토 순서다. 파인튜닝은 같은 행동 문제가 되풀이되고 검토한 데이터가 충분할 때만 본다. 운영은 다중 사용자 인증, 확인 UI와 승인 만료·취소, 외부 시스템의 등록 결과를 모를 때 다시 조회하는 처리, 워커 격리와 실제 부하 순서다. 문서가 늘어 검색이 병목이 될 때 하이브리드 색인과 근사 검색을 비교한다">
 
 <defs>
   <marker id="nsEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -22,7 +22,7 @@ const H = 246;
   </marker>
 </defs>
 
-<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">프레임워크를 더 설치하는 일이 아니다</text>
+<text class="ttl" x="336" y="18" text-anchor="middle" fill="var(--muted)">남은 일 · 품질과 운영 두 갈래</text>
 
 {ROWS.map((r) => (
   <>
@@ -40,10 +40,9 @@ const H = 246;
     })}
   </>
 ))}
-<text class="sub" x="648" y={ROWS[0].y + BH + 16} text-anchor="end" fill="var(--muted)">반복되는 행동 문제가 남고 검토 데이터가 충분할 때</text>
+<text class="sub" x="648" y={ROWS[0].y + BH + 16} text-anchor="end" fill="var(--muted)">같은 행동 문제가 되풀이되고 검토한 데이터가 충분할 때</text>
 
-<text class="cap" x={SX} y={ROWS[1].y + BH + 22} fill="var(--muted)">자료가 늘어 검색이 병목이 될 때 → 하이브리드 색인 · 근사 검색 비교</text>
-<text class="cap" x="24" y={H - 12} fill="var(--body)">구조가 좋아져도 잘못된 금액을 자신 있게 말하면 채택하지 않는다</text>
+<text class="cap" x={SX} y={ROWS[1].y + BH + 22} fill="var(--muted)">문서가 늘어 검색이 병목이 될 때 → 하이브리드 색인 · 근사 검색 비교</text>
 
 </svg>
 </div>

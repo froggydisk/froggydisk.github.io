@@ -20,7 +20,7 @@ const g1 = groups[1];
 // 값 라벨(막대 위 6px, 글자 높이 약 9px)까지 감싸도록 위로 24px 여유를 둔다
 const CUT = { x: g1.bars[0].x - 6, y: BASE - g1.bars[0].h - 24, w: g1.bars[1].x + BAR_W + 6 - (g1.bars[0].x - 6), h: g1.bars[0].h + 30 };
 
-const H = 232;
+const H = BASE + 38; // 206
 ---
 
 <div class="dg">
@@ -39,7 +39,7 @@ const H = 232;
         <text class="val" x={b.x + BAR_W / 2} y={BASE - b.h - 6} text-anchor="middle" fill={k === 0 ? 'var(--ink)' : 'var(--muted)'}>{b.p}</text>
       </>
     ))}
-    <text class="grp" x={g.cx + 7} y={BASE + 20} text-anchor="middle" fill="var(--ink)">{`T = ${g.t}`}</text>
+    <text class="grp" x={g.cx + 7} y={BASE + 23} text-anchor="middle" fill="var(--ink)">{`T = ${g.t}`}</text>
   </>
 ))}
 
@@ -47,7 +47,6 @@ const H = 232;
 <rect x={CUT.x} y={CUT.y} width={CUT.w} height={CUT.h} rx="3" fill="none" stroke="var(--accent-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
 <text class="cap" x={CUT.x + CUT.w / 2} y={CUT.y - 8} text-anchor="middle" fill="var(--accent-strong)">top-k 2 · top-p 0.8 → 앞의 둘만 남는다</text>
 
-<text class="cap" x="336" y={H - 10} text-anchor="middle" fill="var(--muted)">막대 순서는 로짓 2.0 · 1.0 · 0.0. 낮은 온도는 첫 후보로 몰리고, 높은 온도는 평평해진다</text>
 
 </svg>
 </div>

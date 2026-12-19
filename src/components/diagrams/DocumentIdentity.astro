@@ -5,15 +5,15 @@
  */
 const ORG = { x: 24, y: 70, w: 100, h: 40 };
 const DOC = { x: 160, y: 70, w: 120, h: 40 };
-const REV_X = 320;
-const REV_W = 170;
+const REV_X = 312;
+const REV_W = 186;
 const revs = [
   { id: 'v1', range: '2026-01-01 ≤ 날짜 < 2026-09-01', y: 44, chunks: ['3f9a…'] },
   { id: 'v2', range: '2026-09-01 ≤ 날짜', y: 104, chunks: ['b71c…', 'e02d…'] },
 ];
 const CH_X = 526;
 const CH_W = 122;
-const H = 214;
+const H = 170;
 ---
 
 <div class="dg">
@@ -58,7 +58,6 @@ const H = 214;
 ))}
 <text class="cap" x={CH_X} y="34" fill="var(--muted)">청크 · 검색과 인용의 단위</text>
 
-<text class="cap" x="24" y={H - 12} fill="var(--body)">같은 문서의 구간이 겹치면 수집에서 거부한다. 순번은 수집 계층이 매긴 원본 변경 순서다</text>
 
 </svg>
 </div>

@@ -9,16 +9,16 @@ const Y = 50;
 const H_BOX = 96;
 const stops = [
   { when: '요청 전', name: '사전 추정치', src: '로컬 토크나이저 · 문자 수', use: '크기를 가늠한다' },
-  { when: '생성 직전', name: '센 값', src: 'responses.input_tokens.count', use: '예산 판정에 쓴다', mono: true, strong: true },
-  { when: '생성 후', name: '실제 사용량', src: '응답의 usage', use: '비용을 기록한다' },
+  { when: '생성 직전', name: '센 값', src: '제공자의 토큰 세기 API', use: '예산 판정에 쓴다', strong: true },
+  { when: '생성 후', name: '실제 사용량', src: '응답에 실린 사용량', use: '비용을 기록한다' },
 ].map((s, i) => ({ ...s, x: 24 + i * (W + GAP) }));
 const MID = Y + H_BOX / 2;
-const H = Y + H_BOX + 46; // 192
+const H = Y + H_BOX + 16; // 162
 ---
 
 <div class="dg">
 <svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
-     aria-label="토큰 수에는 세 값이 있다. 요청 전에 로컬 토크나이저나 문자 수로 가늠한 사전 추정치, 생성 직전에 세기 API가 돌려준 값, 생성 후 응답의 usage에 실린 실제 사용량이다. 시점과 출처가 달라 같은 필드에 덮어쓰지 않는다">
+     aria-label="토큰 수에는 세 값이 있다. 요청 전에 로컬 토크나이저나 문자 수로 가늠한 사전 추정치, 생성 직전에 세기 API가 돌려준 값, 생성 후 응답에 실린 실제 사용량이다">
 
 <defs>
   <marker id="tcEnd" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
@@ -42,7 +42,6 @@ const H = Y + H_BOX + 46; // 192
   <path d={`M ${s.x + W + 2} ${MID} H ${stops[i + 1].x - 3}`} fill="none" stroke="var(--muted)" stroke-width="1.2" marker-end="url(#tcEnd)"/>
 ))}
 
-<text class="cap" x="336" y={H - 12} text-anchor="middle" fill="var(--muted)">시점과 출처가 다르다. 셋을 한 필드에 덮어쓰면 어느 값을 보고 있는지 알 수 없다</text>
 
 </svg>
 </div>
