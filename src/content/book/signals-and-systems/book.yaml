@@ -1,0 +1,41 @@
+title: 신호 및 시스템
+subtitle: 시간 영역에서 z 변환까지
+description: >-
+  신호와 시스템의 성질, 컨볼루션에서 시작해 푸리에 급수와 푸리에 변환, 라플라스 변환,
+  샘플링, 이산 시간 푸리에 해석과 z 변환까지 각 공식이 어디에서 나오고 다음 개념으로 어떻게 이어지는지를 중심으로 설명한다.
+author: froggydisk
+status: done
+published: 2026-12-19
+last_modified_at: 2026-12-19
+cover: /img/signals-and-systems-cover.webp
+parts:
+  - dir: 01-signals
+    title: 신호와 시스템
+    icon: lucide:activity
+  - dir: 02-lti
+    title: LTI 시스템과 컨볼루션
+    icon: lucide:sigma
+  - dir: 03-fourier-series
+    title: 푸리에 급수
+    icon: lucide:waves
+  - dir: 04-fourier-transform
+    title: 푸리에 변환
+    icon: lucide:audio-waveform
+  - dir: 05-laplace-transform
+    title: 라플라스 변환
+    icon: lucide:square-function
+  - dir: 06-sampling
+    title: 샘플링
+    icon: lucide:chart-scatter
+  - dir: 07-discrete-fourier
+    title: 이산 시간 푸리에 해석
+    icon: lucide:audio-lines
+  - dir: 08-z-transform
+    title: z 변환
+    icon: lucide:binary
+  - dir: 09-feedback
+    title: 피드백
+    icon: lucide:repeat
+  - dir: 10-appendix
+    title: 부록
+    icon: lucide:bookmark

@@ -1,0 +1,161 @@
+---
+title: 이산 시간 푸리에 변환
+description: 이산 시간 푸리에 변환(DTFT)의 정의와 2π 주기성, 지수 수열과 사각 수열 등 주요 변환쌍, 성질과 컨볼루션 정리, 차분방정식에서 구하는 이산 시간 시스템의 주파수 응답을 정리한다.
+last_modified_at: 2026-12-19
+---
+
+import SignalPlot from "../../../../components/diagrams/SignalPlot.astro";
+
+export const geo = (a) => (W) => 1 / Math.sqrt(1 - 2 * a * Math.cos(W) + a * a);
+export const dir = (L) => (W) => (Math.abs(Math.sin(W / 2)) < 1e-9 ? L : Math.sin((W * L) / 2) / Math.sin(W / 2));
+
+이산 시간 신호도 연속 시간 신호처럼 복소 지수 신호의 합으로 나타낼 수 있다. 주기 수열은 이산 시간 푸리에 급수로 다루었고, 주기가 없는 수열은 주기를 무한히 늘리는 같은 과정을 거쳐 이산 시간 푸리에 변환으로 다룬다. 연속 시간과 가장 크게 다른 점은 스펙트럼이 주파수 축에서 $2\pi$ 주기로 되풀이된다는 것이다. 이산 시간 복소 지수 신호 $e^{j\Omega n}$은 $\Omega$가 $2\pi$만큼 바뀌어도 같은 수열이기 때문이다.
+
+## DTFT의 정의
+
+수열 $x[n]$의 **이산 시간 푸리에 변환**(DTFT)과 역변환은 다음과 같다.
+
+$$
+X(e^{j\Omega}) = \sum_{n=-\infty}^{\infty}x[n]\,e^{-j\Omega n}, \qquad
+x[n] = \frac{1}{2\pi}\int_{2\pi}X(e^{j\Omega})\,e^{j\Omega n}\,d\Omega
+$$
+
+역변환의 적분은 길이 $2\pi$인 구간이면 어디서 시작해도 된다. 보통 $-\pi$부터 $\pi$까지 적분한다. 변환을 $X(e^{j\Omega})$로 쓰는 것은 z 변환 $X(z)$에 $z = e^{j\Omega}$를 넣은 값이 DTFT가 되기 때문이다. 라플라스 변환과 푸리에 변환의 관계에서 $s = j\omega$였던 것과 같은 표기 방식이다.
+
+변환의 합이 수렴하려면 수열이 절대 합 가능하면 충분하다. 즉 $\sum_n |x[n]| < \infty$이다. 에너지가 유한한 수열은 평균 제곱의 의미로 수렴한다. 유한한 길이의 수열은 합이 유한하므로 언제나 DTFT가 존재한다. 연속 시간과 달리 역변환의 적분 구간이 유한하므로, 역변환에서는 깁스 현상 같은 수렴 문제가 생기지 않는다.
+
+## 2π 주기성
+
+$e^{-j(\Omega + 2\pi)n} = e^{-j\Omega n}$이므로 DTFT는 $\Omega$가 $2\pi$ 바뀔 때마다 같은 값을 되풀이하는 주기 함수다.
+
+$$
+X(e^{j(\Omega + 2\pi)}) = X(e^{j\Omega})
+$$
+
+그래서 $-\pi \le \Omega < \pi$나 $0 \le \Omega < 2\pi$ 한 구간만 보면 된다. 낮은 주파수는 $\Omega = 0$과 $2\pi$의 정수배 근처이고, 가장 높은 주파수는 $\Omega = \pm\pi$이다. $\Omega = \pi$인 수열 $e^{j\pi n} = (-1)^n$은 샘플마다 부호가 바뀌는, 이산 시간에서 가장 빠른 진동이다. 연속 시간 신호를 샘플링해 얻은 수열이라면 $\Omega = \pi$가 나이퀴스트 주파수에 해당한다.
+
+> **예제.** $|a| < 1$일 때 $x[n] = a^nu[n]$의 DTFT를 구하라.
+>
+> 등비급수의 합으로
+>
+> $$X(e^{j\Omega}) = \sum_{n=0}^{\infty}\left(ae^{-j\Omega}\right)^n = \frac{1}{1 - ae^{-j\Omega}}$$
+>
+> 이다. $|ae^{-j\Omega}| = |a| < 1$이므로 급수가 수렴한다. 크기는 $|X| = 1/\sqrt{1 - 2a\cos\Omega + a^2}$이다. $a = 0.8$이면 $\Omega = 0$에서 $1/(1 - a) = 5$로 가장 크고 $\Omega = \pi$에서 $1/(1 + a) \approx 0.56$으로 가장 작다. $a = -0.8$이면 반대가 된다. 부호가 번갈아 바뀌는 수열은 높은 주파수 성분이 많다.
+
+<SignalPlot
+  label="a^n u[n]의 DTFT 크기는 2π 주기로 되풀이되고, a가 양수이면 저주파, 음수이면 고주파에 몰린다"
+  caption="$a^nu[n]$의 크기 스펙트럼. 실선은 $a = 0.8$, 강조선은 $a = -0.8$이다. 두 곡선 모두 $2\pi$ 주기로 되풀이된다."
+  height={130}
+  panels={[{
+    x: [-3.3 * Math.PI, 3.3 * Math.PI], y: [0, 5.8], xlabel: '$\\Omega$', yticks: [1, 5],
+    xticks: [[-2 * Math.PI, '$-2\\pi$'], [-Math.PI, '$-\\pi$'], [Math.PI, '$\\pi$'], [2 * Math.PI, '$2\\pi$'], [3 * Math.PI, '$3\\pi$']],
+    curves: [{ fn: geo(0.8) }, { fn: geo(-0.8), accent: true }],
+  }]}
+/>
+
+## 주요 변환쌍
+
+| 수열 $x[n]$ | DTFT $X(e^{j\Omega})$ |
+|---|---|
+| $\delta[n]$ | $1$ |
+| $\delta[n - n_0]$ | $e^{-j\Omega n_0}$ |
+| $a^nu[n]$, $\lvert a\rvert < 1$ | $\frac{1}{1 - ae^{-j\Omega}}$ |
+| $(n + 1)a^nu[n]$, $\lvert a\rvert < 1$ | $\frac{1}{(1 - ae^{-j\Omega})^2}$ |
+| 사각 수열, $\lvert n\rvert \le N_1$ | $\frac{\sin\Omega(N_1 + \frac{1}{2})}{\sin(\Omega/2)}$ |
+| $\frac{\sin Wn}{\pi n}$, $0 < W < \pi$ | 사각 스펙트럼, $\lvert\Omega\rvert < W$ |
+| $1$ | $2\pi\sum_k\delta(\Omega - 2\pi k)$ |
+| $e^{j\Omega_0 n}$ | $2\pi\sum_k\delta(\Omega - \Omega_0 - 2\pi k)$ |
+
+사각 수열의 변환은 등비급수의 합으로 구한다. 길이 $L = 2N_1 + 1$인 사각 수열이면
+
+$$
+\sum_{n=-N_1}^{N_1}e^{-j\Omega n} = \frac{\sin(\Omega L/2)}{\sin(\Omega/2)}
+$$
+
+이다. 연속 시간 사각 펄스의 변환 $\sin(\omega T_1)/(\omega/2)$과 비슷하지만 분모가 $\sin(\Omega/2)$이어서 $2\pi$마다 되풀이된다. 이 함수를 **디리클레 커널**이라고 부르며, 높이는 $L$이고 첫 영점은 $\Omega = 2\pi/L$이다. 수열이 길수록 주엽이 좁고 높아진다.
+
+<SignalPlot
+  label="길이 L인 사각 수열의 DTFT는 높이 L, 첫 영점 2π/L인 주기 함수이다"
+  caption="길이 $L = 5$인 사각 수열의 DTFT. 연속 시간의 sinc와 달리 $2\pi$ 주기로 되풀이된다."
+  height={120}
+  panels={[{
+    x: [-2.3 * Math.PI, 2.3 * Math.PI], y: [-1.6, 5.6], xlabel: '$\\Omega$', yticks: [5],
+    xticks: [[-2 * Math.PI, '$-2\\pi$'], [(2 * Math.PI) / 5, '$\\frac{2\\pi}{5}$'], [Math.PI, '$\\pi$'], [2 * Math.PI, '$2\\pi$']],
+    curves: [{ fn: dir(5) }],
+  }]}
+/>
+
+상수 1과 복소 지수 수열은 절대 합 가능하지 않으므로 주파수 영역에 임펄스를 허용해 변환을 정의한다. 연속 시간과 달리 임펄스가 $2\pi$마다 되풀이된다는 점에 주의한다.
+
+## 성질
+
+DTFT의 성질은 연속 시간 푸리에 변환의 성질과 거의 같다. 차이가 나는 곳은 미분 대신 차분, 적분 대신 누적합이 들어간다는 점과, 시간 스케일링이 정수배 솎아 내기나 끼워 넣기로 바뀐다는 점이다.
+
+| 성질 | 수열 | DTFT |
+|---|---|---|
+| 선형성 | $ax[n] + by[n]$ | $aX(e^{j\Omega}) + bY(e^{j\Omega})$ |
+| 시간 이동 | $x[n - n_0]$ | $e^{-j\Omega n_0}X(e^{j\Omega})$ |
+| 주파수 이동 | $e^{j\Omega_0 n}x[n]$ | $X(e^{j(\Omega - \Omega_0)})$ |
+| 시간 반전 | $x[-n]$ | $X(e^{-j\Omega})$ |
+| 켤레 | $x^*[n]$ | $X^*(e^{-j\Omega})$ |
+| 차분 | $x[n] - x[n - 1]$ | $(1 - e^{-j\Omega})X(e^{j\Omega})$ |
+| 주파수 미분 | $nx[n]$ | $j\frac{dX(e^{j\Omega})}{d\Omega}$ |
+
+실수 수열이면 $X(e^{-j\Omega}) = X^*(e^{j\Omega})$이므로 크기는 짝함수, 위상은 홀함수다. 그래서 실수 수열의 스펙트럼은 보통 $0 \le \Omega \le \pi$만 그린다. 에너지는 파스발 정리로 주파수 영역에서도 구할 수 있다.
+
+$$
+\sum_{n=-\infty}^{\infty}|x[n]|^2 = \frac{1}{2\pi}\int_{2\pi}|X(e^{j\Omega})|^2\,d\Omega
+$$
+
+수열에 $(-1)^n = e^{j\pi n}$을 곱하면 스펙트럼이 $\pi$만큼 옮겨진다. 저역 통과 필터의 임펄스 응답에 $(-1)^n$을 곱하면 고역 통과 필터가 되는 이유가 이 성질이다.
+
+## 컨볼루션 정리
+
+이산 시간 LTI 시스템의 출력 $y[n] = x[n] * h[n]$의 DTFT는
+
+$$
+Y(e^{j\Omega}) = X(e^{j\Omega})\,H(e^{j\Omega})
+$$
+
+이다. 정의에 컨볼루션 합을 넣고 합의 순서를 바꾸면 연속 시간과 같은 방법으로 증명된다. 쌍대 관계인 곱셈 성질은 주기 함수끼리의 컨볼루션이 된다.
+
+$$
+x[n]\,w[n] \overset{\mathcal{F}}{\longleftrightarrow} \frac{1}{2\pi}\int_{2\pi}X(e^{j\theta})\,W(e^{j(\Omega - \theta)})\,d\theta
+$$
+
+적분이 한 주기 $2\pi$에서만 이루어지므로 **주기 컨볼루션**이라고 한다. 긴 수열에서 일부를 잘라 낼 때 곱하는 창 함수 $w[n]$이 스펙트럼을 번지게 하는 효과를 이 성질로 계산한다.
+
+## 이산 시간 시스템의 주파수 응답
+
+임펄스 응답의 DTFT $H(e^{j\Omega})$가 이산 시간 시스템의 **주파수 응답**이다. 입력 $e^{j\Omega n}$을 넣었을 때의 출력이 $H(e^{j\Omega})e^{j\Omega n}$이므로, 주파수 $\Omega$의 성분이 시스템을 지나며 곱해지는 복소 이득이다. 선형 상계수 차분방정식
+
+$$
+\sum_{k=0}^{N}a_k\,y[n - k] = \sum_{k=0}^{M}b_k\,x[n - k]
+$$
+
+에 시간 이동 성질을 적용하면 지연 $k$가 $e^{-j\Omega k}$의 곱으로 바뀌므로
+
+$$
+H(e^{j\Omega}) = \frac{\sum_{k=0}^{M}b_k e^{-j\Omega k}}{\sum_{k=0}^{N}a_k e^{-j\Omega k}}
+$$
+
+이다. 차분방정식에서 주파수 응답을 바로 읽을 수 있다.
+
+> **예제.** 3점 이동 평균 $y[n] = \tfrac{1}{3}(x[n] + x[n - 1] + x[n - 2])$의 주파수 응답을 구하라.
+>
+> $$H(e^{j\Omega}) = \tfrac{1}{3}\left(1 + e^{-j\Omega} + e^{-j2\Omega}\right) = \tfrac{1}{3}e^{-j\Omega}\left(e^{j\Omega} + 1 + e^{-j\Omega}\right) = \tfrac{1}{3}e^{-j\Omega}(1 + 2\cos\Omega)$$
+>
+> 크기는 $|1 + 2\cos\Omega|/3$이다. $\Omega = 0$에서 1이고 $\Omega = 2\pi/3$에서 0이다. 위상 $e^{-j\Omega}$는 한 샘플만큼의 지연이고, 선형 위상이다. 이동 평균은 저역 통과 필터이고, 주기가 3 샘플인 성분을 완전히 없앤다.
+
+<SignalPlot
+  label="3점 이동 평균은 저주파를 통과시키고 Ω=2π/3 성분을 완전히 없애는 저역 통과 필터이다"
+  caption="3점 이동 평균의 크기 응답 $|1 + 2\cos\Omega|/3$, $0 \le \Omega \le \pi$. $\Omega = 2\pi/3$에서 0이 된다."
+  height={120}
+  panels={[{
+    x: [0, Math.PI], y: [0, 1.15], xlabel: '$\\Omega$', ylabel: '$|H|$', yticks: [1, [1 / 3, '$\\frac{1}{3}$']],
+    xticks: [[Math.PI / 3, '$\\frac{\\pi}{3}$'], [(2 * Math.PI) / 3, '$\\frac{2\\pi}{3}$'], [Math.PI, '$\\pi$']],
+    curves: [{ fn: (W) => Math.abs(1 + 2 * Math.cos(W)) / 3, accent: true }],
+  }]}
+/>
+
+1차 재귀 시스템 $y[n] - ay[n - 1] = x[n]$은 $H(e^{j\Omega}) = 1/(1 - ae^{-j\Omega})$이다. 임펄스 응답이 $a^nu[n]$이므로 앞에서 구한 변환과 같다. $0 < a < 1$이면 저역 통과, $-1 < a < 0$이면 고역 통과 필터가 되고, $|a|$가 1에 가까울수록 통과 대역이 좁아진다. 이산 시간 시스템의 주파수 응답은 언제나 $2\pi$ 주기이므로, 연속 시간처럼 모든 주파수를 막는 저역 통과 필터는 없다. $\Omega = 2\pi$ 근처는 다시 저주파이기 때문이다.

@@ -1,0 +1,179 @@
+---
+title: 주요 변환쌍
+description: 사각 펄스와 sinc 함수, 대역 제한 신호, 지수 신호, 임펄스와 상수, 계단 함수와 부호 함수, 주기 신호와 임펄스열의 푸리에 변환을 유도하고 변환쌍 표로 정리한다.
+last_modified_at: 2026-12-19
+---
+
+import SignalPlot from "../../../../components/diagrams/SignalPlot.astro";
+
+export const sinc = (x) => (Math.abs(x) < 1e-9 ? 1 : Math.sin(Math.PI * x) / (Math.PI * x));
+
+푸리에 변환을 실제로 쓸 때는 정의의 적분을 매번 계산하지 않는다. 자주 나오는 신호 몇 개의 변환을 외워 두고, 나머지는 다음에 다룰 성질을 써서 이 변환쌍들로부터 얻는다. 여기에 모은 변환쌍은 이후의 모든 계산에서 출발점이 된다. 각 쌍이 어떻게 나오는지 함께 알아 두면 외운 것이 흐려졌을 때 다시 유도할 수 있다.
+
+## 사각 펄스와 sinc 함수
+
+폭이 $2T_1$이고 높이가 1인 사각 펄스
+
+$$
+x(t) = \begin{cases} 1, & |t| < T_1 \\ 0, & |t| > T_1 \end{cases}
+$$
+
+의 변환은 바로 적분해 구한다.
+
+$$
+X(j\omega) = \int_{-T_1}^{T_1} e^{-j\omega t}\,dt = \frac{2\sin\omega T_1}{\omega}
+$$
+
+$\sin(\cdot)/(\cdot)$ 꼴의 함수는 신호 처리에서 계속 나오므로 이름을 붙여 둔다. sinc 함수는
+
+$$
+\operatorname{sinc}(x) = \frac{\sin\pi x}{\pi x}, \qquad \operatorname{sinc}(0) = 1
+$$
+
+로 정의한다. 그러면 사각 펄스의 변환은 $X(j\omega) = 2T_1\operatorname{sinc}(\omega T_1/\pi)$이다. $\pi$를 넣지 않고 $\sin x/x$로 정의하는 교재도 있으므로 식을 옮길 때 정의를 확인해야 한다.
+
+<SignalPlot
+  label="폭 2T1의 사각 펄스는 높이 2T1, 첫 영점 π/T1인 sinc 모양 스펙트럼을 만든다"
+  caption="사각 펄스(왼쪽)와 그 푸리에 변환(오른쪽), $T_1 = 1$. 스펙트럼은 $\omega = \pi/T_1$의 정수배에서 0이 된다."
+  height={130}
+  panels={[
+    { x: [-3, 3], y: [-0.3, 1.4], xlabel: '$t$', ylabel: '$x(t)$', xticks: [[-1, '$-T_1$'], [1, '$T_1$']], yticks: [1],
+      curves: [{ points: [[-3, 0], [-1, 0], [-1, 1], [1, 1], [1, 0], [3, 0]] }] },
+    { x: [-3.4 * Math.PI, 3.4 * Math.PI], y: [-0.6, 2.4], xlabel: '$\\omega$', ylabel: '$X(j\\omega)$',
+      xticks: [[-Math.PI, '$-\\frac{\\pi}{T_1}$'], [Math.PI, '$\\frac{\\pi}{T_1}$'], [2 * Math.PI, '$\\frac{2\\pi}{T_1}$']], yticks: [[2, '$2T_1$']],
+      curves: [{ fn: (w) => 2 * sinc(w / Math.PI) }] },
+  ]}
+/>
+
+스펙트럼의 대부분은 첫 영점 $|\omega| < \pi/T_1$ 안에 몰려 있다. 이 구간의 폭을 신호의 대역폭으로 보면, 대역폭은 펄스 폭에 반비례한다. 짧은 펄스일수록 스펙트럼이 넓은 주파수 대역에 퍼진다는 이 관계는 펄스를 보내는 통신 시스템에서 필요한 대역폭을 어림할 때 그대로 쓰인다.
+
+## 대역 제한 신호
+
+이번에는 주파수 영역에서 사각 모양인 스펙트럼
+
+$$
+X(j\omega) = \begin{cases} 1, & |\omega| < W \\ 0, & |\omega| > W \end{cases}
+$$
+
+을 시간 영역으로 되돌린다.
+
+$$
+x(t) = \frac{1}{2\pi}\int_{-W}^{W} e^{j\omega t}\,d\omega = \frac{\sin Wt}{\pi t} = \frac{W}{\pi}\operatorname{sinc}\!\left(\frac{Wt}{\pi}\right)
+$$
+
+사각 펄스의 변환과 모양이 같다. 시간 영역의 사각 펄스는 주파수 영역의 sinc가 되고, 주파수 영역의 사각 펄스는 시간 영역의 sinc가 된다. 이렇게 변환과 역변환 사이에서 모양이 자리를 바꾸는 성질을 쌍대성이라고 하며, 성질을 다룰 때 다시 정리한다. 스펙트럼이 어떤 주파수 $W$ 위에서 0인 신호를 **대역 제한 신호**라고 한다. $\sin Wt/\pi t$는 가장 단순한 대역 제한 신호이고, 이상적인 저역 통과 필터의 임펄스 응답이기도 하다.
+
+## 지수 신호
+
+$a > 0$인 지수 신호들의 변환은 직접 적분하거나 서로의 관계로 구한다.
+
+$$
+e^{-at}u(t) \overset{\mathcal{F}}{\longleftrightarrow} \frac{1}{a + j\omega}, \qquad
+e^{-a|t|} \overset{\mathcal{F}}{\longleftrightarrow} \frac{2a}{a^2 + \omega^2}, \qquad
+te^{-at}u(t) \overset{\mathcal{F}}{\longleftrightarrow} \frac{1}{(a + j\omega)^2}
+$$
+
+두 번째 쌍은 $e^{-a|t|} = e^{-at}u(t) + e^{at}u(-t)$로 나누면 나온다. 뒤쪽 항은 앞쪽 항을 시간 반전한 것이므로 변환이 $1/(a - j\omega)$이고, 두 변환을 더하면 $2a/(a^2 + \omega^2)$이다. 신호가 실수이고 짝이므로 변환도 실수이고 짝이다. 세 번째 쌍은 $1/(a + j\omega)$를 $\omega$로 미분하는 방법으로 얻는다. 일반적으로
+
+$$
+\frac{t^{n-1}}{(n-1)!}e^{-at}u(t) \overset{\mathcal{F}}{\longleftrightarrow} \frac{1}{(a + j\omega)^n}
+$$
+
+이다. 주파수 응답이 $j\omega$의 유리 함수일 때 부분분수로 나누면 각 항이 이 꼴이 되므로, 이 쌍 하나로 임펄스 응답을 모두 구할 수 있다.
+
+## 임펄스와 상수
+
+임펄스의 변환은 체 거르기 성질로 바로 나온다.
+
+$$
+\mathcal{F}\{\delta(t)\} = \int_{-\infty}^{\infty}\delta(t)\,e^{-j\omega t}\,dt = 1
+$$
+
+임펄스는 모든 주파수 성분을 같은 크기로 담고 있다. LTI 시스템에 임펄스를 넣으면 시스템의 주파수 응답 전체가 드러나는 이유가 여기에 있다. 반대로 주파수 영역의 임펄스 $2\pi\delta(\omega - \omega_0)$를 역변환하면
+
+$$
+\frac{1}{2\pi}\int_{-\infty}^{\infty}2\pi\,\delta(\omega - \omega_0)\,e^{j\omega t}\,d\omega = e^{j\omega_0 t}
+$$
+
+이므로 다음 쌍을 얻는다.
+
+$$
+e^{j\omega_0 t} \overset{\mathcal{F}}{\longleftrightarrow} 2\pi\delta(\omega - \omega_0), \qquad
+1 \overset{\mathcal{F}}{\longleftrightarrow} 2\pi\delta(\omega)
+$$
+
+$$
+\cos\omega_0 t \overset{\mathcal{F}}{\longleftrightarrow} \pi\big[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)\big], \qquad
+\sin\omega_0 t \overset{\mathcal{F}}{\longleftrightarrow} \frac{\pi}{j}\big[\delta(\omega - \omega_0) - \delta(\omega + \omega_0)\big]
+$$
+
+상수와 정현파는 절대 적분 가능하지 않아서 정의의 적분이 수렴하지 않는다. 그래도 주파수 영역에 임펄스를 허용하면 위와 같이 변환을 쓸 수 있고, 역변환으로 원래 신호가 정확히 돌아온다. 한 주파수에만 성분이 몰려 있는 신호의 스펙트럼 밀도가 그 주파수에서 무한대가 되는 것으로 이해하면 된다.
+
+## 계단 함수와 부호 함수
+
+부호 함수 $\operatorname{sgn}(t)$는 $t > 0$에서 1, $t < 0$에서 $-1$이다. $e^{-a|t|}\operatorname{sgn}(t)$의 변환 $1/(a + j\omega) - 1/(a - j\omega)$에서 $a \to 0$의 극한을 취하면
+
+$$
+\operatorname{sgn}(t) \overset{\mathcal{F}}{\longleftrightarrow} \frac{2}{j\omega}
+$$
+
+이다. 단위 계단은 $u(t) = \tfrac{1}{2} + \tfrac{1}{2}\operatorname{sgn}(t)$이므로 상수의 변환과 부호 함수의 변환을 더해
+
+$$
+u(t) \overset{\mathcal{F}}{\longleftrightarrow} \frac{1}{j\omega} + \pi\delta(\omega)
+$$
+
+를 얻는다. $\pi\delta(\omega)$는 계단 함수의 평균값 1/2이 만드는 직류 성분이다. $e^{-at}u(t)$의 변환에서 $a \to 0$으로 보내면 $1/j\omega$만 남을 것 같지만, 그 극한에서 원점의 임펄스가 생긴다는 점을 놓치기 쉽다.
+
+## 주기 신호와 임펄스열
+
+주기 신호는 푸리에 급수 $x(t) = \sum_k a_k e^{jk\omega_0 t}$로 쓸 수 있으므로, 각 항에 $e^{j\omega_0 t}$의 변환쌍을 적용하면
+
+$$
+x(t) = \sum_{k=-\infty}^{\infty} a_k\,e^{jk\omega_0 t}
+\overset{\mathcal{F}}{\longleftrightarrow}
+X(j\omega) = \sum_{k=-\infty}^{\infty} 2\pi a_k\,\delta(\omega - k\omega_0)
+$$
+
+이다. 주기 신호의 변환은 고조파 주파수에 놓인 임펄스들이고, 각 임펄스의 넓이는 푸리에 계수의 $2\pi$배다. 이로써 주기 신호와 비주기 신호를 푸리에 변환 하나로 함께 다룰 수 있다.
+
+가장 중요한 예는 주기 $T$의 **임펄스열** $p(t) = \sum_n \delta(t - nT)$다. 한 주기 안에 임펄스가 하나 있으므로 모든 계수가 $a_k = 1/T$이고, 변환은
+
+$$
+\sum_{n=-\infty}^{\infty}\delta(t - nT)
+\overset{\mathcal{F}}{\longleftrightarrow}
+\frac{2\pi}{T}\sum_{k=-\infty}^{\infty}\delta\!\left(\omega - \frac{2\pi k}{T}\right)
+$$
+
+이다. 시간 영역의 임펄스열은 주파수 영역에서도 임펄스열이 된다. 시간 간격 $T$가 넓을수록 주파수 간격 $2\pi/T$은 좁아진다. 이 쌍은 샘플링을 해석할 때 핵심이 된다.
+
+<SignalPlot
+  label="간격 T의 임펄스열은 간격 2π/T, 넓이 2π/T의 임펄스열로 변환된다"
+  caption="임펄스열 $p(t)$(왼쪽)와 그 푸리에 변환 $P(j\omega)$(오른쪽)."
+  height={110}
+  panels={[
+    { x: [-3.6, 3.6], y: [0, 1.4], xlabel: '$t$', ylabel: '$p(t)$', xticks: [[-1, '$-T$'], [1, '$T$'], [2, '$2T$']],
+      impulses: [-3, -2, -1, 0, 1, 2, 3].map((n) => ({ t: n, a: 1 })) },
+    { x: [-3.6, 3.6], y: [0, 1.4], xlabel: '$\\omega$', ylabel: '$P(j\\omega)$',
+      xticks: [[-1, '$-\\frac{2\\pi}{T}$'], [1, '$\\frac{2\\pi}{T}$'], [2, '$\\frac{4\\pi}{T}$']],
+      impulses: [-3, -2, -1, 0, 1, 2, 3].map((k) => ({ t: k, a: 1, accent: true, label: k === 0 ? '$\\frac{2\\pi}{T}$' : undefined })) },
+  ]}
+/>
+
+## 변환쌍 정리
+
+| 신호 $x(t)$ | 변환 $X(j\omega)$ |
+|---|---|
+| $\delta(t)$ | $1$ |
+| $1$ | $2\pi\delta(\omega)$ |
+| $e^{j\omega_0 t}$ | $2\pi\delta(\omega - \omega_0)$ |
+| $\cos\omega_0 t$ | $\pi[\delta(\omega - \omega_0) + \delta(\omega + \omega_0)]$ |
+| $\sin\omega_0 t$ | $\frac{\pi}{j}[\delta(\omega - \omega_0) - \delta(\omega + \omega_0)]$ |
+| $u(t)$ | $\frac{1}{j\omega} + \pi\delta(\omega)$ |
+| $\operatorname{sgn}(t)$ | $\frac{2}{j\omega}$ |
+| $e^{-at}u(t)$, $a > 0$ | $\frac{1}{a + j\omega}$ |
+| $te^{-at}u(t)$, $a > 0$ | $\frac{1}{(a + j\omega)^2}$ |
+| $e^{-a\lvert t\rvert}$, $a > 0$ | $\frac{2a}{a^2 + \omega^2}$ |
+| 사각 펄스, $\lvert t\rvert < T_1$ | $\frac{2\sin\omega T_1}{\omega}$ |
+| $\frac{\sin Wt}{\pi t}$ | 사각 스펙트럼, $\lvert\omega\rvert < W$ |
+| $\sum_n \delta(t - nT)$ | $\frac{2\pi}{T}\sum_k \delta(\omega - \frac{2\pi k}{T})$ |

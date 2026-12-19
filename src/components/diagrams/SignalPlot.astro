@@ -1,0 +1,294 @@
+---
+/**
+ * 신호 그래프. 『신호 및 시스템』 책에서 수식 옆에 붙이는 간단한 플롯이다.
+ *
+ * 함수를 그대로 받아 빌드 때 샘플링하므로 런타임 JS가 없다. MDX에서
+ *   <SignalPlot label="…" panels={[{ x: [-1, 3], y: [-1.5, 1.5], curves: [{ fn: (t) => Math.cos(t) }] }]} />
+ * 처럼 쓴다. 패널 여러 개를 주면 가로로 나란히 놓는다.
+ *
+ * - curves  : 연속 시간 곡선. fn(샘플링) 또는 points(꺾은선). fn이 NaN을 내면 선을 끊는다
+ * - stems   : 이산 시간 신호. 정수 n마다 막대와 점
+ * - impulses: 델타 함수. 높이 a의 화살표, label이 있으면 옆에 넓이를 적는다
+ * - notes   : 데이터 좌표에 놓는 글자
+ * - vlines  : 점선 안내선
+ * - bands   : 가로 구간 [from, to]를 옅게 칠한다 (s 평면의 수렴 영역). ±Infinity 허용
+ * - poles   : 극점 × , zeros: 영점 ○ (데이터 좌표 [실수부, 허수부])
+ *
+ * 색은 사이트 토큰만 쓰고 전부 속성으로 준다 (diagrams.md: <style>에 fill·stroke 금지).
+ * 화살촉은 marker 대신 다각형으로 그린다 — 한 페이지에 여러 번 들어가면 marker id가 겹친다.
+ */
+import katex from 'katex';
+import PlotLabel from './PlotLabel.astro';
+
+type Fn = (x: number) => number;
+type Tick = number | [number, string];
+interface Curve {
+  fn?: Fn;
+  points?: [number, number][];
+  from?: number;
+  to?: number;
+  dash?: boolean;
+  accent?: boolean;
+}
+interface Stems {
+  n: [number, number];
+  fn: Fn;
+  accent?: boolean;
+  /** 막대 간격. 정수 n을 가로축의 n·dx에 놓는다 (스펙트럼을 kω₀ 위에 그릴 때). 기본 1 */
+  dx?: number;
+}
+interface Impulse {
+  t: number;
+  a: number;
+  label?: string;
+  accent?: boolean;
+}
+interface Note {
+  x: number;
+  y: number;
+  text: string;
+  anchor?: 'start' | 'middle' | 'end';
+  accent?: boolean;
+}
+interface Panel {
+  x: [number, number];
+  y: [number, number];
+  title?: string;
+  xticks?: Tick[];
+  yticks?: Tick[];
+  xlabel?: string;
+  ylabel?: string;
+  curves?: Curve[];
+  stems?: Stems[];
+  impulses?: Impulse[];
+  notes?: Note[];
+  vlines?: number[];
+  bands?: { from: number; to: number }[];
+  poles?: [number, number][];
+  zeros?: [number, number][];
+  /** 세로축을 놓을 x 값. 기본은 0(범위 밖이면 왼쪽 끝). 로그 주파수 축은 왼쪽 끝에 둔다 */
+  yaxis?: number;
+}
+interface Props {
+  panels: Panel[];
+  /** 그림이 말하는 결론 한 문장 (aria-label) */
+  label: string;
+  caption?: string;
+  height?: number;
+}
+
+const { panels, label, caption, height = 170 } = Astro.props;
+
+// 캡션의 $…$는 본문과 같이 KaTeX MathML로 렌더링한다
+const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const capHtml = (caption ?? '')
+  .split(/(\$[^$]+\$)/)
+  .map((part) => (part.startsWith('$') && part.endsWith('$')
+    ? katex.renderToString(part.slice(1, -1), { output: 'mathml', throwOnError: false, strict: false })
+    : escHtml(part)))
+  .join('');
+
+const W = 672;
+const OUT = 24;
+const GAP = 28;
+const hasTitle = panels.some((p) => p.title);
+const PAD = { l: 30, r: 26, t: hasTitle ? 40 : 22, b: 24 };
+const panelW = (W - 2 * OUT - GAP * (panels.length - 1)) / panels.length;
+const H = height + PAD.t + PAD.b;
+const uid = `sp${Math.random().toString(36).slice(2, 8)}`;
+
+// 숫자 눈금도 수식으로 렌더링해 분수 눈금과 글꼴을 맞춘다
+const tick = (t: Tick): [number, string] => (Array.isArray(t) ? t : [t, `$${Math.round(t * 100) / 100}$`]);
+
+const ink = (accent?: boolean) => (accent ? 'var(--accent)' : 'var(--ink)');
+const inkText = (accent?: boolean) => (accent ? 'var(--accent-strong)' : 'var(--ink)');
+
+const drawn = panels.map((p, i) => {
+  const left = OUT + i * (panelW + GAP) + PAD.l;
+  const right = OUT + i * (panelW + GAP) + panelW - PAD.r;
+  const top = PAD.t;
+  const bottom = PAD.t + height;
+  const [x0, x1] = p.x;
+  const [y0, y1] = p.y;
+  const sx = (x: number) => left + ((x - x0) / (x1 - x0)) * (right - left);
+  const sy = (y: number) => top + ((y1 - y) / (y1 - y0)) * (bottom - top);
+  const axisY = sy(y0 <= 0 && 0 <= y1 ? 0 : y0);
+  const axisX = sx(p.yaxis ?? (x0 <= 0 && 0 <= x1 ? 0 : x0));
+
+  // 곡선이 지나는 화면 좌표. x 눈금 글자가 곡선과 겹치면 글자를 곡선 아래로 내린다
+  const screen: [number, number][] = [];
+  const paths = (p.curves ?? []).map((c) => {
+    let pts: [number, number][];
+    if (c.points) {
+      pts = c.points;
+    } else {
+      const a = c.from ?? x0;
+      const b = c.to ?? x1;
+      const N = 480;
+      pts = Array.from({ length: N + 1 }, (_, k) => {
+        const x = a + ((b - a) * k) / N;
+        return [x, c.fn!(x)] as [number, number];
+      });
+    }
+    let d = '';
+    let pen = false;
+    for (const [x, y] of pts) {
+      if (!Number.isFinite(y)) {
+        pen = false;
+        continue;
+      }
+      d += `${pen ? 'L' : 'M'}${sx(x).toFixed(1)} ${sy(y).toFixed(1)}`;
+      screen.push([sx(x), sy(Math.max(y0, Math.min(y1, y)))]);
+      pen = true;
+    }
+    return { d, c };
+  });
+
+  const stems = (p.stems ?? []).flatMap((s) => {
+    const out = [];
+    for (let n = s.n[0]; n <= s.n[1]; n++) {
+      const v = s.fn(n);
+      out.push({ x: sx(n * (s.dx ?? 1)), y: sy(Math.max(y0, Math.min(y1, v))), accent: s.accent });
+    }
+    return out;
+  });
+
+  const impulses = (p.impulses ?? []).map((im) => {
+    const tip = sy(Math.max(y0, Math.min(y1, im.a)));
+    const up = tip < axisY;
+    return { ...im, x: sx(im.t), tip, up };
+  });
+
+  // 눈금 글자(폭 ±13px, 기준선 위 11px)가 곡선에 걸리지 않는 기준선 높이
+  const tickY = (v: number) => {
+    const cx = sx(v);
+    let y = axisY + 15;
+    for (const [px, py] of screen) {
+      if (Math.abs(px - cx) <= 13 && py > axisY + 1 && py + 12 > y) y = py + 12;
+    }
+    // 곡선이 깊이 내려가는 자리(사각파의 수직 변 등)는 내려도 소용없으니 그대로 둔다
+    return y - (axisY + 15) > 24 ? axisY + 15 : Math.min(y, bottom + PAD.b - 2);
+  };
+
+  return {
+    p, left, right, top, bottom, tickY, axisX, axisY, sx, sy, paths, stems, impulses,
+    xticks: (p.xticks ?? []).map(tick),
+    yticks: (p.yticks ?? []).map(tick),
+    titleX: OUT + i * (panelW + GAP),
+    downAt: new Set((p.impulses ?? []).filter((im) => im.a < 0).map((im) => im.t)),
+  };
+});
+---
+<div class="dg sp">
+<svg viewBox={`0 0 ${W} ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img" aria-label={label}>
+<defs>
+  {drawn.map((g, i) => (
+    <clipPath id={`${uid}c${i}`}>
+      <rect x={g.left - 2} y={g.top - 2} width={g.right - g.left + 4} height={g.bottom - g.top + 4} />
+    </clipPath>
+  ))}
+</defs>
+{drawn.map((g, i) => (
+  <g>
+    {g.p.title && <PlotLabel x={g.titleX} y={14} text={g.p.title} size={12.5} color="var(--muted)" />}
+
+    {(g.p.bands ?? []).map((b) => {
+      const a = g.sx(Math.max(g.p.x[0], b.from));
+      const z = g.sx(Math.min(g.p.x[1], b.to));
+      return <rect x={a} y={g.top - 2} width={Math.max(0, z - a)} height={g.bottom - g.top + 4} fill="var(--accent)" fill-opacity="0.12" />;
+    })}
+
+    {(g.p.vlines ?? []).map((v) => (
+      <line x1={g.sx(v)} y1={g.top} x2={g.sx(v)} y2={g.bottom} stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 3" />
+    ))}
+
+    {/* 가로축 */}
+    <line x1={g.left - 6} y1={g.axisY} x2={g.right + 10} y2={g.axisY} stroke="var(--muted)" stroke-width="1" />
+    <polygon points={`${g.right + 16},${g.axisY} ${g.right + 8},${g.axisY - 3.5} ${g.right + 8},${g.axisY + 3.5}`} fill="var(--muted)" />
+    {g.p.xlabel && <PlotLabel x={g.right + 18} y={g.axisY + 4} text={g.p.xlabel} size={13} italic />}
+
+    {/* 세로축 */}
+    <line x1={g.axisX} y1={g.bottom + 4} x2={g.axisX} y2={g.top - 8} stroke="var(--muted)" stroke-width="1" />
+    <polygon points={`${g.axisX},${g.top - 14} ${g.axisX - 3.5},${g.top - 6} ${g.axisX + 3.5},${g.top - 6}`} fill="var(--muted)" />
+    {g.p.ylabel && <PlotLabel x={g.axisX + 8} y={g.top - 6} text={g.p.ylabel} size={13} italic />}
+
+    <g clip-path={`url(#${uid}c${i})`}>
+      {g.paths.map(({ d, c }) => (
+        <path d={d} fill="none"
+              stroke={c.dash ? 'var(--muted)' : ink(c.accent)}
+              stroke-width={c.dash ? 1.2 : 1.8}
+              stroke-dasharray={c.dash ? '5 4' : undefined}
+              stroke-linejoin="round" />
+      ))}
+    </g>
+
+    {g.xticks.map(([v, s]) => (
+      <g>
+        <line x1={g.sx(v)} y1={g.axisY - 3} x2={g.sx(v)} y2={g.axisY + 3} stroke="var(--muted)" stroke-width="1" />
+        <PlotLabel x={v === 0 && g.axisX === g.sx(0) ? g.sx(v) - 5 : g.sx(v)} y={g.downAt.has(v) ? g.axisY - 7 : g.tickY(v)}
+                   anchor={v === 0 && g.axisX === g.sx(0) ? 'end' : 'middle'} text={s} size={11} color="var(--muted)" halo />
+      </g>
+    ))}
+    {g.yticks.map(([v, s]) => (
+      <g>
+        <line x1={g.axisX - 3} y1={g.sy(v)} x2={g.axisX + 3} y2={g.sy(v)} stroke="var(--muted)" stroke-width="1" />
+        <PlotLabel x={g.axisX - 6} y={g.sy(v) + 4} anchor="end" text={s} size={11} color="var(--muted)" halo />
+      </g>
+    ))}
+
+
+    {g.stems.map((s) => (
+      <g>
+        <line x1={s.x} y1={g.axisY} x2={s.x} y2={s.y} stroke={ink(s.accent)} stroke-width="1.4" />
+        <circle cx={s.x} cy={s.y} r="3" fill={ink(s.accent)} />
+      </g>
+    ))}
+
+    {g.impulses.map((im) => (
+      <g>
+        <line x1={im.x} y1={g.axisY} x2={im.x} y2={im.up ? im.tip + 6 : im.tip - 6} stroke={ink(im.accent)} stroke-width="1.8" />
+        <polygon points={im.up
+          ? `${im.x},${im.tip} ${im.x - 4},${im.tip + 8} ${im.x + 4},${im.tip + 8}`
+          : `${im.x},${im.tip} ${im.x - 4},${im.tip - 8} ${im.x + 4},${im.tip - 8}`}
+          fill={ink(im.accent)} />
+        {im.label && <PlotLabel x={im.x + 7} y={im.up ? im.tip + 8 : im.tip} text={im.label} color={inkText(im.accent)} halo />}
+      </g>
+    ))}
+
+    {(g.p.zeros ?? []).map(([re, im]) => (
+      <circle cx={g.sx(re)} cy={g.sy(im)} r="5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.8" />
+    ))}
+    {(g.p.poles ?? []).map(([re, im]) => (
+      <path d={`M${g.sx(re) - 5} ${g.sy(im) - 5}L${g.sx(re) + 5} ${g.sy(im) + 5}M${g.sx(re) - 5} ${g.sy(im) + 5}L${g.sx(re) + 5} ${g.sy(im) - 5}`}
+            stroke="var(--accent-strong)" stroke-width="2" stroke-linecap="round" />
+    ))}
+
+    {(g.p.notes ?? []).map((n) => (
+      <PlotLabel x={g.sx(n.x)} y={g.sy(n.y)} anchor={n.anchor ?? 'start'} text={n.text} color={n.accent ? 'var(--accent-strong)' : 'var(--body)'} halo />
+    ))}
+  </g>
+))}
+</svg>
+{caption && <p class="sp-cap" set:html={capHtml} />}
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .tk { font-size: 11px; }
+.dg .nt { font-size: 12px; }
+.dg .axl { font-size: 13px; font-style: italic; }
+.dg .ttl { font-size: 12px; letter-spacing: 0.01em; }
+.sp-cap {
+  margin: 0.7rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

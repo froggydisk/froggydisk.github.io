@@ -1,0 +1,178 @@
+---
+title: 삼각함수, 지수함수와 급수
+description: 신호 및 시스템에서 자주 쓰는 삼각함수 항등식, 오일러 공식과 복소수의 극형식, 지수함수·로그와 데시벨, 등비급수의 합, 테일러 급수와 작은 값 근사를 정리한다.
+last_modified_at: 2026-12-19
+---
+
+import SignalPlot from "../../../../components/diagrams/SignalPlot.astro";
+
+export const fact = (k) => (k <= 1 ? 1 : k * fact(k - 1));
+export const taylorSin = (N) => (x) => {
+  let s = 0;
+  for (let k = 0; k <= N; k++) s += ((-1) ** k * x ** (2 * k + 1)) / fact(2 * k + 1);
+  return s;
+};
+
+본문의 계산에서 반복해서 쓰는 수학 공식을 모았다. 대부분 오일러 공식 하나에서 유도할 수 있으므로, 공식을 외우기보다 오일러 공식에서 다시 끌어내는 방법을 익혀 두면 편하다.
+
+## 삼각함수 항등식
+
+덧셈 정리는 모든 삼각함수 항등식의 출발점이다.
+
+$$
+\cos(a \pm b) = \cos a\cos b \mp \sin a\sin b, \qquad \sin(a \pm b) = \sin a\cos b \pm \cos a\sin b
+$$
+
+덧셈 정리 두 식을 더하거나 빼면 곱을 합으로 바꾸는 공식을 얻는다. 변조에서 두 정현파를 곱할 때 주파수의 합과 차 성분이 생기는 이유가 이 공식에 있다.
+
+$$
+\cos a\cos b = \tfrac{1}{2}\left[\cos(a - b) + \cos(a + b)\right], \qquad
+\sin a\sin b = \tfrac{1}{2}\left[\cos(a - b) - \cos(a + b)\right]
+$$
+
+$$
+\sin a\cos b = \tfrac{1}{2}\left[\sin(a + b) + \sin(a - b)\right]
+$$
+
+$a = b$로 두면 배각 공식과 반각 공식이 나온다.
+
+$$
+\cos^2 a = \frac{1 + \cos 2a}{2}, \qquad \sin^2 a = \frac{1 - \cos 2a}{2}, \qquad \sin 2a = 2\sin a\cos a
+$$
+
+정현파의 평균 전력이 진폭 제곱의 절반인 것은 $\cos^2$ 공식에서 $\cos 2a$ 항의 평균이 0이기 때문이다. 같은 주파수의 코사인과 사인을 더한 신호는 진폭과 위상이 있는 코사인 하나로 합칠 수 있다.
+
+$$
+A\cos\theta + B\sin\theta = \sqrt{A^2 + B^2}\,\cos(\theta - \phi), \qquad \phi = \tan^{-1}\frac{B}{A}
+$$
+
+$A < 0$이면 $\phi$에 $\pi$를 더해야 한다. 이 변환은 푸리에 급수의 삼각 꼴을 진폭·위상 꼴로 바꿀 때 쓴다.
+
+## 오일러 공식과 복소수
+
+**오일러 공식**은 복소 지수함수와 삼각함수를 연결한다.
+
+$$
+e^{j\theta} = \cos\theta + j\sin\theta
+$$
+
+$\theta$를 $-\theta$로 바꾼 식과 더하고 빼면 삼각함수를 복소 지수로 나타낼 수 있다.
+
+$$
+\cos\theta = \frac{e^{j\theta} + e^{-j\theta}}{2}, \qquad \sin\theta = \frac{e^{j\theta} - e^{-j\theta}}{2j}
+$$
+
+이 두 식이 있으면 삼각함수 항등식을 따로 외울 필요가 없다. 예를 들어 $\cos a\cos b$는 두 식을 곱해 네 항을 전개하고 다시 묶으면 위의 곱의 공식이 된다. 지수의 곱은 지수의 합이므로, 덧셈 정리도 $e^{j(a + b)} = e^{ja}e^{jb}$의 실수부와 허수부를 비교하면 바로 나온다.
+
+복소수 $z = x + jy$는 극형식 $z = re^{j\theta}$로도 쓴다. $r = |z| = \sqrt{x^2 + y^2}$은 크기, $\theta = \angle z$는 편각이다. 곱셈과 나눗셈은 극형식에서 간단하다. 크기는 곱하거나 나누고 편각은 더하거나 뺀다.
+
+$$
+z_1z_2 = r_1r_2\,e^{j(\theta_1 + \theta_2)}, \qquad \frac{z_1}{z_2} = \frac{r_1}{r_2}\,e^{j(\theta_1 - \theta_2)}
+$$
+
+주파수 응답의 크기를 곱으로, 위상을 합으로 계산하는 것은 이 성질 때문이다. 켤레 복소수 $z^* = x - jy = re^{-j\theta}$에는 $zz^* = |z|^2$, $z + z^* = 2\operatorname{Re}\{z\}$가 성립한다. 실수 신호의 스펙트럼이 켤레 대칭인 성질을 다룰 때 이 두 관계를 쓴다.
+
+> **예제.** $H = \dfrac{1}{1 + j}$의 크기와 위상을 구하라.
+>
+> 분모의 크기는 $\sqrt{2}$, 편각은 $\pi/4$이므로 $|H| = 1/\sqrt{2}$, $\angle H = -\pi/4$이다. 직교 형식으로는 분자와 분모에 $1 - j$를 곱해 $H = (1 - j)/2$를 얻는다.
+
+## 지수함수와 로그
+
+지수함수 $e^{at}$은 미분해도 모양이 바뀌지 않는다. $\frac{d}{dt}e^{at} = ae^{at}$이므로 선형 미분방정식의 해가 지수함수 꼴이 되고, LTI 시스템의 고유 함수가 복소 지수가 된다. $a < 0$이면 $e^{at}$은 시간 상수 $\tau = 1/|a|$마다 $1/e \approx 0.368$배로 줄어든다. $t = 3\tau$에서 약 5%, $5\tau$에서 약 0.7%가 남으므로 과도 응답은 보통 $5\tau$면 끝난 것으로 본다.
+
+로그는 곱을 합으로 바꾼다. $\log(ab) = \log a + \log b$이고 $\log a^n = n\log a$이다. 이 성질 때문에 직렬 연결한 시스템의 크기 응답을 데시벨로 나타내면 곱 대신 합이 된다. 크기 비의 **데시벨** 값은
+
+$$
+20\log_{10}|H|
+$$
+
+이다. 전력은 크기의 제곱에 비례하므로 전력 비에는 $10\log_{10}$을 쓰고, 두 정의는 같은 dB 값을 준다. 자주 쓰는 값은 다음과 같다.
+
+| 크기 비 | dB | 전력 비 |
+|---|---|---|
+| $10$ | $20$ | $100$ |
+| $2$ | $6.02$ | $4$ |
+| $\sqrt{2}$ | $3.01$ | $2$ |
+| $1$ | $0$ | $1$ |
+| $1/\sqrt{2}$ | $-3.01$ | $1/2$ |
+| $0.1$ | $-20$ | $0.01$ |
+
+밑을 바꾸는 공식 $\log_b x = \ln x / \ln b$도 자주 쓴다. FFT의 연산 횟수 $N\log_2 N$을 계산할 때 $\log_2 1024 = 10$처럼 2의 거듭제곱을 기억해 두면 편하다.
+
+## 등비급수
+
+공비가 $r$인 등비급수의 유한 합은
+
+$$
+\sum_{n=0}^{N-1}r^n = \frac{1 - r^N}{1 - r}, \qquad r \neq 1
+$$
+
+이고, $|r| < 1$이면 무한 합이 수렴한다.
+
+$$
+\sum_{n=0}^{\infty}r^n = \frac{1}{1 - r}, \qquad \sum_{n=m}^{\infty}r^n = \frac{r^m}{1 - r}
+$$
+
+이산 시간 신호의 DTFT와 z 변환은 대부분 이 공식으로 계산한다. $a^nu[n]$의 z 변환은 공비가 $az^{-1}$인 무한 등비급수이고, 수렴 조건 $|az^{-1}| < 1$이 곧 수렴 영역이다.
+
+공비가 복소 지수 $e^{-j\Omega}$이면 유한 합이 디리클레 커널이 된다. 분자와 분모에서 반각의 지수를 묶어 내면
+
+$$
+\sum_{n=0}^{N-1}e^{-j\Omega n} = \frac{1 - e^{-j\Omega N}}{1 - e^{-j\Omega}} = e^{-j\Omega(N - 1)/2}\,\frac{\sin(N\Omega/2)}{\sin(\Omega/2)}
+$$
+
+이다. $1 - e^{-j\theta} = e^{-j\theta/2}(e^{j\theta/2} - e^{-j\theta/2}) = 2je^{-j\theta/2}\sin(\theta/2)$을 분자와 분모에 각각 적용한 결과다. 사각 펄스의 DTFT, 이동 평균 필터의 주파수 응답, DFT의 스펙트럼 누설이 모두 이 식에서 나온다.
+
+등비급수를 $r$로 미분하면 $n r^n$ 꼴의 합도 구할 수 있다.
+
+$$
+\sum_{n=0}^{\infty}nr^n = \frac{r}{(1 - r)^2}, \qquad |r| < 1
+$$
+
+$na^nu[n]$의 z 변환이 이 공식에서 나온다.
+
+## 테일러 급수
+
+매끄러운 함수는 한 점 근처에서 거듭제곱의 합으로 나타낼 수 있다. $x = 0$ 근처의 전개(매클로린 급수)는
+
+$$
+f(x) = \sum_{k=0}^{\infty}\frac{f^{(k)}(0)}{k!}x^k
+$$
+
+이다. 자주 쓰는 전개는 다음과 같다.
+
+$$
+e^x = 1 + x + \frac{x^2}{2!} + \frac{x^3}{3!} + \cdots, \qquad
+\ln(1 + x) = x - \frac{x^2}{2} + \frac{x^3}{3} - \cdots \quad (|x| < 1)
+$$
+
+$$
+\cos x = 1 - \frac{x^2}{2!} + \frac{x^4}{4!} - \cdots, \qquad
+\sin x = x - \frac{x^3}{3!} + \frac{x^5}{5!} - \cdots
+$$
+
+$e^x$의 전개에 $x = j\theta$를 넣고 실수 항과 허수 항을 나누면 각각 $\cos\theta$와 $\sin\theta$의 전개가 되어 오일러 공식이 증명된다.
+
+<SignalPlot
+  label="사인 함수의 테일러 다항식은 항을 늘릴수록 넓은 구간에서 사인 함수에 가까워진다"
+  caption="$\sin x$(강조선)와 테일러 다항식. 점선은 1차 $x$, 실선은 3차 $x - x^3/3!$와 7차까지의 다항식이다. 항을 늘릴수록 원점에서 먼 곳까지 맞는다."
+  height={150}
+  panels={[{
+    x: [-2 * Math.PI, 2 * Math.PI], y: [-1.8, 1.8], xlabel: '$x$',
+    xticks: [[-Math.PI, '$-\\pi$'], [Math.PI, '$\\pi$']], yticks: [1, -1],
+    curves: [
+      { fn: Math.sin, accent: true },
+      { fn: (x) => x, from: -1.8, to: 1.8, dash: true },
+      { fn: taylorSin(1), from: -3.1, to: 3.1 },
+      { fn: taylorSin(3), from: -5.4, to: 5.4 },
+    ],
+  }]}
+/>
+
+신호 처리에서는 테일러 급수의 앞쪽 한두 항만 쓰는 근사를 자주 한다. $|x| \ll 1$이면
+
+$$
+e^x \approx 1 + x, \qquad \sin x \approx x, \qquad \cos x \approx 1 - \frac{x^2}{2}, \qquad \sqrt{1 + x} \approx 1 + \frac{x}{2}, \qquad \frac{1}{1 + x} \approx 1 - x
+$$
+
+이다. 샘플링 주파수가 신호 주파수보다 충분히 높을 때 $z = e^{sT} \approx 1 + sT$로 근사하면 이산 시간 시스템과 연속 시간 시스템이 비슷하게 움직인다. 협대역 FM의 스펙트럼, 극점이 단위원 가까이 있을 때 봉우리의 폭을 구하는 계산도 같은 근사를 쓴다.

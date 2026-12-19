@@ -1,0 +1,123 @@
+---
+title: 푸리에 급수에서 푸리에 변환으로
+description: 주기 신호의 주기를 무한히 늘려 푸리에 급수에서 푸리에 변환을 유도하고, 변환과 역변환의 정의, 크기·위상 스펙트럼, 수렴 조건, 푸리에 계수와 변환의 관계를 정리한다.
+last_modified_at: 2026-12-19
+---
+
+import SignalPlot from "../../../../components/diagrams/SignalPlot.astro";
+
+푸리에 급수는 주기 신호만 다룬다. 실제로 다루는 신호는 펄스 하나, 한 번 울리고 사라지는 소리, 시작과 끝이 있는 데이터처럼 반복되지 않는 경우가 더 많다. 주기 사각파의 계수는 주기를 늘릴수록 선 간격이 좁아지면서도 같은 포락선 위에 놓였다. 주기를 무한히 늘리면 비주기 신호가 되고, 띄엄띄엄 놓여 있던 선 스펙트럼은 연속적인 함수가 된다. 그 함수가 푸리에 변환이다.
+
+## 주기를 무한히 늘리기
+
+길이가 유한한 비주기 신호 $x(t)$가 $|t| > T_1$에서 0이라고 하자. 이 신호를 주기 $T > 2T_1$로 되풀이해 붙인 주기 신호를 $\tilde{x}(t)$라고 하면, 한 주기 $-T/2 < t < T/2$ 안에서는 $\tilde{x}(t) = x(t)$이므로 푸리에 계수는
+
+$$
+a_k = \frac{1}{T}\int_{-T/2}^{T/2} \tilde{x}(t)\,e^{-jk\omega_0 t}\,dt
+= \frac{1}{T}\int_{-\infty}^{\infty} x(t)\,e^{-jk\omega_0 t}\,dt
+$$
+
+이다. 적분 구간을 무한대로 넓혀도 $x(t)$가 그 밖에서 0이므로 값이 바뀌지 않는다. 오른쪽 적분을 $\omega$의 함수로 보고
+
+$$
+X(j\omega) = \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt
+$$
+
+로 정의하면 $a_k = \frac{1}{T}X(jk\omega_0)$이다. 계수는 연속 함수 $X(j\omega)$를 $\omega_0$ 간격으로 짚은 값에 $1/T$을 곱한 것이다. 이를 합성식에 넣고 $1/T = \omega_0/2\pi$을 쓰면
+
+$$
+\tilde{x}(t) = \frac{1}{2\pi}\sum_{k=-\infty}^{\infty} X(jk\omega_0)\,e^{jk\omega_0 t}\,\omega_0
+$$
+
+가 된다. $T \to \infty$이면 $\tilde{x}(t)$는 $x(t)$로 돌아가고, $\omega_0$은 0으로 줄어들어 $d\omega$가 되며, 합은 적분으로 바뀐다.
+
+$$
+x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(j\omega)\,e^{j\omega t}\,d\omega
+$$
+
+<SignalPlot
+  label="주기를 늘릴수록 T a_k의 선이 촘촘해져 연속 함수 X(jω)를 채운다"
+  caption="폭이 2인 사각 펄스를 주기 $T$로 되풀이했을 때의 $Ta_k$. 선은 언제나 $X(j\omega) = 2\sin\omega/\omega$(점선) 위에 놓이고, $T$가 커질수록 간격이 좁아진다."
+  height={120}
+  panels={[4, 16].map((T) => ({
+    x: [-3.2 * Math.PI, 3.2 * Math.PI], y: [-0.6, 2.3], title: `$T = ${T}$`, xlabel: '$\\omega$',
+    xticks: [[-2 * Math.PI, '$-2\\pi$'], [2 * Math.PI, '$2\\pi$']], yticks: [2],
+    curves: [{ fn: (w) => (Math.abs(w) < 1e-9 ? 2 : (2 * Math.sin(w)) / w), dash: true }],
+    stems: [{ n: [-1.5 * T, 1.5 * T], dx: (2 * Math.PI) / T,
+      fn: (k) => { const w = (k * 2 * Math.PI) / T; return k === 0 ? 2 : (2 * Math.sin(w)) / w; } }],
+  }))}
+/>
+
+## 푸리에 변환과 역변환
+
+앞의 두 식이 **푸리에 변환**과 **역푸리에 변환**이다.
+
+$$
+X(j\omega) = \int_{-\infty}^{\infty} x(t)\,e^{-j\omega t}\,dt, \qquad
+x(t) = \frac{1}{2\pi}\int_{-\infty}^{\infty} X(j\omega)\,e^{j\omega t}\,d\omega
+$$
+
+두 식을 묶어 $x(t) \overset{\mathcal{F}}{\longleftrightarrow} X(j\omega)$로 쓰고, 연산으로는 $X(j\omega) = \mathcal{F}\{x(t)\}$, $x(t) = \mathcal{F}^{-1}\{X(j\omega)\}$로 쓴다. 역변환은 신호를 $e^{j\omega t}$들의 연속적인 합으로 나타낸 식이다. 주파수 $\omega$ 근처의 폭 $d\omega$ 안에 있는 성분의 복소 진폭이 $X(j\omega)\,d\omega/2\pi$이므로, $X(j\omega)$는 단위 주파수당 진폭, 곧 진폭의 밀도다. 그래서 $X(j\omega)$를 **스펙트럼** 또는 **스펙트럼 밀도**라고 부른다.
+
+변환을 $X(j\omega)$로 쓰는 것은 라플라스 변환 $X(s)$에서 $s = j\omega$로 둔 값이 푸리에 변환이 되기 때문이다. 교재에 따라 $X(\omega)$로 쓰거나, 각주파수 대신 주파수 $f$(Hz)를 써서 $X(f) = \int x(t)e^{-j2\pi f t}dt$로 정의하기도 한다. $f$로 정의하면 역변환 앞의 $1/2\pi$이 사라진다.
+
+## 크기 스펙트럼과 위상 스펙트럼
+
+$X(j\omega)$는 일반적으로 복소수이므로 크기 $|X(j\omega)|$와 위상 $\angle X(j\omega)$로 나누어 그린다.
+
+$$
+X(j\omega) = |X(j\omega)|\,e^{j\angle X(j\omega)}
+$$
+
+> **예제.** $a > 0$일 때 $x(t) = e^{-at}u(t)$의 푸리에 변환을 구하고 크기와 위상을 구하라.
+>
+> $$X(j\omega) = \int_0^{\infty} e^{-at}e^{-j\omega t}\,dt = \left[\frac{-e^{-(a + j\omega)t}}{a + j\omega}\right]_0^{\infty} = \frac{1}{a + j\omega}$$
+>
+> $a > 0$이므로 $t \to \infty$에서 $e^{-(a + j\omega)t} \to 0$이다. 크기와 위상은
+>
+> $$|X(j\omega)| = \frac{1}{\sqrt{a^2 + \omega^2}}, \qquad \angle X(j\omega) = -\tan^{-1}\frac{\omega}{a}$$
+>
+> 이다. $\omega = \pm a$에서 크기는 최댓값 $1/a$의 $1/\sqrt{2}$배이고, 위상은 $\mp 45°$다.
+
+<SignalPlot
+  label="1/(a+jω)의 크기는 ω=0에서 가장 크고 위상은 -90°에서 +90° 사이를 지난다"
+  caption="$e^{-at}u(t)$의 크기 스펙트럼(왼쪽)과 위상 스펙트럼(오른쪽), $a = 1$."
+  height={130}
+  panels={[
+    { x: [-6, 6], y: [0, 1.25], xlabel: '$\\omega$', ylabel: '$|X(j\\omega)|$', xticks: [-1, 1], yticks: [1, [Math.SQRT1_2, '$1/\\sqrt{2}$']],
+      curves: [{ fn: (w) => 1 / Math.sqrt(1 + w * w) }] },
+    { x: [-6, 6], y: [-1.9, 1.9], xlabel: '$\\omega$', ylabel: '$\\angle X(j\\omega)$', xticks: [-1, 1],
+      yticks: [[Math.PI / 2, '$\\pi/2$'], [-Math.PI / 2, '$-\\pi/2$']],
+      curves: [{ fn: () => Math.PI / 2, dash: true }, { fn: () => -Math.PI / 2, dash: true }, { fn: (w) => -Math.atan(w) }] },
+  ]}
+/>
+
+실수 신호에서는 $X(-j\omega) = X^*(j\omega)$이므로, 푸리에 급수의 계수와 마찬가지로 크기는 짝함수, 위상은 홀함수다. 그래서 실수 신호의 스펙트럼은 $\omega \ge 0$인 쪽만 그리는 경우가 많다.
+
+## 수렴 조건
+
+푸리에 변환의 적분이 언제나 수렴하지는 않는다. 수렴 조건은 푸리에 급수의 조건을 구간 전체로 넓힌 것이다. 에너지가 유한한 신호, 즉 $\int_{-\infty}^{\infty}|x(t)|^2dt < \infty$인 신호는 $X(j\omega)$가 존재하고, 역변환으로 되돌린 신호와 원래 신호 사이의 오차 에너지가 0이다. 다음 **디리클레 조건**을 만족하면, 연속인 점에서는 역변환이 원래 신호의 값으로 수렴하고 불연속점에서는 좌우 극한의 평균으로 수렴한다.
+
+1. 절대 적분 가능하다. 즉 $\int_{-\infty}^{\infty}|x(t)|\,dt < \infty$다.
+2. 유한한 구간 안에서 극대와 극소의 개수가 유한하다.
+3. 유한한 구간 안에서 불연속점의 개수가 유한하고, 뛰는 크기가 유한하다.
+
+첫째 조건이 실제로 의미가 있는 조건이다. $e^{-at}u(t)$는 $a > 0$이면 만족하지만, $a \le 0$이면 적분이 발산해 변환이 없다. 단위 계단 $u(t)$, 상수 1, 정현파 $\cos\omega_0 t$도 절대 적분 가능하지 않다. 이런 신호는 일반적인 함수로는 변환을 쓸 수 없지만, 변환에 임펄스 $\delta(\omega)$를 허용하면 변환을 정의할 수 있다. 주기 신호를 푸리에 변환으로 다룰 수 있는 것도 이 확장 덕분이다. 증가하는 지수 신호처럼 임펄스로도 다룰 수 없는 신호는 라플라스 변환으로 넘어가야 한다.
+
+## 푸리에 계수와 푸리에 변환의 관계
+
+유도 과정에서 얻은 $a_k = \frac{1}{T}X(jk\omega_0)$은 결과로서도 쓸모가 있다. 주기 신호의 한 주기만 잘라 낸 신호를 $x(t)$라고 하면, 주기 신호의 푸리에 계수는 $x(t)$의 푸리에 변환을 $k\omega_0$에서 짚어 $T$로 나눈 값이다. 한 주기의 변환만 구하면 계수를 모두 얻는다.
+
+> **예제.** 폭이 $2T_1$이고 높이가 1인 사각 펄스의 변환으로 주기 사각파의 계수를 구하라.
+>
+> 펄스의 변환은
+>
+> $$X(j\omega) = \int_{-T_1}^{T_1} e^{-j\omega t}\,dt = \frac{2\sin\omega T_1}{\omega}$$
+>
+> 이다. 이를 $T$로 나누고 $\omega = k\omega_0$을 넣으면
+>
+> $$a_k = \frac{2\sin k\omega_0 T_1}{k\omega_0 T} = \frac{\sin k\omega_0 T_1}{k\pi}$$
+>
+> 로, 분석식을 직접 적분해 얻은 결과와 같다.
+
+시간 영역에서 신호를 주기적으로 되풀이하면 주파수 영역에서는 스펙트럼을 일정한 간격으로 짚은 값만 남는다. 반대로 시간 영역에서 신호를 일정한 간격으로 짚는 샘플링을 하면 주파수 영역에서는 스펙트럼이 주기적으로 되풀이된다. 이 대칭은 샘플링과 이산 시간 푸리에 해석을 이해하는 바탕이 된다.
