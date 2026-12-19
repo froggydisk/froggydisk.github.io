@@ -1,0 +1,69 @@
+---
+// 앰플리콘 시퀀싱과 샷건 메타게놈 시퀀싱이 읽는 대상의 차이. 16S 유전자의 구간 길이는 실제 비율이 아닌 도식이다.
+// 리드 위치는 설명을 위해 고정한 값이다
+const segs: { v: number | null; w: number }[] = [];
+for (let i = 0; i < 19; i++) segs.push(i % 2 === 0 ? { v: null, w: 24 } : { v: (i + 1) / 2, w: 30 });
+const GX = 120, GY = 78;
+let acc = GX;
+const sx = segs.map((s) => { const x = acc; acc += s.w; return x; });
+const v4 = sx[7], v4w = segs[7].w;
+const ampA = sx[6] + 4, ampB = sx[8] + 20;
+const genomes = [
+  { n: '세균 A', a: 120, b: 620, reads: [130, 178, 236, 300, 342, 410, 468, 530, 572] },
+  { n: '세균 B', a: 120, b: 470, reads: [150, 214, 270, 330, 398] },
+  { n: '바이러스', a: 120, b: 250, reads: [146, 200] },
+];
+const SY0 = 214, SG = 34;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 318" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="16S rRNA 유전자는 보존 구간 사이에 가변 영역 아홉 곳이 끼어 있다. 앰플리콘 시퀀싱은 보존 구간에 붙는 프라이머로 V4 같은 가변 영역 하나만 불려 읽는다. 샷건 메타게놈 시퀀싱은 세균과 바이러스를 가리지 않고 시료의 DNA 전체를 무작위로 잘라 읽는다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">앰플리콘과 샷건</text>
+
+<text class="hd" x="24" y="48" fill="var(--ink)">앰플리콘</text>
+<text class="cap" x="24" y={GY + 4} fill="var(--muted)">16S 유전자</text>
+{segs.map((s, i) => (
+  <g>
+    <rect x={sx[i]} y={GY - 9} width={s.w} height="18"
+          fill={s.v ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={s.v ? (s.v === 4 ? 0.55 : 0.18) : 1}
+          stroke="var(--ink)" stroke-width="1"/>
+    {s.v && <text class="cap" x={sx[i] + s.w / 2} y={GY + 4} text-anchor="middle" fill={s.v === 4 ? 'var(--ink)' : 'var(--accent-strong)'}>{`V${s.v}`}</text>}
+  </g>
+))}
+<path d={`M${sx[6] + 2},${GY - 16} h18 m-4,-4 l4,4 l-4,4`} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<path d={`M${sx[8] + 22},${GY - 16} h-18 m4,-4 l-4,4 l4,4`} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<text class="cap" x={(sx[6] + sx[8] + 24) / 2} y={GY - 26} text-anchor="middle" fill="var(--muted)">프라이머</text>
+{[0, 1, 2, 3].map((k) => <rect x={ampA} y={GY + 18 + k * 9} width={ampB - ampA} height="5" fill="var(--accent)"/>)}
+<text class="cap" x={ampB + 12} y={GY + 34} fill="var(--muted)">같은 구간만 반복해서 읽는다</text>
+<text class="cap" x={ampB + 12} y={GY + 50} fill="var(--muted)">누가 있는지 · 기능은 모른다</text>
+
+<line x1="24" y1="148" x2="648" y2="148" stroke="var(--rule)" stroke-width="1"/>
+<text class="hd" x="24" y="176" fill="var(--ink)">샷건</text>
+<text class="cap" x="120" y="176" fill="var(--muted)">시료의 DNA 전체를 무작위로 잘라 읽는다 · 누가 있는지와 무슨 유전자가 있는지</text>
+{genomes.map((g, k) => {
+  const y = SY0 + k * SG;
+  return (
+    <g>
+      <text class="cap" x="24" y={y + 4} fill="var(--muted)">{g.n}</text>
+      <line x1={g.a} y1={y} x2={g.b} y2={y} stroke="var(--ink)" stroke-width="1.4"/>
+      {g.reads.map((r, i) => <rect x={r} y={y - 12 - (i % 2) * 6} width="30" height="5" fill="var(--muted)" fill-opacity="0.75"/>)}
+    </g>
+  );
+})}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

@@ -1,0 +1,61 @@
+---
+// 생물정보학의 주요 사건. 간격은 연도에 비례하지 않고 사건 순서만 나타낸다.
+// 클레이 점은 기계학습 모델, 잉크 점은 서열 데이터와 참조 유전체에 관한 사건이다
+const events = [
+  { y: '1977', t: '생어 시퀀싱', n: 'DNA 염기 서열을 읽는 첫 실용적 방법', ai: false },
+  { y: '1990', t: '인간 게놈 프로젝트 시작', n: '여러 나라가 인간 유전체 전체를 읽기로 한다', ai: false },
+  { y: '2001', t: '인간 유전체 초안', n: '유전체의 대부분을 읽은 초안 발표', ai: false },
+  { y: '2003', t: '인간 게놈 프로젝트 완료', n: '오늘날 참조 서열의 바탕', ai: false },
+  { y: '2005', t: '차세대 시퀀싱 상용화', n: '수많은 짧은 조각을 동시에 읽는다', ai: false },
+  { y: '2015', t: '1000 게놈 프로젝트', n: '26개 집단 2,504명의 변이 목록', ai: false },
+  { y: '2021', t: 'AlphaFold 2', n: '서열만으로 단백질 구조를 높은 정확도로 예측', ai: true },
+  { y: '2022', t: 'T2T 완전 서열', n: '빈 곳 없이 끝까지 읽은 첫 인간 유전체', ai: false },
+  { y: '2023', t: '범유전체 초안', n: '47명의 유전체를 그래프 하나로', ai: false },
+  { y: '2024', t: 'AlphaFold 3', n: '단백질·DNA·리간드 복합체 구조 예측', ai: true },
+  { y: '2025', t: '범유전체 2차 공개', n: '232명으로 확장', ai: false },
+  { y: '2026', t: 'Evo 2', n: '생물 전 영역의 DNA로 학습한 언어모델', ai: true },
+];
+const AX = 142, Y0 = 56, STEP = 30;
+const ys = events.map((_, i) => Y0 + i * STEP);
+const H = ys[ys.length - 1] + 34;
+---
+
+<div class="dg">
+<svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="1977년 생어 시퀀싱에서 2003년 인간 게놈 프로젝트 완료, 2005년 차세대 시퀀싱을 거쳐, 2020년대에는 완전한 인간 유전체와 범유전체, AlphaFold와 DNA 언어모델 같은 기계학습 모델이 잇달아 나왔다">
+<text class="ttl" x="336" y="22" text-anchor="middle" fill="var(--muted)">생물정보학의 주요 사건</text>
+
+<line x1={AX} y1={ys[0] - 14} x2={AX} y2={ys[ys.length - 1] + 14} stroke="var(--rule)" stroke-width="1.4"/>
+<!-- 2015와 2021 사이: 순서만 나타낸다는 표시 -->
+<line x1={AX - 6} y1={(ys[5] + ys[6]) / 2 - 3} x2={AX + 6} y2={(ys[5] + ys[6]) / 2 - 7} stroke="var(--muted)" stroke-width="1"/>
+<line x1={AX - 6} y1={(ys[5] + ys[6]) / 2 + 3} x2={AX + 6} y2={(ys[5] + ys[6]) / 2 - 1} stroke="var(--muted)" stroke-width="1"/>
+
+{events.map((e, i) => (
+  <g>
+    <text class="yr" x={AX - 16} y={ys[i] + 4} text-anchor="end" fill="var(--muted)">{e.y}</text>
+    <circle cx={AX} cy={ys[i]} r="5" fill={e.ai ? 'var(--accent)' : 'var(--ink)'}/>
+    <text class="hd" x={AX + 16} y={ys[i] + 4.5} fill="var(--ink)">{e.t}</text>
+    <text class="cap" x="330" y={ys[i] + 4.5} fill="var(--muted)">{e.n}</text>
+  </g>
+))}
+
+<circle cx="512" cy="18" r="4" fill="var(--ink)"/>
+<text class="cap" x="521" y="22" fill="var(--muted)">서열·참조</text>
+<circle cx="584" cy="18" r="4" fill="var(--accent)"/>
+<text class="cap" x="593" y="22" fill="var(--muted)">기계학습</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .yr { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

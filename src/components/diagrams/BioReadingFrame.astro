@@ -1,0 +1,70 @@
+---
+// 같은 mRNA를 세 글자씩 끊는 시작점이 하나 밀릴 때마다 전혀 다른 아미노산 서열이 나온다.
+// 틀 1은 개시 코돈 AUG에서 시작해 종결 코돈 UGA에서 끝난다
+const seq = 'AUGGCCAUUGUAAUGGGCCGCUGA'.split('');
+const CW = 22, X0 = 100, SY = 58;
+const cx = (i: number) => X0 + i * CW;
+const AA: Record<string, string> = {
+  AUG: 'M', GCC: 'A', AUU: 'I', GUA: 'V', GGC: 'G', CGC: 'R', UGA: '*',
+  UGG: 'W', CCA: 'P', UUG: 'L', UAA: '*', GCU: 'A',
+  CAU: 'H', UGU: 'C', AAU: 'N', GGG: 'G', CCG: 'P', CUG: 'L',
+};
+const frames = [0, 1, 2].map((f) => {
+  const cods = [];
+  for (let s = f; s + 3 <= seq.length; s += 3) {
+    const c = seq.slice(s, s + 3).join('');
+    cods.push({ s, c, a: AA[c] });
+  }
+  return cods;
+});
+const FY = [102, 146, 190];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 236" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="mRNA 서열 AUGGCCAUUGUAAUGGGCCGCUGA를 첫 글자부터 세 글자씩 읽으면 M A I V M G R 다음에 종결 코돈이 오고, 한 글자 밀어 읽으면 W P L 다음 종결, 두 글자 밀어 읽으면 G H C N G P L이 된다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">하나의 mRNA, 세 가지 읽기 틀</text>
+
+<text class="cap" x="24" y={SY + 4} fill="var(--muted)">mRNA</text>
+<text class="nt" x={X0 - 18} y={SY + 4} text-anchor="middle" fill="var(--muted)">5′</text>
+{seq.map((b, i) => (
+  <text class="nt" x={cx(i) + CW / 2} y={SY + 4} text-anchor="middle" fill="var(--ink)">{b}</text>
+))}
+<text class="nt" x={cx(seq.length) + 12} y={SY + 4} text-anchor="middle" fill="var(--muted)">3′</text>
+{seq.map((_, i) => i % 3 === 0 && (
+  <line x1={cx(i)} y1={SY + 12} x2={cx(i)} y2={SY + 18} stroke="var(--rule)" stroke-width="1"/>
+))}
+
+{frames.map((cods, f) => (
+  <g>
+    <text class="cap" x="24" y={FY[f] + 4} fill="var(--muted)">{`읽기 틀 ${f + 1}`}</text>
+    {cods.map((k) => (
+      <g>
+        <rect x={cx(k.s) + 2} y={FY[f] - 15} width={CW * 3 - 4} height="26" rx="3"
+              fill={k.a === '*' ? 'var(--accent)' : (f === 0 && k.s === 0 ? 'var(--ink)' : 'var(--bg-soft)')}
+              fill-opacity={k.a === '*' ? 0.16 : 1}
+              stroke={k.a === '*' ? 'var(--accent)' : 'var(--ink)'} stroke-width={f === 0 ? 1.4 : 1}/>
+        <text class="aa" x={cx(k.s) + CW * 1.5} y={FY[f] + 3} text-anchor="middle"
+              fill={k.a === '*' ? 'var(--accent-strong)' : (f === 0 && k.s === 0 ? 'var(--bg)' : 'var(--ink)')}>{k.a === '*' ? '종결' : k.a}</text>
+        <text class="cd" x={cx(k.s) + CW * 1.5} y={FY[f] + 24} text-anchor="middle" fill="var(--muted)">{k.c}</text>
+      </g>
+    ))}
+  </g>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.dg .aa { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+.dg .cd { font-family: var(--font-mono); font-size: 9.5px; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

@@ -1,0 +1,71 @@
+---
+// 분석 단계와 파일 형식. 위 줄은 시퀀싱에서 변이 목록까지 데이터가 거치는 형식,
+// 아래 줄은 각 단계에 함께 들어가는 참조 자료의 형식이다
+const MY = 74, BH = 46;
+const files = [
+  { x: 24, w: 130, t: 'FASTQ', s: '리드와 품질' },
+  { x: 268, w: 136, t: 'BAM · CRAM', s: '리드를 맞춘 위치' },
+  { x: 518, w: 130, t: 'VCF', s: '변이 목록' },
+];
+const steps = [
+  { a: 154, b: 268, t: '정렬' },
+  { a: 404, b: 518, t: '변이 검출' },
+];
+const RY = 178;
+const refs = [
+  { cx: 211, t: 'FASTA', s: '참조 유전체', to: MY + BH / 2 - 2 },
+  { cx: 461, t: 'BED', s: '분석할 구간', to: MY + BH / 2 - 2 },
+  { cx: 583, t: 'GFF', s: '유전자 주석', to: MY + BH + 2 },
+];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 250" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="시퀀싱 장비가 내놓은 FASTQ 리드를 참조 유전체 FASTA에 맞추면 BAM이나 CRAM이 나오고, 그 정렬 결과에서 변이를 찾으면 VCF가 나온다. 변이 검출에는 분석할 구간을 담은 BED를, 변이 해석에는 유전자 주석을 담은 GFF를 함께 쓴다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">분석 단계와 파일 형식</text>
+
+{files.map((f, i) => (
+  <g>
+    <rect x={f.x} y={MY} width={f.w} height={BH} rx="3"
+          fill={i === 2 ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={i === 2 ? 0.18 : 1}
+          stroke={i === 2 ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.2"/>
+    <text class="hd" x={f.x + f.w / 2} y={MY + 20} text-anchor="middle" fill={i === 2 ? 'var(--accent-strong)' : 'var(--ink)'}>{f.t}</text>
+    <text class="cap" x={f.x + f.w / 2} y={MY + 36} text-anchor="middle" fill="var(--muted)">{f.s}</text>
+  </g>
+))}
+{steps.map((s) => (
+  <g>
+    <line x1={s.a + 4} y1={MY + BH / 2} x2={s.b - 6} y2={MY + BH / 2} stroke="var(--ink)" stroke-width="1.2"/>
+    <path d={`M${s.b - 11},${MY + BH / 2 - 4} l5,4 l-5,4`} fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+    <text class="cap" x={(s.a + s.b) / 2} y={MY + BH / 2 - 8} text-anchor="middle" fill="var(--ink)">{s.t}</text>
+  </g>
+))}
+<text class="cap" x="89" y={MY - 12} text-anchor="middle" fill="var(--muted)">시퀀싱 장비에서</text>
+
+<line x1="24" y1="146" x2="648" y2="146" stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="166" fill="var(--muted)">함께 쓰는 참조 자료</text>
+{refs.map((r) => (
+  <g>
+    <rect x={r.cx - 50} y={RY} width="100" height="42" rx="3" fill="var(--bg)" stroke="var(--muted)" stroke-width="1"/>
+    <text class="hd" x={r.cx} y={RY + 18} text-anchor="middle" fill="var(--ink)">{r.t}</text>
+    <text class="cap" x={r.cx} y={RY + 33} text-anchor="middle" fill="var(--muted)">{r.s}</text>
+    <line x1={r.cx} y1={RY - 2} x2={r.cx} y2={r.to + 6} stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 2"/>
+    <path d={`M${r.cx - 4},${r.to + 10} l4,-5 l4,5`} fill="none" stroke="var(--muted)" stroke-width="1"/>
+  </g>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

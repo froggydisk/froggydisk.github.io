@@ -1,0 +1,74 @@
+---
+// DNA 두 가닥은 방향이 반대이고(역평행) 염기는 A-T, G-C로만 짝을 짓는다.
+// 그래서 한 가닥만 적으면 나머지 가닥은 역상보 서열로 정해진다
+const top = ['A', 'T', 'G', 'C', 'G', 'T', 'A', 'C'];
+const comp: Record<string, string> = { A: 'T', T: 'A', G: 'C', C: 'G' };
+const bot = top.map((b) => comp[b]);
+const X0 = 136, STEP = 50, BW = 34;
+const xs = top.map((_, i) => X0 + i * STEP);
+const TB = 64, TY = 76, BY = 136, BB = 176;
+const bonds = (b: string) => (b === 'G' || b === 'C' ? 3 : 2);
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 272" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="DNA 두 가닥은 서로 반대 방향으로 놓이고 A는 T와 수소 결합 두 개로, G는 C와 수소 결합 세 개로 짝을 짓는다. 위 가닥이 5′-ATGCGTAC-3′이면 아래 가닥은 5′ 방향부터 읽어 GTACGCAT다">
+<defs>
+  <marker id="bioDsArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L8,4 L0,8 Z" fill="var(--ink)"/>
+  </marker>
+</defs>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">DNA 이중 가닥과 상보적 염기쌍</text>
+
+<!-- 뼈대 -->
+<line x1={X0 - 16} y1={TB} x2={xs[7] + BW + 30} y2={TB} stroke="var(--ink)" stroke-width="2" marker-end="url(#bioDsArr)"/>
+<line x1={xs[7] + BW + 16} y1={BB} x2={X0 - 30} y2={BB} stroke="var(--ink)" stroke-width="2" marker-end="url(#bioDsArr)"/>
+<text class="end" x={X0 - 24} y={TB + 5} text-anchor="end" fill="var(--ink)">5′</text>
+<text class="end" x={xs[7] + BW + 40} y={TB + 5} fill="var(--ink)">3′</text>
+<text class="end" x={X0 - 40} y={BB + 5} text-anchor="end" fill="var(--ink)">3′</text>
+<text class="end" x={xs[7] + BW + 24} y={BB + 5} fill="var(--ink)">5′</text>
+
+{top.map((b, i) => (
+  <g>
+    <circle cx={xs[i] + BW / 2} cy={TB} r="3.2" fill="var(--muted)"/>
+    <circle cx={xs[i] + BW / 2} cy={BB} r="3.2" fill="var(--muted)"/>
+    <line x1={xs[i] + BW / 2} y1={TB} x2={xs[i] + BW / 2} y2={TY} stroke="var(--ink)" stroke-width="1.2"/>
+    <line x1={xs[i] + BW / 2} y1={BY + 26} x2={xs[i] + BW / 2} y2={BB} stroke="var(--ink)" stroke-width="1.2"/>
+    <rect x={xs[i]} y={TY} width={BW} height="26" rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text class="base" x={xs[i] + BW / 2} y={TY + 18} text-anchor="middle" fill="var(--ink)">{b}</text>
+    <rect x={xs[i]} y={BY} width={BW} height="26" rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text class="base" x={xs[i] + BW / 2} y={BY + 18} text-anchor="middle" fill="var(--ink)">{bot[i]}</text>
+    {Array.from({ length: bonds(b) }, (_, k) => {
+      const n = bonds(b);
+      const dx = (k - (n - 1) / 2) * 7;
+      return <line x1={xs[i] + BW / 2 + dx} y1={TY + 30} x2={xs[i] + BW / 2 + dx} y2={BY - 4} stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="2.5 2"/>;
+    })}
+  </g>
+))}
+
+<text class="cap" x="24" y={TB + 4} fill="var(--muted)">당-인산 뼈대</text>
+<text class="cap" x="24" y={(TY + BY + 26) / 2 + 4} fill="var(--muted)">염기쌍</text>
+
+<line x1="24" y1="200" x2="648" y2="200" stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="224" fill="var(--muted)">A=T  수소 결합 2개 · G≡C  수소 결합 3개 (점선)</text>
+<text class="cap" x="24" y="248" fill="var(--muted)">위 가닥</text>
+<text class="sq" x="96" y="248" fill="var(--ink)">5′-ATGCGTAC-3′</text>
+<text class="cap" x="300" y="248" fill="var(--muted)">아래 가닥 (역상보)</text>
+<text class="sq" x="420" y="248" fill="var(--accent-strong)">5′-GTACGCAT-3′</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .cap { font-size: 11px; }
+.dg .end { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+.dg .base { font-family: var(--font-mono); font-size: 14px; font-weight: 700; }
+.dg .sq { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

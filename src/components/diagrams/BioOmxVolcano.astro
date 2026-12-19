@@ -1,0 +1,69 @@
+---
+// 볼케이노 플롯. 점은 고정 시드의 의사 난수로 만든 가상의 유전자다 (실제 데이터 아님).
+// 가로는 로그 배수 변화, 세로는 조정 p 값의 음의 로그. 문턱은 |log2FC| 1, 조정 p 값 0.05
+let s = 20261219;
+const rnd = () => { s = (s * 1103515245 + 12345) % 2147483648; return s / 2147483648; };
+const gauss = () => Math.sqrt(-2 * Math.log(rnd() + 1e-9)) * Math.cos(2 * Math.PI * rnd());
+const pts: { x: number; y: number }[] = [];
+for (let i = 0; i < 420; i++) {
+  const big = i < 46;
+  const x = big ? (rnd() < 0.55 ? 1 : -1) * (1 + rnd() * 3.6) : gauss() * 0.55;
+  const depth = 0.4 + rnd() * 1.6;
+  const y = Math.min(11.5, Math.abs(x) * depth * (1.0 + rnd() * 1.3) + rnd() * 0.5);
+  pts.push({ x, y });
+}
+const X0 = 86, X1 = 606, Y0 = 268, Y1 = 64;
+const sx = (v: number) => X0 + ((v + 5) / 10) * (X1 - X0);
+const sy = (v: number) => Y0 - (v / 12) * (Y0 - Y1);
+const TH = -Math.log10(0.05);
+const sig = (p: { x: number; y: number }) => Math.abs(p.x) >= 1 && p.y >= TH;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 310" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="볼케이노 플롯에서 대부분의 유전자는 배수 변화가 0 근처이고 p 값도 커서 아래 가운데에 몰린다. 배수 변화가 두 배 이상이고 조정 p 값이 0.05 미만인 유전자만 위쪽 양옆으로 튀어 나가며, 오른쪽은 늘어난 유전자, 왼쪽은 줄어든 유전자다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">볼케이노 플롯</text>
+
+<line x1={X0} y1={Y0} x2={X1} y2={Y0} stroke="var(--ink)" stroke-width="1"/>
+<line x1={X0} y1={Y0} x2={X0} y2={Y1 - 8} stroke="var(--ink)" stroke-width="1"/>
+{[-4, -2, 0, 2, 4].map((t) => (
+  <g>
+    <line x1={sx(t)} y1={Y0} x2={sx(t)} y2={Y0 + 4} stroke="var(--ink)" stroke-width="1"/>
+    <text class="cap" x={sx(t)} y={Y0 + 17} text-anchor="middle" fill="var(--muted)">{t}</text>
+  </g>
+))}
+{[0, 4, 8].map((t) => (
+  <g>
+    <line x1={X0 - 4} y1={sy(t)} x2={X0} y2={sy(t)} stroke="var(--ink)" stroke-width="1"/>
+    <text class="cap" x={X0 - 8} y={sy(t) + 4} text-anchor="end" fill="var(--muted)">{t}</text>
+  </g>
+))}
+<text class="cap" x={sx(0)} y={Y0 + 36} text-anchor="middle" fill="var(--ink)">로그 배수 변화 (log2)</text>
+<text class="cap" x={X0 - 8} y={Y1 - 16} fill="var(--ink)">−log10 조정 p 값</text>
+
+<line x1={sx(-1)} y1={Y1} x2={sx(-1)} y2={Y0} stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1={sx(1)} y1={Y1} x2={sx(1)} y2={Y0} stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+<line x1={X0} y1={sy(TH)} x2={X1} y2={sy(TH)} stroke="var(--muted)" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="cap" x={X1} y={sy(TH) - 5} text-anchor="end" fill="var(--muted)">조정 p 값 0.05</text>
+
+{pts.filter((p) => !sig(p)).map((p) => <circle cx={sx(p.x)} cy={sy(p.y)} r="2.4" fill="var(--muted)" fill-opacity="0.4"/>)}
+{pts.filter(sig).map((p) => <circle cx={sx(p.x)} cy={sy(p.y)} r="2.8" fill="var(--accent)"/>)}
+
+<text class="cap" x={sx(-4.6)} y={Y1 + 4} fill="var(--accent-strong)">줄어든 유전자</text>
+<text class="cap" x={sx(4.6)} y={Y1 + 4} text-anchor="end" fill="var(--accent-strong)">늘어난 유전자</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

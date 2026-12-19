@@ -1,0 +1,63 @@
+---
+// 생물정보학 분석의 큰 흐름. 시료에서 해석까지 다섯 단계와 단계마다 남는 데이터 형식.
+// 앞의 두 단계는 실험실, 뒤의 세 단계는 계산이 맡는다
+const stages = [
+  { name: '시료', sub: ['세포·조직에서', 'DNA·RNA 추출'], data: '—' },
+  { name: '시퀀싱', sub: ['염기 서열을', '조각으로 읽는다'], data: 'FASTQ' },
+  { name: '정렬·조립', sub: ['조각을 참조에', '맞추거나 잇는다'], data: 'BAM' },
+  { name: '검출·정량', sub: ['변이를 찾고', '발현량을 센다'], data: 'VCF · 행렬' },
+  { name: '해석', sub: ['기능·질병과', '연결한다'], data: '주석 · DB' },
+];
+const X0 = 24, W = 104, STEP = 130, Y = 44, H = 74;
+const xs = stages.map((_, i) => X0 + i * STEP);
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 210" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="생물정보학 분석은 시료, 시퀀싱, 정렬과 조립, 변이 검출과 발현 정량, 해석의 다섯 단계로 진행된다. 시퀀싱이 FASTQ를, 정렬이 BAM을, 검출과 정량이 VCF와 발현 행렬을 남기며, 앞의 두 단계는 실험실이, 뒤의 세 단계는 계산이 맡는다">
+<defs>
+  <marker id="bioPipeArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L8,4 L0,8 Z" fill="var(--muted)"/>
+  </marker>
+</defs>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">시료에서 해석까지</text>
+
+{stages.map((s, i) => (
+  <g>
+    <rect x={xs[i]} y={Y} width={W} height={H} rx="3" fill={i >= 2 ? 'var(--bg-soft)' : 'var(--bg)'} stroke={i >= 2 ? 'var(--ink)' : 'var(--rule)'} stroke-width={i >= 2 ? 1.4 : 1}/>
+    <text class="hd" x={xs[i] + W / 2} y={Y + 24} text-anchor="middle" fill="var(--ink)">{s.name}</text>
+    <text class="cap" x={xs[i] + W / 2} y={Y + 45} text-anchor="middle" fill="var(--muted)">{s.sub[0]}</text>
+    <text class="cap" x={xs[i] + W / 2} y={Y + 60} text-anchor="middle" fill="var(--muted)">{s.sub[1]}</text>
+    <text class="ms" x={xs[i] + W / 2} y={Y + H + 26} text-anchor="middle" fill={s.data === '—' ? 'var(--muted)' : 'var(--accent-strong)'}>{s.data}</text>
+    {i < stages.length - 1 && (
+      <line x1={xs[i] + W + 3} y1={Y + H / 2} x2={xs[i] + STEP - 4} y2={Y + H / 2} stroke="var(--muted)" stroke-width="1.2" marker-end="url(#bioPipeArr)"/>
+    )}
+  </g>
+))}
+
+<line x1={xs[0]} y1="172" x2={xs[1] + W} y2="172" stroke="var(--rule)" stroke-width="1"/>
+<line x1={xs[0]} y1="167" x2={xs[0]} y2="172" stroke="var(--rule)" stroke-width="1"/>
+<line x1={xs[1] + W} y1="167" x2={xs[1] + W} y2="172" stroke="var(--rule)" stroke-width="1"/>
+<text class="lb" x={(xs[0] + xs[1] + W) / 2} y="192" text-anchor="middle" fill="var(--muted)">실험실</text>
+
+<line x1={xs[2]} y1="172" x2={xs[4] + W} y2="172" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1={xs[2]} y1="166" x2={xs[2]} y2="172" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1={xs[4] + W} y1="166" x2={xs[4] + W} y2="172" stroke="var(--ink)" stroke-width="1.4"/>
+<text class="lb" x={(xs[2] + xs[4] + W) / 2} y="192" text-anchor="middle" fill="var(--ink)" font-weight="700">계산 (생물정보학)</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .lb { font-size: 12px; }
+.dg .cap { font-size: 11px; }
+.dg .ms { font-family: var(--font-mono); font-size: 12px; font-weight: 600; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

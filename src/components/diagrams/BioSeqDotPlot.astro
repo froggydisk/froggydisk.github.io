@@ -1,0 +1,63 @@
+---
+// 점 행렬. 가로는 서열 A, 세로는 서열 B. B는 A의 6번째 글자 뒤에 GG가 끼어든 서열이다.
+// 왼쪽은 글자 하나가 같으면 점을 찍고, 오른쪽은 길이 3인 단어가 같을 때만 그 단어의 세 칸에 점을 찍는다
+const A = 'TGCATCGAGTTACG';
+const B = 'TGCATCGGGAGTTA';
+const C = 15, K = 3;
+const n = A.length, m = B.length;
+const one: [number, number][] = [];
+const word = new Set<string>();
+for (let j = 0; j < m; j++) for (let i = 0; i < n; i++) if (A[i] === B[j]) one.push([i, j]);
+for (let j = 0; j + K <= m; j++) for (let i = 0; i + K <= n; i++) {
+  if (A.slice(i, i + K) === B.slice(j, j + K)) for (let t = 0; t < K; t++) word.add(`${i + t},${j + t}`);
+}
+const wordDots = [...word].map((s) => s.split(',').map(Number) as [number, number]);
+const panels = [
+  { x: 72, dots: one, t: '글자 하나 단위', hiFn: (_: number, __: number) => false },
+  { x: 400, dots: wordDots, t: '세 글자 단어 단위', hiFn: (_: number, __: number) => true },
+];
+const Y0 = 78;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 330" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="서열 A를 가로에, 서열 B를 세로에 놓고 글자가 같은 칸에 점을 찍으면 닮은 구간이 대각선으로 나타난다. 글자 하나 단위로 찍으면 우연히 같은 글자가 많아 점이 흩어지고, 세 글자 단어가 같을 때만 찍으면 대각선만 남는다. B에 두 글자가 끼어든 자리에서 대각선이 아래로 두 칸 밀린다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">점 행렬</text>
+
+{panels.map((p) => (
+  <g>
+    <text class="hd" x={p.x + (n * C) / 2} y="46" text-anchor="middle" fill="var(--ink)">{p.t}</text>
+    {A.split('').map((c, i) => (
+      <text class="cap" x={p.x + i * C + C / 2} y={Y0 - 8} text-anchor="middle" fill="var(--muted)" style="font-family: var(--font-mono)">{c}</text>
+    ))}
+    {B.split('').map((c, j) => (
+      <text class="cap" x={p.x - 8} y={Y0 + j * C + C / 2 + 4} text-anchor="middle" fill={j === 6 || j === 7 ? 'var(--accent-strong)' : 'var(--muted)'} style="font-family: var(--font-mono)">{c}</text>
+    ))}
+    <rect x={p.x} y={Y0} width={n * C} height={m * C} fill="none" stroke="var(--rule)" stroke-width="1"/>
+    {p.dots.map(([i, j]) => (
+      <circle cx={p.x + i * C + C / 2} cy={Y0 + j * C + C / 2} r={p.hiFn(i, j) ? 4.2 : 3.2}
+              fill={p.hiFn(i, j) ? 'var(--accent)' : 'var(--ink)'}/>
+    ))}
+  </g>
+))}
+
+<text class="cap" x="24" y={Y0 - 8} fill="var(--muted)">A →</text>
+<text class="cap" x="24" y={Y0 + 14} fill="var(--muted)">B ↓</text>
+<text class="cap" x="72" y={Y0 + m * C + 28} fill="var(--muted)">우연히 같은 글자가 곳곳에 점을 찍는다</text>
+<text class="cap" x="400" y={Y0 + m * C + 28} fill="var(--muted)">끼어든 GG에서 대각선이 두 칸 아래로 밀린다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

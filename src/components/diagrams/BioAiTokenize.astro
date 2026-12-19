@@ -1,0 +1,81 @@
+---
+// DNA 서열을 토큰으로 자르는 방식. 위는 같은 12bp 서열을 네 방식으로 자른 결과, 아래는 겹치지 않는 6-mer에서 염기 하나가 끼어들 때
+const seq = 'ATGCGTACGTTA';
+const CW = 22, X0 = 180;
+const gx = (i: number) => X0 + i * CW;
+const rows = [
+  { n: '염기 단위', y: 92, cuts: seq.split('').map(() => 1) },
+  { n: '겹치지 않는 6-mer', y: 168, cuts: [6, 6] },
+  { n: 'BPE', y: 204, cuts: [3, 2, 4, 3] },
+];
+const over = Array.from({ length: seq.length - 2 }, (_, i) => seq.slice(i, i + 3));
+const ins = 'ATGCGGTACGTTA';
+const segs = (cuts: number[]) => { let a = 0; return cuts.map((c) => { const s = a; a += c; return [s, c]; }); };
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 350" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="같은 12bp 서열을 염기 하나씩, 한 칸씩 겹치는 3-mer, 겹치지 않는 6-mer, 길이가 제각각인 BPE 토큰으로 자를 수 있다. 겹치지 않는 6-mer에서는 염기 G 하나가 끼어들면 그 뒤의 토큰이 모두 바뀐다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">DNA 서열의 토큰화</text>
+
+{seq.split('').map((c, i) => (
+  <text class="nt" x={gx(i) + CW / 2} y="62" text-anchor="middle" fill="var(--ink)">{c}</text>
+))}
+<text class="cap" x="24" y="62" fill="var(--muted)">서열 (12bp)</text>
+
+{rows.map((r) => (
+  <g>
+    <text class="cap" x="24" y={r.y + 4} fill="var(--ink)">{r.n}</text>
+    {segs(r.cuts).map(([s, c]) => (
+      <g>
+        <rect x={gx(s) + 1} y={r.y - 11} width={c * CW - 2} height="20" rx="2" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1"/>
+        <text class="cap" x={gx(s) + (c * CW) / 2} y={r.y + 4} text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)">{seq.slice(s, s + c)}</text>
+      </g>
+    ))}
+    <text class="cap" x="648" y={r.y + 4} text-anchor="end" fill="var(--muted)">{`토큰 ${r.cuts.length}개`}</text>
+  </g>
+))}
+
+<text class="cap" x="24" y="134" fill="var(--ink)">겹치는 3-mer</text>
+{over.map((k, j) => (
+  <g>
+    <rect x={X0 + j * 40 + 1} y="119" width="36" height="20" rx="2" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1"/>
+    <text class="cap" x={X0 + j * 40 + 19} y="134" text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)">{k}</text>
+  </g>
+))}
+<text class="cap" x="648" y="134" text-anchor="end" fill="var(--muted)">토큰 10개</text>
+
+<line x1="24" y1="236" x2="648" y2="236" stroke="var(--rule)" stroke-width="1"/>
+<text class="hd" x="24" y="260" fill="var(--ink)">염기 하나가 끼어들 때 (겹치지 않는 6-mer)</text>
+
+<text class="cap" x="24" y="294" fill="var(--muted)">원래 서열</text>
+{segs([6, 6]).map(([s, c]) => (
+  <g>
+    <rect x={gx(s) + 1} y="279" width={c * CW - 2} height="20" rx="2" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1"/>
+    <text class="cap" x={gx(s) + (c * CW) / 2} y="294" text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)">{seq.slice(s, s + c)}</text>
+  </g>
+))}
+<text class="cap" x="24" y="326" fill="var(--muted)">G 삽입</text>
+{segs([6, 6, 1]).map(([s, c]) => (
+  <g>
+    <rect x={gx(s) + 1} y="311" width={c * CW - 2} height="20" rx="2" fill="var(--accent)" fill-opacity="0.18" stroke="var(--accent)" stroke-width="1"/>
+    <text class="cap" x={gx(s) + (c * CW) / 2} y="326" text-anchor="middle" fill="var(--accent-strong)" font-family="var(--font-mono)">{ins.slice(s, s + c)}</text>
+  </g>
+))}
+<text class="cap" x="648" y="326" text-anchor="end" fill="var(--accent-strong)">뒤의 토큰이 모두 바뀐다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

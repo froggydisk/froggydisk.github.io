@@ -1,0 +1,53 @@
+---
+// 유전체 빌드와 좌표. Ensembl 기준 TP53 위치: GRCh37 17:7,565,097–7,590,856, GRCh38 17:7,661,779–7,687,546.
+// 17번 염색체의 7.50–7.75Mb 구간을 같은 눈금으로 두 줄 그리고 좌표 변환(liftover)을 화살표로 잇는다
+const X0 = 120, X1 = 630, A = 7.50e6, B = 7.75e6;
+const sx = (v: number) => X0 + ((v - A) / (B - A)) * (X1 - X0);
+const rows = [
+  { y: 74, n: 'GRCh37', s: 7565097, e: 7590856, acc: 'NC_000017.10' },
+  { y: 184, n: 'GRCh38', s: 7661779, e: 7687546, acc: 'NC_000017.11' },
+];
+const ticks = [7.50e6, 7.55e6, 7.60e6, 7.65e6, 7.70e6, 7.75e6];
+const fmt = (v: number) => v.toLocaleString('en-US');
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 282" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="같은 TP53 유전자를 GRCh37은 17번 염색체 7,565,097번부터, GRCh38은 7,661,779번부터로 적는다. 빌드에 따라 좌표가 9만 6천여 염기 달라지므로 빌드가 다른 데이터를 합칠 때는 좌표 변환을 거쳐야 한다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">유전체 빌드에 따라 바뀌는 좌표 (17번 염색체)</text>
+
+{rows.map((r) => (
+  <g>
+    <text class="hd" x="24" y={r.y + 4} fill="var(--ink)">{r.n}</text>
+    <text class="cap" x="24" y={r.y + 20} fill="var(--muted)">{r.acc}</text>
+    <line x1={X0} y1={r.y} x2={X1} y2={r.y} stroke="var(--ink)" stroke-width="1.4"/>
+    {ticks.map((t) => <line x1={sx(t)} y1={r.y - 4} x2={sx(t)} y2={r.y + 4} stroke="var(--muted)" stroke-width="1"/>)}
+    <rect x={sx(r.s)} y={r.y - 11} width={sx(r.e) - sx(r.s)} height="22" rx="2" fill="var(--accent)" fill-opacity="0.22" stroke="var(--accent)" stroke-width="1.2"/>
+    <text class="cap" x={(sx(r.s) + sx(r.e)) / 2} y={r.y - 18} text-anchor="middle" fill="var(--accent-strong)" font-style="italic" font-weight="700">TP53</text>
+    <text class="cap" x={(sx(r.s) + sx(r.e)) / 2} y={r.y + 28} text-anchor="middle" fill="var(--muted)">{`${fmt(r.s)}–${fmt(r.e)}`}</text>
+  </g>
+))}
+<path d={`M${(sx(rows[0].s) + sx(rows[0].e)) / 2},116 C${(sx(rows[0].s) + sx(rows[0].e)) / 2},138 ${(sx(rows[1].s) + sx(rows[1].e)) / 2},124 ${(sx(rows[1].s) + sx(rows[1].e)) / 2},148`}
+      fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+<path d={`M${(sx(rows[1].s) + sx(rows[1].e)) / 2 - 4},143 l4,6 l4,-6`} fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+<text class="cap" x={(sx(rows[1].s) + sx(rows[1].e)) / 2 + 16} y="134" fill="var(--ink)">좌표 변환 (liftover)</text>
+
+<line x1="24" y1="234" x2="648" y2="234" stroke="var(--rule)" stroke-width="1"/>
+{ticks.map((t) => <text class="cap" x={sx(t)} y="252" text-anchor="middle" fill="var(--muted)">{`${(t / 1e6).toFixed(2)}Mb`}</text>)}
+<text class="cap" x="24" y="274" fill="var(--muted)">같은 유전자이지만 빌드마다 좌표가 9만 6천여 염기 다르다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

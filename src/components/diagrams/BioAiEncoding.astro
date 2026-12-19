@@ -1,0 +1,72 @@
+---
+// 서열을 숫자로 바꾸는 두 방법. 왼쪽 원-핫 행렬은 위치를 남기고, 오른쪽 k-mer 분해는 조각의 빈도만 남긴다
+const seq = 'ACGTTAG'.split('');
+const bases = ['A', 'C', 'G', 'T'];
+const CW = 30, CH = 24, X0 = 74, Y0 = 92;
+const KW = 18, KX = 430, KY = 72;
+const kmers = seq.slice(0, seq.length - 2).map((_, i) => seq.slice(i, i + 3).join(''));
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 250" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="원-핫 인코딩은 염기마다 A, C, G, T 네 칸 가운데 한 칸만 1인 열을 만들어 서열을 4행 행렬로 바꾸므로 위치 순서가 남는다. k-mer 분해는 서열을 한 칸씩 밀며 길이 3인 조각으로 잘라 종류별로 세므로 서열 길이와 상관없이 같은 크기의 빈도 벡터가 된다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">서열을 숫자로 바꾸는 두 방법</text>
+<text class="hd" x="24" y="48" fill="var(--ink)">원-핫 인코딩</text>
+<text class="hd" x="360" y="48" fill="var(--ink)">k-mer 분해 (k = 3)</text>
+<line x1="24" y1="56" x2="330" y2="56" stroke="var(--rule)" stroke-width="1"/>
+<line x1="360" y1="56" x2="648" y2="56" stroke="var(--rule)" stroke-width="1"/>
+
+{seq.map((c, i) => (
+  <text class="nt" x={X0 + i * CW + CW / 2} y="80" text-anchor="middle" fill="var(--ink)">{c}</text>
+))}
+{bases.map((b, r) => (
+  <g>
+    <text class="cap" x={X0 - 14} y={Y0 + r * CH + 16} text-anchor="middle" fill="var(--muted)">{b}</text>
+    {seq.map((c, i) => {
+      const on = c === b;
+      return (
+        <g>
+          <rect x={X0 + i * CW + 1} y={Y0 + r * CH + 1} width={CW - 2} height={CH - 2} rx="2"
+                fill={on ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={on ? 0.22 : 1}
+                stroke={on ? 'var(--accent)' : 'var(--rule)'} stroke-width="1"/>
+          <text class="nt" x={X0 + i * CW + CW / 2} y={Y0 + r * CH + 17} text-anchor="middle"
+                fill={on ? 'var(--accent-strong)' : 'var(--muted)'}>{on ? '1' : '0'}</text>
+        </g>
+      );
+    })}
+  </g>
+))}
+<text class="cap" x="24" y="216" fill="var(--muted)">길이 7인 서열 → 4 × 7 행렬</text>
+<text class="cap" x="24" y="232" fill="var(--muted)">염기가 어느 자리에 있는지 그대로 남는다</text>
+
+{seq.map((c, i) => (
+  <text class="nt" x={KX + i * KW + KW / 2} y={KY + 8} text-anchor="middle" fill="var(--ink)">{c}</text>
+))}
+{kmers.map((k, j) => (
+  <g>
+    <rect x={KX + j * KW + 1} y={KY + 18 + j * 20} width={KW * 3 - 2} height="16" rx="2"
+          fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1"/>
+    {k.split('').map((c, t) => (
+      <text class="cap" x={KX + (j + t) * KW + KW / 2} y={KY + 30 + j * 20} text-anchor="middle" fill="var(--ink)" font-family="var(--font-mono)">{c}</text>
+    ))}
+    <text class="cap" x={KX - 12} y={KY + 30 + j * 20} text-anchor="end" fill="var(--muted)">{k}</text>
+  </g>
+))}
+<text class="cap" x="360" y="216" fill="var(--muted)">조각 5개를 64종(4³) 칸에 나눠 센다</text>
+<text class="cap" x="360" y="232" fill="var(--accent-strong)">위치는 사라지고 빈도만 남는다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

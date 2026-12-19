@@ -1,0 +1,86 @@
+---
+// 질량 분석 기반 단백질체학의 흐름과 데이터베이스 검색. 스펙트럼 모양과 봉우리 위치는 설명을 위해 지어낸 것이다
+const BW = 144, GAP = 16, BY = 44, BH = 122;
+const bx = (i: number) => 24 + i * (BW + GAP);
+const boxes = [
+  { t: '단백질 → 펩타이드', c: '트립신이 K·R 뒤를 자른다' },
+  { t: '액체 크로마토그래피', c: '펩타이드가 시간 차로 나온다' },
+  { t: 'MS1', c: '이온 하나를 골라' },
+  { t: 'MS2', c: '조각낸 이온의 스펙트럼' },
+];
+const chain = Array.from({ length: 12 }, (_, i) => i);
+const cuts = [3, 7];
+const g = (x: number, m: number, s: number) => Math.exp(-((x - m) ** 2) / (2 * s * s));
+const lc: string[] = [];
+for (let k = 0; k <= 60; k++) {
+  const x = k / 60;
+  const y = 0.9 * g(x, 0.22, 0.04) + 0.6 * g(x, 0.48, 0.05) + 0.8 * g(x, 0.72, 0.035) + 0.03;
+  lc.push(`${bx(1) + 14 + x * 116},${BY + 84 - y * 48}`);
+}
+const ms1 = [[0.08, 0.4], [0.2, 0.7], [0.33, 0.3], [0.45, 0.95], [0.58, 0.5], [0.7, 0.25], [0.82, 0.6], [0.93, 0.2]];
+const ms2 = [[0.06, 0.3], [0.15, 0.6], [0.24, 0.25], [0.33, 0.5], [0.44, 0.9], [0.52, 0.2], [0.62, 0.45], [0.72, 0.7], [0.82, 0.3], [0.92, 0.5]];
+const obs = [[150, 30], [190, 52], [232, 18], [270, 44], [318, 60], [352, 16], [400, 38], [452, 50], [500, 22], [548, 34], [590, 16]];
+const theo = [150, 190, 270, 318, 400, 452, 548];
+const AX = 262;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 348" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="단백질을 트립신으로 잘라 만든 펩타이드가 액체 크로마토그래피에서 시간 차로 흘러나오면, 질량 분석기가 MS1에서 펩타이드 이온들의 m/z를 재고 이온 하나를 골라 조각내 MS2 스펙트럼을 잰다. 관측한 MS2 스펙트럼을 데이터베이스 후보 펩타이드의 이론 스펙트럼과 맞춰, 맞는 봉우리가 많은 후보를 고른다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">질량 분석으로 펩타이드 찾기</text>
+{boxes.map((b, i) => (
+  <g>
+    <rect x={bx(i)} y={BY} width={BW} height={BH} rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text class="hd" x={bx(i) + 10} y={BY + 20} fill="var(--ink)">{b.t}</text>
+    <text class="cap" x={bx(i) + 10} y={BY + BH - 10} fill="var(--muted)">{b.c}</text>
+    {i < 3 && <path d={`M${bx(i) + BW + 2},${BY + BH / 2} h${GAP - 5} m-4,-4 l4,4 l-4,4`} fill="none" stroke="var(--ink)" stroke-width="1.2"/>}
+  </g>
+))}
+
+<!-- 단백질 사슬과 자르는 자리 -->
+{chain.map((k) => <circle cx={bx(0) + 17 + k * 10} cy={BY + 46} r="4" fill="var(--muted)" fill-opacity="0.6"/>)}
+{cuts.map((k) => <line x1={bx(0) + 22 + k * 10} y1={BY + 36} x2={bx(0) + 22 + k * 10} y2={BY + 56} stroke="var(--accent)" stroke-width="2"/>)}
+{[[0, 3], [4, 7], [8, 11]].map(([a, b], j) => (
+  <g>{Array.from({ length: b - a + 1 }, (_, t) => <circle cx={bx(0) + 14 + j * 44 + t * 9} cy={BY + 80} r="3.6" fill="var(--muted)" fill-opacity="0.6"/>)}</g>
+))}
+
+<!-- 크로마토그램 -->
+<line x1={bx(1) + 14} y1={BY + 86} x2={bx(1) + 132} y2={BY + 86} stroke="var(--ink)" stroke-width="1"/>
+<polyline points={lc.join(' ')} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<text class="cap" x={bx(1) + 132} y={BY + 100} text-anchor="end" fill="var(--muted)">시간</text>
+
+<!-- MS1 -->
+<line x1={bx(2) + 12} y1={BY + 86} x2={bx(2) + 132} y2={BY + 86} stroke="var(--ink)" stroke-width="1"/>
+{ms1.map(([x, h], k) => <rect x={bx(2) + 12 + x * 116} y={BY + 86 - h * 50} width="4" height={h * 50} fill={k === 3 ? 'var(--accent)' : 'var(--muted)'} fill-opacity={k === 3 ? 1 : 0.6}/>)}
+<text class="cap" x={bx(2) + 132} y={BY + 100} text-anchor="end" fill="var(--muted)">m/z</text>
+
+<!-- MS2 -->
+<line x1={bx(3) + 12} y1={BY + 86} x2={bx(3) + 132} y2={BY + 86} stroke="var(--ink)" stroke-width="1"/>
+{ms2.map(([x, h]) => <rect x={bx(3) + 12 + x * 116} y={BY + 86 - h * 50} width="4" height={h * 50} fill="var(--ink)" fill-opacity="0.75"/>)}
+<text class="cap" x={bx(3) + 132} y={BY + 100} text-anchor="end" fill="var(--muted)">m/z</text>
+
+<!-- 데이터베이스 검색 -->
+<text class="hd" x="24" y="200" fill="var(--ink)">데이터베이스 검색</text>
+<text class="cap" x="24" y={AX - 26} fill="var(--ink)">관측</text>
+<text class="cap" x="24" y={AX + 36} fill="var(--accent-strong)">후보 펩타이드의</text>
+<text class="cap" x="24" y={AX + 52} fill="var(--accent-strong)">이론 스펙트럼</text>
+<line x1="130" y1={AX} x2="620" y2={AX} stroke="var(--ink)" stroke-width="1"/>
+{obs.map(([x, h]) => <rect x={x} y={AX - h} width="4" height={h} fill="var(--ink)" fill-opacity={theo.includes(x) ? 0.85 : 0.3}/>)}
+{theo.map((x) => <rect x={x} y={AX + 1} width="4" height="32" fill="var(--accent)"/>)}
+<text class="cap" x="336" y="336" text-anchor="middle" fill="var(--muted)">맞는 봉우리가 많을수록 점수가 높다 · 미끼 서열에 맞은 수로 FDR을 추정한다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

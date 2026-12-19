@@ -1,0 +1,72 @@
+---
+// 공진화. MSA에서 i열과 j열이 함께 바뀐다(K↔E 전하 짝) → 접힌 구조에서 i와 j가 맞닿는다
+const CW = 18, X0 = 84;
+const rows = [
+  { n: '종 1', s: 'MAKLVGSEAIRL' },
+  { n: '종 2', s: 'MSKLIGTEAVRL' },
+  { n: '종 3', s: 'MAELVGSKALRL' },
+  { n: '종 4', s: 'MTELVNSKAIKL' },
+  { n: '종 5', s: 'MAKIVGSEALRM' },
+];
+const I = 2, J = 7;
+const RY = (k: number) => 80 + k * 22;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 236" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="여러 생물종의 서열을 정렬하면 i열이 K일 때 j열은 E, i열이 E일 때 j열은 K처럼 두 열이 함께 바뀐다. 이런 짝은 접힌 구조에서 i와 j가 서로 맞닿아 있다는 단서가 된다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">공진화에서 찾는 접촉</text>
+<text class="hd" x="24" y="44" fill="var(--ink)">다중 서열 정렬</text>
+<text class="hd" x="424" y="44" fill="var(--ink)">접힌 구조</text>
+
+{[I, J].map((c) => (
+  <g>
+    <rect x={X0 + c * CW} y="62" width={CW} height="112" rx="2" fill="var(--accent)" fill-opacity="0.15" stroke="var(--accent)" stroke-width="1"/>
+    <text class="hd" x={X0 + c * CW + CW / 2} y="58" text-anchor="middle" fill="var(--accent-strong)">{c === I ? 'i' : 'j'}</text>
+  </g>
+))}
+{rows.map((r, k) => (
+  <g>
+    <text class="cap" x="24" y={RY(k) + 4} fill="var(--muted)">{r.n}</text>
+    {r.s.split('').map((ch, c) => (
+      <text class="nt" x={X0 + c * CW + CW / 2} y={RY(k) + 5} text-anchor="middle"
+            fill={c === I || c === J ? 'var(--accent-strong)' : 'var(--ink)'}>{ch}</text>
+    ))}
+  </g>
+))}
+<text class="cap" x="24" y="200" fill="var(--body)">i가 K이면 j는 E, i가 E이면 j는 K</text>
+<text class="cap" x="24" y="218" fill="var(--muted)">양전하와 음전하의 짝이 함께 바뀐다</text>
+
+<line x1="330" y1="118" x2="384" y2="118" stroke="var(--muted)" stroke-width="1.4"/>
+<path d="M378,112 l6,6 l-6,6" fill="none" stroke="var(--muted)" stroke-width="1.4"/>
+
+<!-- 머리핀 모양 사슬: 왼쪽 가닥은 위로, 오른쪽 가닥은 아래로 -->
+<path d="M470,190 V96 C470,62 530,62 530,96 V190" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<circle cx="470" cy="190" r="3" fill="var(--ink)"/>
+<text class="cap" x="456" y="206" fill="var(--muted)">N</text>
+<circle cx="530" cy="190" r="3" fill="var(--ink)"/>
+<text class="cap" x="536" y="206" fill="var(--muted)">C</text>
+<line x1="478" y1="140" x2="522" y2="140" stroke="var(--accent-strong)" stroke-width="1.4" stroke-dasharray="3 3"/>
+<circle cx="470" cy="140" r="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent-strong)" stroke-width="1.4"/>
+<circle cx="530" cy="140" r="8" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent-strong)" stroke-width="1.4"/>
+<text class="hd" x="446" y="145" text-anchor="middle" fill="var(--accent-strong)">i</text>
+<text class="hd" x="554" y="145" text-anchor="middle" fill="var(--accent-strong)">j</text>
+<text class="cap" x="580" y="124" fill="var(--body)">서열에서는</text>
+<text class="cap" x="580" y="140" fill="var(--body)">떨어져 있어도</text>
+<text class="cap" x="580" y="156" fill="var(--body)">공간에서 맞닿음</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

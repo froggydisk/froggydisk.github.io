@@ -1,0 +1,73 @@
+---
+// 이형접합 부모(Aa × Aa)의 자식이 가질 수 있는 유전형과, 같은 유전형을 VCF가 적는 방식.
+// A를 참조 대립유전자(0), a를 대체 대립유전자(1)로 두고, A가 우성이라고 가정한다
+const SX = 120, SY = 78, C = 72;
+const g = [['AA', 'Aa'], ['Aa', 'aa']];
+const rows = [
+  { g: 'AA', z: '동형접합 (참조)', v: '0/0', p: '우성 형질' },
+  { g: 'Aa', z: '이형접합', v: '0/1', p: '우성 형질' },
+  { g: 'aa', z: '동형접합 (대체)', v: '1/1', p: '열성 형질' },
+];
+const TX = [344, 398, 528, 584];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 274" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="이형접합인 부모 둘에게서 태어난 자식은 AA, Aa, aa를 1:2:1의 비율로 가지며, A가 우성이면 우성 형질과 열성 형질이 3:1로 나타난다. VCF는 이 세 유전형을 0/0, 0/1, 1/1로 적는다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">유전형의 조합과 VCF 표기</text>
+
+<text class="cap" x={SX + C} y={SY - 30} text-anchor="middle" fill="var(--muted)">부모 1의 생식세포</text>
+<text class="al" x={SX + C / 2} y={SY - 10} text-anchor="middle" fill="var(--ink)">A</text>
+<text class="al" x={SX + C * 1.5} y={SY - 10} text-anchor="middle" fill="var(--ink)">a</text>
+<text class="cap" x="24" y={SY + C - 26} fill="var(--muted)">부모 2의</text>
+<text class="cap" x="24" y={SY + C - 12} fill="var(--muted)">생식세포</text>
+<text class="al" x={SX - 16} y={SY + C / 2 + 6} text-anchor="middle" fill="var(--ink)">A</text>
+<text class="al" x={SX - 16} y={SY + C * 1.5 + 6} text-anchor="middle" fill="var(--ink)">a</text>
+
+{g.map((row, r) => row.map((x, c) => (
+  <g>
+    <rect x={SX + c * C} y={SY + r * C} width={C} height={C}
+          fill={x === 'aa' ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={x === 'aa' ? 0.18 : 1}
+          stroke="var(--ink)" stroke-width="1.2"/>
+    <text class="gt" x={SX + c * C + C / 2} y={SY + r * C + C / 2 + 6} text-anchor="middle"
+          fill={x === 'aa' ? 'var(--accent-strong)' : 'var(--ink)'}>{x}</text>
+  </g>
+)))}
+<text class="cap" x={SX + C} y={SY + 2 * C + 22} text-anchor="middle" fill="var(--muted)">유전형 AA : Aa : aa = 1 : 2 : 1</text>
+<text class="cap" x={SX + C} y={SY + 2 * C + 38} text-anchor="middle" fill="var(--muted)">표현형 우성 : 열성 = 3 : 1</text>
+
+<!-- 오른쪽 표 -->
+<text class="cap" x={TX[0]} y="70" fill="var(--muted)">유전형</text>
+<text class="cap" x={TX[1]} y="70" fill="var(--muted)">접합 상태</text>
+<text class="cap" x={TX[2]} y="70" fill="var(--muted)">VCF</text>
+<text class="cap" x={TX[3]} y="70" fill="var(--muted)">표현형</text>
+<line x1={TX[0]} y1="78" x2="648" y2="78" stroke="var(--ink)" stroke-width="1.2"/>
+{rows.map((r, i) => (
+  <g>
+    <text class="gt2" x={TX[0]} y={106 + i * 38} fill={r.g === 'aa' ? 'var(--accent-strong)' : 'var(--ink)'}>{r.g}</text>
+    <text class="lb" x={TX[1]} y={106 + i * 38} fill="var(--body)">{r.z}</text>
+    <text class="gt2" x={TX[2]} y={106 + i * 38} fill="var(--ink)">{r.v}</text>
+    <text class="lb" x={TX[3]} y={106 + i * 38} fill={r.g === 'aa' ? 'var(--accent-strong)' : 'var(--body)'}>{r.p}</text>
+    <line x1={TX[0]} y1={120 + i * 38} x2="648" y2={120 + i * 38} stroke="var(--rule)" stroke-width="0.8"/>
+  </g>
+))}
+<text class="cap" x={TX[0]} y="214" fill="var(--muted)">A = 참조 대립유전자 (0), a = 대체 대립유전자 (1)</text>
+<text class="cap" x={TX[0]} y="232" fill="var(--muted)">A가 우성이라고 가정</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .cap { font-size: 11px; }
+.dg .lb { font-size: 12px; }
+.dg .al { font-family: var(--font-mono); font-size: 15px; font-weight: 700; }
+.dg .gt { font-family: var(--font-mono); font-size: 17px; font-weight: 700; }
+.dg .gt2 { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

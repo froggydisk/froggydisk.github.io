@@ -1,0 +1,75 @@
+---
+// 범유전체 그래프. 공통 서열은 노드 하나로 합치고, 서열이 달라지는 자리에서 갈라졌다 합쳐지는 버블을 만든다.
+// 버블 세 개: SNV(A/G), 삽입(GGATC가 있거나 없음), 구조 변이(수 kb 구간이 있거나 없음).
+// 한 사람의 유전체는 노드를 차례로 지나는 경로이며, 경로 2를 강조색으로 그린다
+const MY = 120, TY = 80, BY = 160, H = 26;
+const nodes: Record<string, { x: number; w: number; y: number; t: string }> = {
+  n1: { x: 24, w: 56, y: MY, t: 'ACGT' },
+  n2a: { x: 108, w: 30, y: TY, t: 'A' },
+  n2b: { x: 108, w: 30, y: BY, t: 'G' },
+  n3: { x: 166, w: 56, y: MY, t: 'TTCA' },
+  n4: { x: 252, w: 76, y: TY, t: 'GGATC' },
+  n5: { x: 358, w: 56, y: MY, t: 'CATG' },
+  n6: { x: 444, w: 90, y: TY, t: '수 kb 구간' },
+  n7: { x: 564, w: 56, y: MY, t: 'TGCA' },
+};
+const R = (n: string) => ({ x: nodes[n].x + nodes[n].w, y: nodes[n].y });
+const Lf = (n: string) => ({ x: nodes[n].x, y: nodes[n].y });
+const edge = (a: string, b: string) => {
+  const p = R(a), q = Lf(b), m = (p.x + q.x) / 2;
+  return `M${p.x},${p.y} C${m},${p.y} ${m},${q.y} ${q.x},${q.y}`;
+};
+const bypass = (a: string, b: string) => {
+  const p = R(a), q = Lf(b);
+  return `M${p.x},${p.y} C${p.x + 30},${BY + 4} ${q.x - 30},${BY + 4} ${q.x},${q.y}`;
+};
+const E = [
+  { d: edge('n1', 'n2a'), on: false }, { d: edge('n1', 'n2b'), on: true },
+  { d: edge('n2a', 'n3'), on: false }, { d: edge('n2b', 'n3'), on: true },
+  { d: edge('n3', 'n4'), on: true }, { d: edge('n4', 'n5'), on: true }, { d: bypass('n3', 'n5'), on: false },
+  { d: edge('n5', 'n6'), on: false }, { d: edge('n6', 'n7'), on: false }, { d: bypass('n5', 'n7'), on: true },
+];
+const hiN = ['n1', 'n2b', 'n3', 'n4', 'n5', 'n7'];
+const bub = [
+  { x: 123, t: 'SNV' }, { x: 290, t: '삽입' }, { x: 489, t: '구조 변이' },
+];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 290" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="범유전체 그래프는 모든 유전체에 공통인 서열을 노드 하나로 합치고, 서열이 달라지는 자리에서 갈라졌다가 다시 합쳐지는 버블을 만든다. SNV는 한 글자 노드 두 개로, 삽입은 한쪽 갈래에만 있는 노드로, 구조 변이는 수 kb짜리 노드가 있거나 없는 갈래로 나타난다. 한 사람의 유전체는 노드를 차례로 지나는 경로다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">범유전체 그래프의 버블과 경로</text>
+{bub.map((b) => <text class="cap" x={b.x} y="52" text-anchor="middle" fill="var(--muted)">{b.t}</text>)}
+
+{E.filter((e) => !e.on).map((e) => <path d={e.d} fill="none" stroke="var(--muted)" stroke-width="1.2"/>)}
+{E.filter((e) => e.on).map((e) => <path d={e.d} fill="none" stroke="var(--accent)" stroke-width="2.4"/>)}
+{Object.entries(nodes).map(([k, n]) => (
+  <g>
+    <rect x={n.x} y={n.y - H / 2} width={n.w} height={H} rx="3" fill="var(--bg-soft)"
+          stroke={hiN.includes(k) ? 'var(--accent)' : 'var(--ink)'} stroke-width={hiN.includes(k) ? 1.8 : 1.2}/>
+    <text class={k === 'n6' ? 'cap' : 'nt'} x={n.x + n.w / 2} y={n.y + 5} text-anchor="middle" fill="var(--ink)">{n.t}</text>
+  </g>
+))}
+
+<line x1="24" y1="200" x2="648" y2="200" stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="224" fill="var(--ink)">경로 1</text>
+<text class="cap" x="90" y="224" fill="var(--muted)">ACGT → A → TTCA → CATG → 수 kb 구간 → TGCA</text>
+<text class="cap" x="24" y="248" fill="var(--accent-strong)">경로 2</text>
+<text class="cap" x="90" y="248" fill="var(--accent-strong)">ACGT → G → TTCA → GGATC → CATG → TGCA</text>
+<text class="cap" x="24" y="274" fill="var(--muted)">경로 2의 사람은 SNV에서 G, 삽입 서열 GGATC가 있고, 수 kb 구간이 빠져 있다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

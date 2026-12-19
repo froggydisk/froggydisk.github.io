@@ -1,0 +1,61 @@
+---
+// 커버리지와 깊이. 리드가 무작위로 떨어지면 자리마다 덮는 리드 수(깊이)가 달라지고,
+// 평균이 낮으면 리드가 하나도 없는 빈자리가 생긴다. 리드 배치는 설명을 위해 지어낸 값이다
+const X0 = 60, X1 = 620, L = 56;
+const reads: [number, number][] = [
+  [60, 0], [100, 1], [130, 2], [150, 0], [200, 3], [230, 1], [250, 2],
+  [290, 0], [320, 4], [360, 1], [380, 3],
+  [470, 0], [500, 2], [520, 1], [545, 3], [564, 0],
+];
+const RY0 = 58, RG = 11;
+// 깊이: 리드 시작·끝 지점마다 끊어 계단 모양으로 그린다
+const cuts = [...new Set([X0, X1, ...reads.flatMap(([a]) => [a, a + L])])].filter((x) => x >= X0 && x <= X1).sort((a, b) => a - b);
+const depthAt = (x: number) => reads.filter(([a]) => x >= a && x < a + L).length;
+const DB = 230, DH = 14;
+let path = '';
+cuts.slice(0, -1).forEach((x, i) => {
+  const y = DB - depthAt(x) * DH;
+  path += `${i === 0 ? 'M' : 'L'}${x},${y} L${cuts[i + 1]},${y} `;
+});
+const gapA = 436, gapB = 470;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 270" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="리드는 유전체 곳곳에서 무작위로 나오므로 같은 평균 커버리지에서도 자리마다 덮는 리드 수인 깊이가 달라진다. 평균이 낮으면 리드가 하나도 떨어지지 않은 빈자리가 생긴다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">커버리지와 깊이</text>
+
+<text class="hd" x="24" y="46" fill="var(--ink)">리드</text>
+<rect x={gapA} y={RY0 - 6} width={gapB - gapA} height="186" fill="var(--accent)" fill-opacity="0.12"/>
+{reads.map(([a, r]) => (
+  <rect x={a} y={RY0 + r * RG} width={L} height="7" rx="2" fill="var(--ink)" fill-opacity="0.85"/>
+))}
+<line x1={X0} y1="122" x2={X1} y2="122" stroke="var(--ink)" stroke-width="1.4"/>
+<text class="cap" x={X1 + 6} y="126" fill="var(--muted)">유전체</text>
+
+<text class="hd" x="24" y="150" fill="var(--ink)">깊이</text>
+{[1, 2, 3, 4, 5].map((d) => (
+  <line x1={X0} y1={DB - d * DH} x2={X1} y2={DB - d * DH} stroke="var(--rule)" stroke-width="1"/>
+))}
+<line x1={X0} y1={DB} x2={X1} y2={DB} stroke="var(--muted)" stroke-width="1"/>
+<text class="cap" x={X0 - 6} y={DB + 4} text-anchor="end" fill="var(--muted)">0</text>
+<text class="cap" x={X0 - 6} y={DB - 4 * DH + 4} text-anchor="end" fill="var(--muted)">4</text>
+<path d={path} fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="cap" x={(gapA + gapB) / 2} y={DB + 20} text-anchor="middle" fill="var(--accent-strong)">빈자리 (깊이 0)</text>
+<text class="cap" x="24" y="262" fill="var(--muted)">평균 깊이는 리드 염기 총량을 유전체 길이로 나눈 값이다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

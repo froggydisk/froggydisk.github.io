@@ -1,0 +1,59 @@
+---
+// GO 용어의 방향성 비순환 그래프(예시를 단순화했다). 하위 용어는 상위 용어 여러 개에 속할 수 있고,
+// 유전자를 가장 구체적인 용어에 붙이면 그 위의 모든 상위 용어에도 속한 것으로 본다
+const T: Record<string, { x: number; y: number; t: string }> = {
+  root: { x: 336, y: 64, t: '생물학적 과정' },
+  cell: { x: 196, y: 134, t: '세포 과정' },
+  stress: { x: 476, y: 134, t: '스트레스 반응' },
+  cstress: { x: 336, y: 204, t: '세포의 스트레스 반응' },
+  dna: { x: 336, y: 274, t: '세포의 DNA 손상 반응' },
+};
+const E: [string, string][] = [['cell', 'root'], ['stress', 'root'], ['cstress', 'cell'], ['cstress', 'stress'], ['dna', 'cstress']];
+const W = 170, H = 34;
+const lit = ['root', 'cell', 'stress', 'cstress'];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 330" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="GO 용어는 방향성 비순환 그래프로 연결된다. 세포의 스트레스 반응은 세포 과정과 스트레스 반응 두 상위 용어에 모두 속한다. TP53을 가장 구체적인 용어인 세포의 DNA 손상 반응에 붙이면 그 위의 모든 상위 용어에도 속한 것으로 본다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">유전자 온톨로지의 그래프 구조 (단순화한 예)</text>
+
+{E.map(([a, b]) => {
+  const p = T[a], q = T[b];
+  const y1 = p.y - H / 2, y2 = q.y + H / 2 + 2;
+  return (
+    <g>
+      <line x1={p.x} y1={y1} x2={q.x} y2={y2} stroke="var(--ink)" stroke-width="1.2"/>
+    </g>
+  );
+})}
+{Object.entries(T).map(([k, n]) => (
+  <g>
+    <rect x={n.x - W / 2} y={n.y - H / 2} width={W} height={H} rx="3"
+          fill={k === 'dna' ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={k === 'dna' ? 0.2 : 1}
+          stroke={k === 'dna' ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.2"/>
+    <text class="hd" x={n.x} y={n.y + 5} text-anchor="middle" fill={k === 'dna' ? 'var(--accent-strong)' : 'var(--ink)'}>{n.t}</text>
+    {lit.includes(k) && <circle cx={n.x + W / 2 - 12} cy={n.y} r="4" fill="var(--accent)"/>}
+  </g>
+))}
+<text class="cap" x="534" y="270" fill="var(--accent-strong)">TP53을 여기에 붙인다</text>
+<path d="M530,274 h-22" stroke="var(--accent-strong)" stroke-width="1.2"/>
+<path d="M513,270 l-5,4 l5,4" fill="none" stroke="var(--accent-strong)" stroke-width="1.2"/>
+<circle cx="30" cy="316" r="4" fill="var(--accent)"/>
+<text class="cap" x="40" y="320" fill="var(--muted)">TP53이 함께 속하게 되는 상위 용어 · 선은 아래 용어가 위 용어의 한 종류임을 뜻한다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

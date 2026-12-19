@@ -1,0 +1,104 @@
+---
+// 폴리펩타이드 주사슬. N–Cα–C가 반복되는 지그재그에 곁사슬 R이 Cα마다 달리고,
+// C–N 펩타이드 결합 주변은 회전하지 않는 평면(음영), 가운데 아미노산의 N–Cα·Cα–C 결합에 φ·ψ를 표시한다
+const X0 = 84, DX = 60, YU = 120, YD = 150;
+const atoms = ['N', 'Cα', 'C', 'N', 'Cα', 'C', 'N', 'Cα', 'C'].map((t, i) => ({
+  t, x: X0 + i * DX, y: i % 2 === 0 ? YU : YD,
+}));
+// 위로 뻗을지 아래로 뻗을지: 원자가 위 줄이면 위로, 아래 줄이면 아래로
+const off = (a: { y: number }) => (a.y === YU ? -48 : 48);
+const sides = [1, 4, 7].map((i, k) => ({ x: atoms[i].x, y: atoms[i].y + off(atoms[i]), base: atoms[i], t: `R${k + 1}` }));
+const oxys = [2, 5, 8].map((i) => ({ x: atoms[i].x, y: atoms[i].y + off(atoms[i]), base: atoms[i] }));
+const planes = [{ x: 166, y: 56, w: 118 }, { x: 366, y: 104, w: 118 }];
+const res = [{ a: 84, b: 204 }, { a: 264, b: 384 }, { a: 444, b: 564 }];
+// φ: N(3)–Cα(4), ψ: Cα(4)–C(5)
+const tors = [
+  { t: 'φ', p: atoms[3], q: atoms[4], lx: 284, ly: 168 },
+  { t: 'ψ', p: atoms[4], q: atoms[5], lx: 364, ly: 168 },
+];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 286" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="폴리펩타이드 주사슬은 N, 알파 탄소, 카보닐 탄소가 반복되는 줄기이고 알파 탄소마다 곁사슬 R이 하나씩 달린다. 카보닐 탄소와 다음 질소 사이의 펩타이드 결합은 회전하지 않는 평면을 이루고, 회전은 알파 탄소 양쪽 결합의 비틀림각 φ와 ψ에서만 일어난다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">주사슬과 비틀림각</text>
+
+{planes.map((p) => (
+  <rect x={p.x} y={p.y} width={p.w} height="112" rx="3" fill="var(--accent)" fill-opacity="0.1" stroke="var(--accent)" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="4 3"/>
+))}
+
+<text class="cap" x="40" y={YU + 4} text-anchor="middle" fill="var(--muted)">H₂N</text>
+<line x1="56" y1={YU} x2={X0 - 14} y2={YU} stroke="var(--ink)" stroke-width="1.4"/>
+<text class="cap" x="604" y={YU + 4} text-anchor="middle" fill="var(--muted)">COOH</text>
+<line x1={atoms[8].x + 14} y1={YU} x2="584" y2={YU} stroke="var(--ink)" stroke-width="1.4"/>
+
+{atoms.slice(1).map((a, i) => (
+  <line x1={atoms[i].x} y1={atoms[i].y} x2={a.x} y2={a.y} stroke="var(--ink)" stroke-width="1.4"/>
+))}
+{sides.map((s) => (
+  <line x1={s.base.x} y1={s.base.y} x2={s.x} y2={s.y} stroke="var(--ink)" stroke-width="1.4"/>
+))}
+{oxys.map((o) => (
+  <g>
+    <line x1={o.base.x - 3} y1={o.base.y} x2={o.x - 3} y2={o.y} stroke="var(--ink)" stroke-width="1.2"/>
+    <line x1={o.base.x + 3} y1={o.base.y} x2={o.x + 3} y2={o.y} stroke="var(--ink)" stroke-width="1.2"/>
+  </g>
+))}
+
+{tors.map((r) => {
+  const mx = (r.p.x + r.q.x) / 2, my = (r.p.y + r.q.y) / 2;
+  return (
+    <g>
+      <path d={`M${mx - 9},${my + 6} A10,10 0 1,0 ${mx + 9},${my + 6}`} fill="none" stroke="var(--accent-strong)" stroke-width="1.4"/>
+      <path d={`M${mx + 9},${my + 6} l1,-6 m-1,6 l-6,-1`} fill="none" stroke="var(--accent-strong)" stroke-width="1.4"/>
+      <text class="hd" x={r.lx} y={r.ly} text-anchor="middle" fill="var(--accent-strong)">{r.t}</text>
+    </g>
+  );
+})}
+
+{atoms.map((a) => (
+  <g>
+    <circle cx={a.x} cy={a.y} r="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.4"/>
+    <text class="cap" x={a.x} y={a.y + 4} text-anchor="middle" fill="var(--ink)" font-weight="700">{a.t}</text>
+  </g>
+))}
+{oxys.map((o) => (
+  <g>
+    <circle cx={o.x} cy={o.y} r="12" fill="var(--bg)" stroke="var(--muted)" stroke-width="1.2"/>
+    <text class="cap" x={o.x} y={o.y + 4} text-anchor="middle" fill="var(--muted)">O</text>
+  </g>
+))}
+{sides.map((s) => (
+  <g>
+    <rect x={s.x - 16} y={s.y - 11} width="32" height="22" rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+    <text class="cap" x={s.x} y={s.y + 4} text-anchor="middle" fill="var(--ink)" font-weight="700">{s.t}</text>
+  </g>
+))}
+
+{res.map((r, k) => (
+  <g>
+    <path d={`M${r.a - 14},226 v6 H${r.b + 14} v-6`} fill="none" stroke="var(--rule)" stroke-width="1.2"/>
+    <text class="cap" x={(r.a + r.b) / 2} y="248" text-anchor="middle" fill="var(--muted)">아미노산 {k + 1}</text>
+  </g>
+))}
+
+<rect x="150" y="264" width="14" height="10" rx="2" fill="var(--accent)" fill-opacity="0.1" stroke="var(--accent)" stroke-opacity="0.5" stroke-dasharray="4 3"/>
+<text class="cap" x="170" y="273" fill="var(--body)">펩타이드 결합 평면 (회전하지 않음)</text>
+<text class="hd" x="404" y="273" fill="var(--accent-strong)">φ ψ</text>
+<text class="cap" x="430" y="273" fill="var(--body)">Cα 양쪽에서 회전하는 결합</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

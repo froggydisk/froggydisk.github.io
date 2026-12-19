@@ -1,0 +1,59 @@
+---
+// 바이설파이트 처리의 원리. 서열은 설명을 위해 지어낸 것이다.
+// CpG는 1·5·11번 자리, 그 가운데 1·11번 C가 메틸화되어 있다. 8번 C는 CpG가 아니고 메틸화되지 않았다
+const CW = 22, X0 = 190;
+const rows = [
+  { n: '원래 DNA', s: 'ACGTTCGACATCGA' },
+  { n: '바이설파이트 처리', s: 'ACGTTUGAUATCGA' },
+  { n: 'PCR 뒤 리드', s: 'ACGTTTGATATCGA' },
+];
+const RY = [82, 140, 198];
+const meth = [1, 11];
+const conv = [5, 8];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 282" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="바이설파이트로 처리하면 메틸화되지 않은 시토신은 우라실로 바뀌고 PCR을 거쳐 티민으로 읽힌다. 메틸화된 시토신은 그대로 시토신으로 남는다. 그래서 참조에서 C인 자리에 리드가 C를 보이면 메틸화, T를 보이면 비메틸화로 판정한다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">바이설파이트 시퀀싱의 원리</text>
+
+{rows.map((r, k) => (
+  <g>
+    <text class="cap" x="24" y={RY[k] + 5} fill={k === 2 ? 'var(--ink)' : 'var(--muted)'}>{r.n}</text>
+    {r.s.split('').map((c, i) => {
+      const hi = k > 0 && conv.includes(i);
+      return (
+        <g>
+          {hi && <rect x={X0 + i * CW + 2} y={RY[k] - 12} width={CW - 4} height="22" rx="2" fill="var(--accent)" fill-opacity="0.18"/>}
+          <text class="nt" x={X0 + i * CW + CW / 2} y={RY[k] + 5} text-anchor="middle" fill={hi ? 'var(--accent-strong)' : 'var(--ink)'}>{c}</text>
+        </g>
+      );
+    })}
+    {k < 2 && <path d={`M${X0 - 26},${RY[k] + 14} v30 m-4,-4 l4,4 l4,-4`} fill="none" stroke="var(--muted)" stroke-width="1.2"/>}
+  </g>
+))}
+{meth.map((i) => <circle cx={X0 + i * CW + CW / 2} cy={RY[0] - 20} r="4" fill="var(--ink)"/>)}
+<circle cx="514" cy={RY[0] - 20} r="4" fill="var(--ink)"/>
+<text class="cap" x="524" y={RY[0] - 16} fill="var(--muted)">메틸기</text>
+
+<line x1="24" y1="228" x2="648" y2="228" stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="250" fill="var(--ink)">C로 남은 자리 → 메틸화되어 있었다</text>
+<text class="cap" x="24" y="270" fill="var(--accent-strong)">T로 바뀐 자리 → 메틸화되어 있지 않았다</text>
+<text class="cap" x="648" y="250" text-anchor="end" fill="var(--muted)">참조 유전체의 C 자리마다</text>
+<text class="cap" x="648" y="270" text-anchor="end" fill="var(--muted)">C와 T 리드의 비율을 센다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

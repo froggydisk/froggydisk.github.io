@@ -1,0 +1,61 @@
+---
+// N50. 콘티그를 긴 것부터 이어 붙인 막대에서 누적 길이가 전체의 절반에 이르는 순간의 콘티그 길이가 N50이다.
+// 콘티그 길이(Mb)는 설명을 위해 지어낸 값이다
+const A = [
+  { name: '조립 A', c: [30, 20, 15, 12, 10, 7, 4, 2] },
+  { name: '조립 B', c: [9, 9, 8, 8, 8, 7, 7, 7, 6, 6, 5, 5, 4, 4, 3, 2, 1, 1] },
+];
+const X0 = 110, W = 520;
+const rows = A.map((a, k) => {
+  const total = a.c.reduce((s, v) => s + v, 0);
+  let acc = 0, n50 = 0, idx = -1;
+  const segs = a.c.map((v, i) => {
+    const x = X0 + (acc / total) * W;
+    const w = (v / total) * W;
+    acc += v;
+    if (idx < 0 && acc >= total / 2) { idx = i; n50 = v; }
+    return { x, w, v };
+  });
+  return { ...a, total, segs, n50, idx, y: 74 + k * 92 };
+});
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 258" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="콘티그를 긴 것부터 늘어놓고 길이를 더해 가다가 누적 길이가 전체의 절반에 이르는 순간의 콘티그 길이가 N50이다. 총길이가 같아도 큰 콘티그가 많은 조립 A의 N50은 20Mb, 잘게 끊긴 조립 B의 N50은 7Mb다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">N50 계산</text>
+<line x1={X0 + W / 2} y1="44" x2={X0 + W / 2} y2="222" stroke="var(--accent-strong)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text class="cap" x={X0 + W / 2} y="40" text-anchor="middle" fill="var(--accent-strong)">전체 길이의 절반</text>
+
+{rows.map((r) => (
+  <g>
+    <text class="hd" x="24" y={r.y + 16} fill="var(--ink)">{r.name}</text>
+    {r.segs.map((s, i) => (
+      <g>
+        <rect x={s.x + 0.5} y={r.y} width={s.w - 1} height="26" rx="2"
+              fill={i === r.idx ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={i === r.idx ? 0.3 : 1}
+              stroke={i === r.idx ? 'var(--accent)' : 'var(--ink)'} stroke-width="1"/>
+        {s.w > 26 && <text class="cap" x={s.x + s.w / 2} y={r.y + 17} text-anchor="middle" fill={i === r.idx ? 'var(--accent-strong)' : 'var(--ink)'}>{s.v}</text>}
+      </g>
+    ))}
+    <text class="cap" x={X0} y={r.y + 46} fill="var(--muted)">{`콘티그 ${r.c.length}개 · 총 ${r.total}Mb`}</text>
+    <text class="hd" x={X0 + W} y={r.y + 46} text-anchor="end" fill="var(--accent-strong)">{`N50 = ${r.n50}Mb`}</text>
+  </g>
+))}
+<text class="cap" x="24" y="248" fill="var(--muted)">콘티그를 긴 것부터 이어 붙인 막대 · 숫자는 콘티그 길이(Mb)</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

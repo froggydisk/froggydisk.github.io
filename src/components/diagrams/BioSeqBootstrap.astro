@@ -1,0 +1,83 @@
+---
+// 부트스트랩. 원래 정렬의 열을 같은 개수만큼 복원 추출해 가짜 정렬을 만들고, 각각으로 나무를 다시 그린다.
+// 어떤 묶음이 반복 가운데 몇 번 나오는지가 그 묶음의 지지도다. 정렬은 A·B를 지지하는 열(2,3,6)과
+// A·C를 지지하는 열(4,5)이 섞이게 지어냈고, 반복마다 더 많이 뽑힌 쪽으로 나무를 그렸다
+const names = ['A', 'B', 'C', 'D'];
+const aln = ['GACTAGTA', 'GACCGGTC', 'GTGTACTC', 'GTGCGCTA'];
+const reps = [
+  { cols: [2, 2, 6, 0, 4, 7, 7, 1], ab: true },
+  { cols: [5, 2, 1, 0, 6, 1, 4, 7], ab: true },
+  { cols: [3, 4, 3, 0, 4, 6, 7, 1], ab: false },
+];
+const CW = 14;
+const OX = 52, OY = 72;
+const RX = 268, RY0 = 50, RDY = 94;
+const TX = 470;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 380" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="원래 정렬의 열을 중복을 허용해 같은 개수만큼 뽑아 가짜 정렬을 여러 벌 만들고, 각각으로 계통수를 다시 계산한다. A와 B를 묶는 나무가 반복의 몇 퍼센트에서 나오는지가 그 묶음의 부트스트랩 지지도다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">부트스트랩</text>
+
+<text class="hd" x="24" y="50" fill="var(--ink)">원래 정렬</text>
+{Array.from({ length: 8 }, (_, c) => (
+  <text class="cap" x={OX + c * CW + CW / 2} y={OY - 4} text-anchor="middle" fill="var(--muted)">{c + 1}</text>
+))}
+{aln.map((s, r) => (
+  <g>
+    <text class="cap" x="28" y={OY + 18 + r * 18} fill="var(--muted)">{names[r]}</text>
+    {s.split('').map((ch, c) => (
+      <text class="nt" x={OX + c * CW + CW / 2} y={OY + 18 + r * 18} text-anchor="middle" fill="var(--ink)">{ch}</text>
+    ))}
+  </g>
+))}
+<text class="cap" x="24" y={OY + 108} fill="var(--muted)">열을 중복 허용으로</text>
+<text class="cap" x="24" y={OY + 124} fill="var(--muted)">8개 다시 뽑는다</text>
+
+{reps.map((rp, k) => {
+  const y = RY0 + k * RDY;
+  const p = rp.ab ? [['A', 'B'], ['C', 'D']] : [['A', 'C'], ['B', 'D']];
+  return (
+    <g>
+      <line x1={OX + 8 * CW + 10} y1={OY + 40} x2={RX - 30} y2={y + 30} stroke="var(--rule)" stroke-width="1.2"/>
+      <text class="cap" x={RX - 24} y={y + 10} fill="var(--muted)">{`반복 ${k + 1}`}</text>
+      {rp.cols.map((c, j) => (
+        <text class="cap" x={RX + 24 + j * CW + CW / 2} y={y + 10} text-anchor="middle" fill="var(--muted)">{c + 1}</text>
+      ))}
+      {aln.map((s, r) => (
+        <g>
+          {rp.cols.map((c, j) => (
+            <text class="nt" x={RX + 24 + j * CW + CW / 2} y={y + 28 + r * 15} text-anchor="middle" fill="var(--ink)">{s[c]}</text>
+          ))}
+        </g>
+      ))}
+      <line x1={RX + 24 + 8 * CW + 12} y1={y + 30} x2={TX - 10} y2={y + 30} stroke="var(--rule)" stroke-width="1.2"/>
+      <path d={`M${TX},${y + 30} H${TX + 14} M${TX + 14},${y + 14} V${y + 46} M${TX + 14},${y + 14} H${TX + 34} M${TX + 14},${y + 46} H${TX + 34} M${TX + 34},${y + 6} V${y + 22} M${TX + 34},${y + 6} H${TX + 48} M${TX + 34},${y + 22} H${TX + 48} M${TX + 34},${y + 38} V${y + 54} M${TX + 34},${y + 38} H${TX + 48} M${TX + 34},${y + 54} H${TX + 48}`}
+            fill="none" stroke={rp.ab ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.4"/>
+      {[p[0][0], p[0][1], p[1][0], p[1][1]].map((t, i) => (
+        <text class="cap" x={TX + 54} y={y + 10 + i * 16} fill="var(--ink)" font-weight="700">{t}</text>
+      ))}
+      <text class="cap" x={TX + 74} y={y + 34} fill={rp.ab ? 'var(--accent-strong)' : 'var(--muted)'}>{rp.ab ? 'A·B 묶음 있음' : 'A·B 묶음 없음'}</text>
+    </g>
+  );
+})}
+
+<line x1="24" y1="340" x2="648" y2="340" stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="364" fill="var(--body)">보통 100~1,000번 반복한다. A·B 묶음이 반복의 87%에서 나오면 나무의 그 마디에 87을 적는다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

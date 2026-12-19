@@ -1,0 +1,61 @@
+---
+// 참조 편향. 이형접합 자리(가운데 열)에서 참조 대립유전자를 담은 리드는 모두 맞춰지지만,
+// 대체 대립유전자를 담은 리드는 근처의 다른 차이까지 겹쳐 점수가 깎이고 일부가 버려진다. 리드 수는 설명을 위해 지어낸 값이다
+const X0 = 150, X1 = 630, SITE = 390;
+const refReads = [[170, 0], [250, 1], [300, 2], [340, 3], [210, 4]];
+const altReads = [[260, 0, true], [320, 1, true], [250, 2, false], [300, 3, false], [350, 4, false]] as [number, number, boolean][];
+const L = 150;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 300" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="이형접합 자리에서 참조와 같은 대립유전자를 담은 리드 다섯 개는 모두 참조에 맞춰지지만, 다른 대립유전자를 담은 리드 다섯 개는 참조와 글자가 달라 점수가 깎이고 그중 세 개가 버려진다. 두 대립유전자가 반반이어야 할 자리가 참조 쪽으로 기울어 보인다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">참조 편향</text>
+
+<text class="cap" x="24" y="54" fill="var(--ink)">참조 유전체</text>
+<line x1={X0} y1="50" x2={X1} y2="50" stroke="var(--ink)" stroke-width="1.6"/>
+<line x1={SITE} y1="40" x2={SITE} y2="226" stroke="var(--accent)" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="cap" x={SITE} y="36" text-anchor="middle" fill="var(--accent-strong)">이형접합 자리</text>
+
+<text class="cap" x="24" y="88" fill="var(--muted)">참조 대립유전자</text>
+<text class="cap" x="24" y="104" fill="var(--muted)">리드 5개</text>
+{refReads.map(([a, r]) => (
+  <rect x={a} y={72 + r * 10} width={L} height="6" rx="2" fill="var(--ink)"/>
+))}
+
+<text class="cap" x="24" y="160" fill="var(--muted)">대체 대립유전자</text>
+<text class="cap" x="24" y="176" fill="var(--muted)">리드 5개</text>
+{altReads.map(([a, r, ok]) => (
+  <g>
+    <rect x={a} y={146 + r * 14} width={L} height="6" rx="2"
+          fill={ok ? 'var(--ink)' : 'none'} stroke={ok ? 'none' : 'var(--muted)'} stroke-width="1" stroke-dasharray={ok ? '' : '3 2'}/>
+    <rect x={SITE - 3} y={145 + r * 14} width="6" height="8" fill="var(--accent)"/>
+    {!ok && <text class="cap" x={a + L + 8} y={152 + r * 14} fill="var(--muted)">버려짐</text>}
+  </g>
+))}
+
+<line x1="24" y1="230" x2="648" y2="230" stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="256" fill="var(--muted)">기대한 비율</text>
+<rect x={X0} y="246" width="160" height="12" rx="2" fill="var(--ink)"/>
+<rect x={X0 + 160} y="246" width="160" height="12" rx="2" fill="var(--accent)"/>
+<text class="cap" x={X0 + 330} y="256" fill="var(--muted)">5 : 5</text>
+<text class="cap" x="24" y="282" fill="var(--muted)">남은 리드</text>
+<rect x={X0} y="272" width={320 * 5 / 7} height="12" rx="2" fill="var(--ink)"/>
+<rect x={X0 + 320 * 5 / 7} y="272" width={320 * 2 / 7} height="12" rx="2" fill="var(--accent)"/>
+<text class="cap" x={X0 + 330} y="282" fill="var(--accent-strong)">5 : 2 — 참조 쪽으로 기운다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

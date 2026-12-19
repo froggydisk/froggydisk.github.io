@@ -1,0 +1,108 @@
+---
+// 프로파일 HMM. 정렬의 보존 열 하나마다 일치(M)·삽입(I)·결실(D) 상태가 하나씩 있다.
+// 일치 상태는 그 열의 아미노산 확률표를 들고 있고, 삽입은 열 사이에 끼어든 글자를, 결실은 열을 건너뛰는 것을 나타낸다.
+// 확률값은 설명을 위해 지어낸 예다
+const K = 4;
+const X0 = 60, DX = 112;
+const mx = (k: number) => X0 + k * DX;          // k=0: 시작, k=1..4: M, k=5: 끝
+const MY = 170, IY = 96, DY = 244;
+const S = 34;  // 상자 크기
+const ix = (k: number) => mx(k) + DX / 2;       // I_k는 M_k와 M_k+1 사이
+const emit = [
+  { a: 'L', p: 0.62 }, { a: 'I', p: 0.21 }, { a: 'V', p: 0.12 }, { a: '기타', p: 0.05 },
+];
+type Seg = [number, number, number, number];
+const arrows: Seg[] = [];
+for (let k = 0; k <= K; k++) {
+  const x = mx(k), nx = mx(k + 1);
+  arrows.push([x + S / 2, MY, nx - S / 2, MY]);                       // M→M
+  arrows.push([x + 10, MY - S / 2, ix(k) - 8, IY + 10]);               // M→I
+  arrows.push([ix(k) + 8, IY + 10, nx - 10, MY - S / 2]);              // I→M
+  if (k < K) arrows.push([x + 10, MY + S / 2, mx(k + 1) - 12, DY - 10]); // M→D
+  if (k >= 1 && k < K) arrows.push([x + 14, DY, mx(k + 1) - 14, DY]);  // D→D
+  if (k >= 1) arrows.push([x + 12, DY - 10, nx - 10, MY + S / 2]);     // D→M
+}
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 340" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="프로파일 HMM은 정렬의 보존 열마다 일치 상태 하나를 두고, 열 사이에 삽입 상태를, 각 열 아래에 그 열을 건너뛰는 결실 상태를 둔다. 서열 하나는 시작에서 끝까지 상태를 따라가는 경로로 설명되고, 일치 상태는 그 열에서 각 아미노산이 나올 확률을 담는다">
+<defs>
+  <marker id="bsph-ar" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+    <path d="M0,0 L8,4 L0,8 z" fill="var(--muted)"/>
+  </marker>
+</defs>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">프로파일 HMM의 상태</text>
+
+{arrows.map(([x1, y1, x2, y2]) => (
+  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--muted)" stroke-width="1.1" marker-end="url(#bsph-ar)"/>
+))}
+
+<!-- 삽입 상태: 마름모와 제자리 고리 -->
+{Array.from({ length: K + 1 }, (_, k) => (
+  <g>
+    <path d={`M${ix(k) - 6},${IY - 12} C${ix(k) - 18},${IY - 40} ${ix(k) + 18},${IY - 40} ${ix(k) + 6},${IY - 12}`}
+          fill="none" stroke="var(--muted)" stroke-width="1.1" marker-end="url(#bsph-ar)"/>
+    <path d={`M${ix(k)},${IY - 15} L${ix(k) + 15},${IY} L${ix(k)},${IY + 15} L${ix(k) - 15},${IY} z`}
+          fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3"/>
+    <text class="cap" x={ix(k)} y={IY + 4} text-anchor="middle" fill="var(--ink)">{`I${k}`}</text>
+  </g>
+))}
+
+<!-- 결실 상태 -->
+{Array.from({ length: K }, (_, j) => (
+  <g>
+    <circle cx={mx(j + 1)} cy={DY} r="14" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3"/>
+    <text class="cap" x={mx(j + 1)} y={DY + 4} text-anchor="middle" fill="var(--ink)">{`D${j + 1}`}</text>
+  </g>
+))}
+
+<!-- 시작·일치·끝 -->
+{Array.from({ length: K + 2 }, (_, k) => {
+  const isM = k >= 1 && k <= K;
+  const hi = k === 2;
+  return (
+    <g>
+      <rect x={mx(k) - S / 2} y={MY - S / 2} width={S} height={S} rx="3"
+            fill={hi ? 'var(--accent)' : isM ? 'var(--bg-soft)' : 'var(--bg)'} fill-opacity={hi ? 0.2 : 1}
+            stroke={hi ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.3"/>
+      <text class="cap" x={mx(k)} y={MY + 4} text-anchor="middle" fill={hi ? 'var(--accent-strong)' : 'var(--ink)'} font-weight="700">
+        {k === 0 ? '시작' : k === K + 1 ? '끝' : `M${k}`}
+      </text>
+    </g>
+  );
+})}
+
+<!-- 범례 -->
+<text class="cap" x="24" y={IY + 4} fill="var(--muted)">삽입</text>
+<text class="cap" x="24" y={DY + 4} fill="var(--muted)">결실</text>
+
+<!-- M2의 방출 확률 -->
+<text class="hd" x="24" y="296" fill="var(--ink)">M2의 아미노산 확률</text>
+{emit.map((e, i) => {
+  const x = 160 + i * 140;
+  return (
+    <g>
+      <text class="cap" x={x} y="300" text-anchor="end" fill="var(--ink)" font-weight="700">{e.a}</text>
+      <rect x={x + 6} y="289" width={e.p * 120} height="14" rx="2" fill="var(--accent)" fill-opacity={i === 0 ? 0.85 : 0.4}/>
+      <text class="cap" x={x + 10 + e.p * 120} y="300" fill="var(--muted)">{e.p.toFixed(2)}</text>
+    </g>
+  );
+})}
+<text class="cap" x="24" y="326" fill="var(--muted)">보존된 열은 확률이 한 글자에 몰리고, 보존이 약한 열은 여러 글자에 퍼진다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

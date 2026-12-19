@@ -1,0 +1,115 @@
+---
+// 생체 분자 네 종류. 핵산·단백질·다당류는 작은 단위체가 사슬로 이어진 중합체이고, 지질은 중합체가 아니라 모여서 막을 이룬다
+const ROWS = [84, 162, 240, 318];
+const MX = 186, PX = 286, LX = 516;
+const pent = (cx: number, cy: number, r = 9) =>
+  Array.from({ length: 5 }, (_, k) => {
+    const a = -Math.PI / 2 + (k * 2 * Math.PI) / 5;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+const hex = (cx: number, cy: number, r = 10) =>
+  Array.from({ length: 6 }, (_, k) => {
+    const a = (k * Math.PI) / 3;
+    return `${(cx + r * Math.cos(a)).toFixed(1)},${(cy + r * Math.sin(a)).toFixed(1)}`;
+  }).join(' ');
+const bases = ['A', 'C', 'G', 'T', 'T', 'A', 'G'];
+const aas = ['M', 'K', 'L', 'V', 'E', 'G', 'S'];
+const lipidXs = Array.from({ length: 9 }, (_, k) => PX + 8 + k * 24);
+const labels = [
+  { m: '뉴클레오타이드', ms: '4종', p: '핵산 (DNA·RNA)', ps: '정보를 저장하고 전달한다' },
+  { m: '아미노산', ms: '20종', p: '단백질', ps: '세포 안의 일 대부분을 맡는다' },
+  { m: '단당류', ms: '포도당 등', p: '다당류', ps: '에너지 저장, 세포벽' },
+  { m: '지방산·글리세롤', ms: '', p: '지질 (중합체 아님)', ps: '모여서 세포막을 이룬다' },
+];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 362" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="뉴클레오타이드 네 종류가 이어져 핵산이, 아미노산 스무 종류가 이어져 단백질이, 단당류가 이어져 다당류가 된다. 지질은 사슬로 이어지지 않고 여러 분자가 모여 이중층 막을 이룬다">
+<defs>
+  <marker id="bioMpArr" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto">
+    <path d="M0,0 L8,4 L0,8 Z" fill="var(--muted)"/>
+  </marker>
+</defs>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">단위체와 중합체</text>
+<text class="cap" x="24" y="40" fill="var(--muted)">단위체</text>
+<text class="cap" x={PX} y="40" fill="var(--muted)">이어진 모양</text>
+<text class="cap" x={LX} y="40" fill="var(--muted)">만들어지는 것</text>
+<line x1="24" y1="46" x2="648" y2="46" stroke="var(--rule)" stroke-width="1"/>
+
+{labels.map((l, i) => (
+  <g>
+    <text class="hd" x="24" y={ROWS[i] + 2} fill="var(--ink)">{l.m}</text>
+    {l.ms && <text class="cap" x="24" y={ROWS[i] + 19} fill="var(--muted)">{l.ms}</text>}
+    <line x1={MX + 26} y1={ROWS[i]} x2={PX - 12} y2={ROWS[i]} stroke="var(--muted)" stroke-width="1.1" marker-end="url(#bioMpArr)"/>
+    <text class="hd" x={LX} y={ROWS[i] + 2} fill="var(--ink)">{l.p}</text>
+    <text class="cap" x={LX} y={ROWS[i] + 19} fill="var(--muted)">{l.ps}</text>
+    {i < 3 && <line x1="24" y1={ROWS[i] + 39} x2="648" y2={ROWS[i] + 39} stroke="var(--rule)" stroke-width="0.8"/>}
+  </g>
+))}
+
+<!-- 1. 뉴클레오타이드 → 핵산 -->
+<polygon points={pent(MX, ROWS[0] + 8)} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+<circle cx={MX - 15} cy={ROWS[0] + 12} r="4" fill="var(--muted)"/>
+<rect x={MX - 7} y={ROWS[0] - 22} width="14" height="15" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.3"/>
+<text class="bs" x={MX} y={ROWS[0] - 11} text-anchor="middle" fill="var(--accent-strong)">A</text>
+<line x1={PX} y1={ROWS[0] + 12} x2={PX + 6 * 32 + 10} y2={ROWS[0] + 12} stroke="var(--ink)" stroke-width="1.4"/>
+{bases.map((b, k) => (
+  <g>
+    <polygon points={pent(PX + 8 + k * 32, ROWS[0] + 8, 8)} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+    <line x1={PX + 8 + k * 32} y1={ROWS[0]} x2={PX + 8 + k * 32} y2={ROWS[0] - 6} stroke="var(--ink)" stroke-width="1"/>
+    <rect x={PX + 1 + k * 32} y={ROWS[0] - 22} width="14" height="15" rx="2" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.2"/>
+    <text class="bs" x={PX + 8 + k * 32} y={ROWS[0] - 11} text-anchor="middle" fill="var(--accent-strong)">{b}</text>
+  </g>
+))}
+
+<!-- 2. 아미노산 → 단백질 -->
+<circle cx={MX} cy={ROWS[1]} r="11" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+<text class="bs" x={MX} y={ROWS[1] + 4} text-anchor="middle" fill="var(--ink)">M</text>
+<polyline points={aas.map((_, k) => `${PX + 10 + k * 31},${ROWS[1] + (k % 2 ? 6 : -6)}`).join(' ')} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+{aas.map((a, k) => (
+  <g>
+    <circle cx={PX + 10 + k * 31} cy={ROWS[1] + (k % 2 ? 6 : -6)} r="10" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+    <text class="bs" x={PX + 10 + k * 31} y={ROWS[1] + (k % 2 ? 6 : -6) + 4} text-anchor="middle" fill="var(--ink)">{a}</text>
+  </g>
+))}
+
+<!-- 3. 단당류 → 다당류 (가지가 하나 있다) -->
+<polygon points={hex(MX, ROWS[2])} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+<line x1={PX + 10} y1={ROWS[2]} x2={PX + 10 + 6 * 30} y2={ROWS[2]} stroke="var(--ink)" stroke-width="1.4"/>
+<line x1={PX + 100} y1={ROWS[2]} x2={PX + 118} y2={ROWS[2] - 24} stroke="var(--ink)" stroke-width="1.4"/>
+{Array.from({ length: 7 }, (_, k) => (
+  <polygon points={hex(PX + 10 + k * 30, ROWS[2], 9)} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+))}
+<polygon points={hex(PX + 120, ROWS[2] - 26, 8)} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+
+<!-- 4. 지질: 모여서 이중층 -->
+<circle cx={MX} cy={ROWS[3] - 10} r="6" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+<line x1={MX - 3} y1={ROWS[3] - 4} x2={MX - 3} y2={ROWS[3] + 16} stroke="var(--ink)" stroke-width="1.2"/>
+<line x1={MX + 3} y1={ROWS[3] - 4} x2={MX + 3} y2={ROWS[3] + 16} stroke="var(--ink)" stroke-width="1.2"/>
+{lipidXs.map((x) => (
+  <g>
+    <circle cx={x} cy={ROWS[3] - 20} r="5" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+    <line x1={x - 2.5} y1={ROWS[3] - 15} x2={x - 2.5} y2={ROWS[3] - 1} stroke="var(--ink)" stroke-width="1"/>
+    <line x1={x + 2.5} y1={ROWS[3] - 15} x2={x + 2.5} y2={ROWS[3] - 1} stroke="var(--ink)" stroke-width="1"/>
+    <circle cx={x} cy={ROWS[3] + 20} r="5" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+    <line x1={x - 2.5} y1={ROWS[3] + 15} x2={x - 2.5} y2={ROWS[3] + 1} stroke="var(--ink)" stroke-width="1"/>
+    <line x1={x + 2.5} y1={ROWS[3] + 15} x2={x + 2.5} y2={ROWS[3] + 1} stroke="var(--ink)" stroke-width="1"/>
+  </g>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .bs { font-family: var(--font-mono); font-size: 10.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

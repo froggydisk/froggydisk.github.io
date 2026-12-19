@@ -1,0 +1,59 @@
+---
+// 단백질 상호작용 네트워크의 모양. 노드 위치와 연결은 설명을 위해 고정한 가상의 예다.
+// 왼쪽은 연결이 몰린 허브, 오른쪽은 노드끼리 촘촘히 연결된 모듈
+const H = { x: 200, y: 150 };
+const spokes = Array.from({ length: 9 }, (_, k) => {
+  const a = (k * 40 + 10) * Math.PI / 180;
+  return { x: H.x + Math.cos(a) * 86, y: H.y + Math.sin(a) * 78 };
+});
+const leaves = [
+  { x: 80, y: 232, to: 3 },
+  { x: 66, y: 96, to: 5 },
+  { x: 214, y: 34, to: 6 },
+];
+const mod = [{ x: 470, y: 104 }, { x: 528, y: 128 }, { x: 518, y: 190 }, { x: 452, y: 196 }, { x: 428, y: 148 }];
+const modEdges: number[][] = [];
+for (let i = 0; i < mod.length; i++) for (let j = i + 1; j < mod.length; j++) modEdges.push([i, j]);
+const outer = [
+  { x: 612, y: 84, to: 1 },
+  { x: 618, y: 214, to: 2 },
+  { x: 604, y: 252, to: 2 },
+];
+const bridge = { a: spokes[0], b: mod[4] };
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 286" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="단백질 상호작용 네트워크에서 대부분의 노드는 간선이 몇 개뿐이지만, 허브 노드 하나에는 간선이 아주 많이 몰려 있다. 서로 촘촘히 연결된 노드 무리는 같은 복합체나 같은 경로에 속하는 기능 모듈인 경우가 많다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">허브와 모듈</text>
+
+<ellipse cx="478" cy="150" rx="82" ry="72" fill="none" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>
+{spokes.map((s) => <line x1={H.x} y1={H.y} x2={s.x} y2={s.y} stroke="var(--accent)" stroke-width="1.4"/>)}
+{leaves.map((l) => <line x1={l.x} y1={l.y} x2={spokes[l.to].x} y2={spokes[l.to].y} stroke="var(--muted)" stroke-width="1.2"/>)}
+<line x1={bridge.a.x} y1={bridge.a.y} x2={bridge.b.x} y2={bridge.b.y} stroke="var(--muted)" stroke-width="1.2"/>
+{modEdges.map(([i, j]) => <line x1={mod[i].x} y1={mod[i].y} x2={mod[j].x} y2={mod[j].y} stroke="var(--ink)" stroke-width="1.2"/>)}
+{outer.map((o) => <line x1={o.x} y1={o.y} x2={mod[o.to].x} y2={mod[o.to].y} stroke="var(--muted)" stroke-width="1.2"/>)}
+
+{[...spokes, ...leaves, ...mod, ...outer].map((n) => <circle cx={n.x} cy={n.y} r="7" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>)}
+<circle cx={H.x} cy={H.y} r="17" fill="var(--accent)" stroke="var(--accent-strong)" stroke-width="1.2"/>
+<text class="cap" x={H.x} y={H.y + 4} text-anchor="middle" fill="var(--bg)" font-weight="700">허브</text>
+
+<text class="cap" x="478" y="244" text-anchor="middle" fill="var(--ink)">모듈</text>
+<text class="cap" x="478" y="260" text-anchor="middle" fill="var(--muted)">같은 복합체나 경로인 경우가 많다</text>
+<text class="cap" x="24" y="272" fill="var(--muted)">노드 = 단백질 · 간선 = 상호작용</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

@@ -1,0 +1,32 @@
+title: 생물정보학
+subtitle: 생명을 데이터로 읽는 법
+description: >-
+  DNA와 중심원리 같은 분자생물학 기초에서 시작해 시퀀싱, 서열 정렬, 계통 분석, 단백질 구조, 오믹스,
+  범유전체와 생물학 기반 모델까지 생물정보학의 개념을 생물학 배경 없이 읽을 수 있게 설명한다.
+author: froggydisk
+status: done
+published: 2026-12-19
+last_modified_at: 2026-12-19
+cover: /img/bioinformatics-cover.webp
+parts:
+  - dir: 01-foundations
+    title: 생명을 정보로 보기
+    icon: lucide:dna
+  - dir: 02-genome
+    title: 유전체 읽기
+    icon: lucide:scan-line
+  - dir: 03-sequence
+    title: 서열 분석
+    icon: lucide:align-left
+  - dir: 04-protein
+    title: 단백질
+    icon: lucide:atom
+  - dir: 05-omics
+    title: 오믹스
+    icon: lucide:layers
+  - dir: 06-ai
+    title: AI와 응용
+    icon: lucide:brain-circuit
+  - dir: 07-appendix
+    title: 부록
+    icon: lucide:bookmark

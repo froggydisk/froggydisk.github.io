@@ -1,0 +1,63 @@
+---
+// 염색질 접근성과 히스톤 표지가 리드 더미로 나타나는 모습. 신호 모양은 설명을 위해 지어낸 것이다.
+// 뉴클레오솜이 빠진 두 구간(프로모터, 인핸서)에서 ATAC-seq 리드가 쌓이고,
+// 프로모터 양옆 뉴클레오솜의 H3K4me3 표지에서 ChIP-seq 리드가 쌓인다
+const L = 150, R = 648;
+const OPEN = [{ c: 280, w: 64 }, { c: 520, w: 56 }];
+const nucs: number[] = [];
+for (let x = L + 12; x < R - 6; x += 26) {
+  if (OPEN.some((o) => Math.abs(x - o.c) < o.w / 2 + 6)) continue;
+  nucs.push(x);
+}
+const g = (x: number, m: number, s: number) => Math.exp(-((x - m) ** 2) / (2 * s * s));
+const xs: number[] = [];
+for (let x = L; x < R; x += 4) xs.push(x);
+const atac = xs.map((x, i) => 0.95 * g(x, 280, 13) + 0.65 * g(x, 520, 12) + 0.05 + 0.04 * ((i * 7) % 5) / 5);
+const chip = xs.map((x, i) => 0.9 * g(x, 238, 14) + 0.6 * g(x, 323, 14) + 0.04 + 0.04 * ((i * 3) % 4) / 4);
+const tracks = [
+  { n: 'ATAC-seq', base: 176, v: atac, peaks: [[258, 302], [500, 540]] },
+  { n: 'ChIP-seq', sub: 'H3K4me3', base: 272, v: chip, peaks: [[218, 344]] },
+];
+const TH = 62;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 300" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="DNA가 뉴클레오솜에 감기지 않고 풀려 있는 프로모터와 인핸서 구간에 ATAC-seq 리드가 높이 쌓인다. 히스톤 표지 H3K4me3를 잡는 ChIP-seq 리드는 프로모터 양옆의 뉴클레오솜 자리에 쌓인다. 리드가 주변보다 유의하게 많이 쌓인 구간을 피크로 검출한다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">리드 더미와 피크</text>
+
+<text class="cap" x="24" y="78" fill="var(--ink)">염색질</text>
+<line x1={L} y1="74" x2={R} y2="74" stroke="var(--ink)" stroke-width="1.4"/>
+{nucs.map((x) => <circle cx={x} cy="74" r="9" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>)}
+<text class="cap" x="280" y="100" text-anchor="middle" fill="var(--muted)">프로모터</text>
+<text class="cap" x="520" y="100" text-anchor="middle" fill="var(--muted)">인핸서</text>
+<path d="M300,48 h120 m-5,-4 l5,4 l-5,4" fill="none" stroke="var(--ink)" stroke-width="1.2"/>
+<text class="cap" x="306" y="42" fill="var(--ink)">유전자</text>
+
+{tracks.map((t) => (
+  <g>
+    <text class="cap" x="24" y={t.base - 26} fill="var(--ink)">{t.n}</text>
+    {t.sub && <text class="cap" x="24" y={t.base - 10} fill="var(--muted)">{t.sub}</text>}
+    <line x1={L} y1={t.base} x2={R} y2={t.base} stroke="var(--rule)" stroke-width="1"/>
+    {t.v.map((v, i) => <rect x={xs[i]} y={t.base - v * TH} width="3.2" height={v * TH} fill="var(--muted)" fill-opacity="0.6"/>)}
+    {t.peaks.map(([a, b]) => <rect x={a} y={t.base + 5} width={b - a} height="6" rx="1" fill="var(--accent)"/>)}
+  </g>
+))}
+<rect x="540" y="286" width="16" height="6" rx="1" fill="var(--accent)"/>
+<text class="cap" x="562" y="293" fill="var(--muted)">검출한 피크</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

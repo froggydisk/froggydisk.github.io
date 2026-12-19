@@ -1,0 +1,62 @@
+---
+// 최소화자. 길이 3인 단어(k-mer)를 연속 4개씩 묶은 창마다 가장 작은 단어 하나를 고른다.
+// 여기서는 알파벳 순서를 쓰지만 실제 도구는 해시값으로 순서를 매긴다. 이웃한 창은 같은 단어를 고르는 일이 많아
+// 고른 단어의 수가 전체 단어 수보다 훨씬 적다
+const SEQ = 'GTCATGGACTTAGCAT';
+const K = 3, W = 4;
+const kmers = Array.from({ length: SEQ.length - K + 1 }, (_, i) => SEQ.slice(i, i + K));
+const wins = Array.from({ length: kmers.length - W + 1 }, (_, s) => {
+  let best = s;
+  for (let i = s + 1; i < s + W; i++) if (kmers[i] < kmers[best]) best = i;
+  return { s, best };
+});
+const chosen = [...new Set(wins.map((w) => w.best))];
+const CW = 28, X0 = 112;
+const cx = (i: number) => X0 + i * CW + CW / 2;
+const SY = 58, R0 = 88, RH = 20;
+const H = R0 + wins.length * RH + 64;
+---
+
+<div class="dg">
+<svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label={`길이 ${SEQ.length}인 서열에서 세 글자 단어 ${kmers.length}개를 네 개씩 묶은 창마다 가장 작은 단어를 고르면 이웃한 창이 같은 단어를 고르는 일이 많아 ${chosen.length}개만 남는다. 같은 서열을 담은 두 서열은 같은 최소화자를 고르므로 이 단어만 색인해도 겹치는 자리를 찾을 수 있다`}>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">최소화자 고르기</text>
+
+<text class="cap" x="24" y={SY + 4} fill="var(--muted)">서열</text>
+{SEQ.split('').map((c, i) => (
+  <text class="nt" x={cx(i)} y={SY + 4} text-anchor="middle" fill="var(--ink)">{c}</text>
+))}
+
+{wins.map((w, r) => {
+  const y = R0 + r * RH;
+  return (
+    <g>
+      <text class="cap" x="24" y={y + 4} fill="var(--muted)">{`창 ${r + 1}`}</text>
+      <line x1={X0 + w.s * CW + 4} y1={y} x2={X0 + (w.s + W + K - 1) * CW - 4} y2={y} stroke="var(--muted)" stroke-opacity="0.35" stroke-width="5" stroke-linecap="round"/>
+      <rect x={X0 + w.best * CW + 3} y={y - 7} width={K * CW - 6} height="14" rx="3" fill="var(--accent)" fill-opacity="0.85"/>
+      <text class="cap" x={X0 + w.best * CW + (K * CW) / 2} y={y + 4} text-anchor="middle" fill="var(--bg)" font-weight="700">{kmers[w.best]}</text>
+    </g>
+  );
+})}
+
+<line x1="24" y1={H - 44} x2="648" y2={H - 44} stroke="var(--rule)" stroke-width="1"/>
+<text class="hd" x="24" y={H - 20} fill="var(--ink)">{`고른 단어 ${chosen.length}개 / 전체 단어 ${kmers.length}개`}</text>
+{chosen.map((i, k) => (
+  <text class="nt" x={300 + k * 64} y={H - 20} fill="var(--accent-strong)">{`${kmers[i]}@${i + 1}`}</text>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

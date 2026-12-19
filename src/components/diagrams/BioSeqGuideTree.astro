@@ -1,0 +1,92 @@
+---
+// 점진적 정렬. 서열 쌍의 거리로 안내 나무를 만들고, 가까운 것끼리 먼저 정렬한 뒤
+// 그 결과(프로파일)끼리 다시 정렬한다. 3단계에서 C·D 쪽에 넣은 갭은 C와 D에 똑같이 들어간다
+const rowsAB = [['A', 'GATTACAG'], ['B', 'GATCACAG']];
+const rowsCD = [['C', 'GAACTG'], ['D', 'GAACTC']];
+const final = [['A', 'GATTACAG'], ['B', 'GATCACAG'], ['C', 'GA--ACTG'], ['D', 'GA--ACTC']];
+const CW = 17;
+// 나무 (왼쪽). 잎은 위에서 아래로 A B C D
+const LY = [78, 118, 178, 218];
+const LX = 210;
+const n1 = { x: 160, y: 98 }, n2 = { x: 160, y: 198 }, n3 = { x: 92, y: 148 };
+const steps = [
+  { k: '1', t: 'A와 B를 정렬', rows: rowsAB, y: 60 },
+  { k: '2', t: 'C와 D를 정렬', rows: rowsCD, y: 140 },
+];
+const SX = 290;
+const sub = (s: string, x: number, y: number, hi = false) =>
+  s.split('').map((c, i) => ({ c, x: x + i * CW + CW / 2, y, hi: hi && c === '-' }));
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 352" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="서열 네 개의 쌍별 거리로 안내 나무를 만든다. 나무에서 가까운 A와 B, C와 D를 먼저 정렬하고, 두 결과를 하나로 정렬한다. 마지막 단계에서 C·D 묶음에 넣은 갭은 C와 D에 같은 자리로 들어가고, 한 번 들어간 갭은 뒤에서 고치지 않는다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">점진적 정렬과 안내 나무</text>
+
+<text class="hd" x="24" y="52" fill="var(--ink)">안내 나무</text>
+<!-- 나무 -->
+<path d={`M${n1.x},${LY[0]} V${LY[1]} M${n1.x},${LY[0]} H${LX} M${n1.x},${LY[1]} H${LX}`} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<path d={`M${n2.x},${LY[2]} V${LY[3]} M${n2.x},${LY[2]} H${LX} M${n2.x},${LY[3]} H${LX}`} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<path d={`M${n3.x},${n1.y} V${n2.y} M${n3.x},${n1.y} H${n1.x} M${n3.x},${n2.y} H${n2.x} M${n3.x - 24},${n3.y} H${n3.x}`} fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+{['A', 'B', 'C', 'D'].map((t, i) => (
+  <text class="nt" x={LX + 10} y={LY[i] + 5} fill="var(--ink)">{t}</text>
+))}
+{[[n1, '1'], [n2, '2'], [n3, '3']].map(([p, k]: any) => (
+  <g>
+    <circle cx={p.x} cy={p.y} r="10" fill="var(--accent)"/>
+    <text class="cap" x={p.x} y={p.y + 4} text-anchor="middle" fill="var(--bg)" font-weight="700">{k}</text>
+  </g>
+))}
+<text class="cap" x="24" y="258" fill="var(--muted)">가까운 서열끼리 먼저 묶는다</text>
+
+<!-- 1, 2단계 -->
+{steps.map((st) => (
+  <g>
+    <circle cx={SX + 10} cy={st.y - 4} r="9" fill="var(--accent)"/>
+    <text class="cap" x={SX + 10} y={st.y} text-anchor="middle" fill="var(--bg)" font-weight="700">{st.k}</text>
+    <text class="hd" x={SX + 28} y={st.y} fill="var(--ink)">{st.t}</text>
+    {st.rows.map(([nm, s], r) => (
+      <g>
+        <text class="cap" x={SX + 28} y={st.y + 26 + r * 20} fill="var(--muted)">{nm}</text>
+        {sub(s, SX + 44, st.y + 26 + r * 20).map((o) => (
+          <text class="nt" x={o.x} y={o.y} text-anchor="middle" fill="var(--ink)">{o.c}</text>
+        ))}
+      </g>
+    ))}
+  </g>
+))}
+
+<!-- 3단계 -->
+<circle cx={SX + 10} cy={216} r="9" fill="var(--accent)"/>
+<text class="cap" x={SX + 10} y={220} text-anchor="middle" fill="var(--bg)" font-weight="700">3</text>
+<text class="hd" x={SX + 28} y={220} fill="var(--ink)">두 결과를 정렬</text>
+{final.map(([nm, s], r) => (
+  <g>
+    <text class="cap" x={SX + 28} y={246 + r * 20} fill="var(--muted)">{nm}</text>
+    {sub(s, SX + 44, 246 + r * 20, r >= 2).map((o) => (
+      <g>
+        {o.hi && <rect x={o.x - CW / 2 + 1} y={o.y - 14} width={CW - 2} height="19" rx="2" fill="var(--accent)" fill-opacity="0.2"/>}
+        <text class="nt" x={o.x} y={o.y} text-anchor="middle" fill={o.hi ? 'var(--accent-strong)' : 'var(--ink)'}>{o.c}</text>
+      </g>
+    ))}
+  </g>
+))}
+<line x1={SX + 44} y1={252 + 20} x2={SX + 44 + 8 * CW} y2={252 + 20} stroke="var(--rule)" stroke-width="1" stroke-dasharray="3 3"/>
+<text class="cap" x={SX + 44 + 8 * CW + 16} y={292} fill="var(--muted)">C·D 묶음에 함께 넣은 갭</text>
+<text class="cap" x={SX + 44 + 8 * CW + 16} y={308} fill="var(--muted)">뒤 단계에서 고치지 않는다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

@@ -1,0 +1,65 @@
+---
+// 정규화 방법에 따라 같은 데이터가 다르게 보이는 예. 수치는 설명을 위해 지어낸 값이다.
+// 세포 속 실제 발현량은 a·b·c가 두 샘플에서 같고 d만 B에서 7배다. B는 A보다 리드를 많이 읽었다(전체 400 대 2,000). a·b·c의 B/A 비율 2가 깊이 차이에 해당한다.
+// 가운데 패널은 각 샘플의 리드를 전체 리드 수로 나눈 뒤 A의 전체 리드 수(400)에 맞춰 환산했다
+const genes = ['a', 'b', 'c', 'd'];
+const panels = [
+  { hd: '원래 리드 수', A: [100, 100, 100, 100], B: [200, 200, 200, 1400], cap: ['B를 더 깊이 읽어서', '모든 유전자가 크게 세어진다'] },
+  { hd: '전체 리드 수로 나눔', A: [100, 100, 100, 100], B: [40, 40, 40, 280], cap: ['d가 리드를 차지해서 a·b·c가', '줄어든 것처럼 보인다'] },
+  { hd: '크기 인자로 나눔', A: [100, 100, 100, 100], B: [100, 100, 100, 700], cap: ['B/A 비율의 중앙값 2로 나누면', 'a·b·c는 같고 d만 7배다'] },
+];
+const PX = [24, 240, 456], LBL = 18, BMAX = 118;
+const RY0 = 86, RH = 38, BH = 10;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 300" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="샘플 B를 더 깊이 읽고 유전자 d만 실제로 7배 늘었을 때, 원래 리드 수는 B의 모든 유전자를 크게 보이게 하고, 전체 리드 수로 나누면 변하지 않은 a·b·c가 줄어든 것처럼 보이며, 비율의 중앙값인 크기 인자로 나누어야 d만 늘었다는 사실이 드러난다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">정규화에 따라 달라지는 비교</text>
+<rect x="250" y="33" width="14" height="9" fill="var(--muted)" fill-opacity="0.55"/>
+<text class="cap" x="270" y="42" fill="var(--muted)">샘플 A</text>
+<rect x="340" y="33" width="14" height="9" fill="var(--accent)"/>
+<text class="cap" x="360" y="42" fill="var(--muted)">샘플 B</text>
+
+{panels.map((p, k) => {
+  const x0 = PX[k];
+  const max = Math.max(...p.A, ...p.B);
+  const sc = (v: number) => (v / max) * BMAX;
+  return (
+    <g>
+      <text class="hd" x={x0} y="68" fill="var(--ink)">{p.hd}</text>
+      <line x1={x0} y1="75" x2={x0 + 192} y2="75" stroke="var(--rule)" stroke-width="1"/>
+      <line x1={x0 + LBL} y1="80" x2={x0 + LBL} y2={RY0 + 4 * RH - 6} stroke="var(--rule)" stroke-width="1"/>
+      {genes.map((g, i) => {
+        const y = RY0 + i * RH;
+        return (
+          <g>
+            <text class="nt" x={x0} y={y + 17} fill="var(--ink)">{g}</text>
+            <rect x={x0 + LBL} y={y} width={sc(p.A[i])} height={BH} fill="var(--muted)" fill-opacity="0.55"/>
+            <text class="cap" x={x0 + LBL + sc(p.A[i]) + 4} y={y + 9} fill="var(--muted)">{p.A[i]}</text>
+            <rect x={x0 + LBL} y={y + 13} width={sc(p.B[i])} height={BH} fill="var(--accent)"/>
+            <text class="cap" x={x0 + LBL + sc(p.B[i]) + 4} y={y + 22} fill="var(--accent-strong)">{p.B[i]}</text>
+          </g>
+        );
+      })}
+      <text class="cap" x={x0} y="256" fill={k === 1 ? 'var(--accent-strong)' : 'var(--muted)'}>{p.cap[0]}</text>
+      <text class="cap" x={x0} y="272" fill={k === 1 ? 'var(--accent-strong)' : 'var(--muted)'}>{p.cap[1]}</text>
+    </g>
+  );
+})}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

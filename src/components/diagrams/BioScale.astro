@@ -1,0 +1,70 @@
+---
+// 생체 구조의 크기를 로그 눈금 하나에 놓는다. 1nm에서 100µm까지 다섯 자릿수.
+// 광학 현미경의 해상 한계(약 200nm)보다 작은 것은 전자 현미경이나 X선 결정학 같은 방법으로 본다
+const L = 60, PER = 110.4, AY = 172;
+const x = (nm: number) => L + PER * Math.log10(nm);
+const ticks = [
+  { nm: 1, t: '1nm' }, { nm: 10, t: '10nm' }, { nm: 100, t: '100nm' },
+  { nm: 1000, t: '1µm' }, { nm: 10000, t: '10µm' }, { nm: 100000, t: '100µm' },
+];
+const items = [
+  { nm: 2, n: 'DNA 이중 나선 폭', s: '2nm', up: true },
+  { nm: 5, n: '단백질', s: '약 5nm', up: false },
+  { nm: 25, n: '리보솜', s: '약 25nm', up: true },
+  { nm: 100, n: '바이러스', s: '약 100nm', up: false },
+  { nm: 2000, n: '대장균', s: '약 2µm', up: true },
+  { nm: 7500, n: '적혈구', s: '약 7.5µm', up: false },
+  { nm: 20000, n: '동물 세포', s: '10~30µm', up: true },
+];
+const LIM = x(200);
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 282" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="DNA 이중 나선의 폭은 2nm, 단백질은 수 nm, 리보솜은 약 25nm, 바이러스는 약 100nm이고, 대장균은 약 2µm, 동물 세포는 수십 µm다. 약 200nm보다 작은 구조는 광학 현미경으로 구별해 볼 수 없다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">생체 구조의 크기 (로그 눈금)</text>
+
+<rect x={L - 10} y="44" width={LIM - L + 10} height="186" fill="var(--bg-soft)"/>
+<line x1={LIM} y1="44" x2={LIM} y2="230" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="4 3"/>
+<text class="cap" x={LIM - 6} y="248" text-anchor="end" fill="var(--muted)">← 전자 현미경·X선 결정학으로 본다</text>
+<text class="cap" x={LIM + 6} y="248" fill="var(--muted)">광학 현미경으로 보인다 →</text>
+<text class="cap" x={LIM} y="268" text-anchor="middle" fill="var(--accent-strong)">광학 현미경의 해상 한계 약 200nm</text>
+
+<line x1={L - 10} y1={AY} x2="636" y2={AY} stroke="var(--ink)" stroke-width="1.2"/>
+{ticks.map((t) => (
+  <g>
+    <line x1={x(t.nm)} y1={AY - 4} x2={x(t.nm)} y2={AY + 4} stroke="var(--ink)" stroke-width="1"/>
+    <text class="tk" x={x(t.nm)} y={AY + 34} text-anchor="middle" fill="var(--muted)">{t.t}</text>
+  </g>
+))}
+
+{items.map((it, i) => {
+  const cx = x(it.nm);
+  const r = 3 + Math.log10(it.nm) * 2.2;
+  // up은 위쪽 높은 줄, 아니면 낮은 줄. 이름표는 모두 축 위에 둔다 (축 아래는 눈금 글자 자리)
+  const ly = it.up ? AY - 100 : AY - 54;
+  return (
+    <g>
+      <circle cx={cx} cy={AY} r={r} fill="var(--bg)" stroke="var(--ink)" stroke-width="1.4"/>
+      <line x1={cx} y1={AY - r} x2={cx} y2={ly + 20} stroke="var(--muted)" stroke-width="0.8"/>
+      <text class="lb" x={cx} y={ly} text-anchor="middle" fill="var(--ink)">{it.n}</text>
+      <text class="tk" x={cx} y={ly + 14} text-anchor="middle" fill="var(--muted)">{it.s}</text>
+    </g>
+  );
+})}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .lb { font-size: 11.5px; font-weight: 600; }
+.dg .cap { font-size: 11px; }
+.dg .tk { font-family: var(--font-mono); font-size: 10.5px; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

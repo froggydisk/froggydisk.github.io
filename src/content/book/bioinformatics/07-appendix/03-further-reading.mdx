@@ -1,0 +1,54 @@
+---
+title: 더 읽을거리
+description: 생물정보학 입문서와 알고리즘 교재, 분자생물학 교과서, 시퀀싱·RNA 시퀀싱·단일세포·범유전체·단백질 구조 예측 분야의 리뷰 논문, 문제를 풀며 익히는 온라인 자료를 분야별로 소개한다.
+last_modified_at: 2026-12-19
+---
+
+생물정보학은 생물학, 통계학, 컴퓨터 과학이 겹치는 분야라서 한 권으로 다 배우기 어렵다. 아래 목록은 이 책 다음에 읽을 자료를 분야별로 고른 것이다. 리뷰 논문은 그 분야의 표준 분석 흐름을 정리한 것 위주로 골랐고, 모두 DOI 링크를 달았다.
+
+## 입문서
+
+| 자료 | 설명 |
+|---|---|
+| 아서 레스크, 『생물정보학 입문』 (Introduction to Bioinformatics) | 이 책의 목차를 잡을 때 기준으로 삼은 책이다. 데이터베이스, 서열 정렬, 계통수, 단백질 구조를 생물학 쪽에서 넓게 훑는다. 한국어판이 나와 있다 |
+| Neil C. Jones, Pavel A. Pevzner, *An Introduction to Bioinformatics Algorithms* (MIT Press, 2004) | 서열 정렬, 조립, 군집화 같은 문제를 알고리즘 관점에서 설명한다. 개발자에게 가장 익숙한 방식으로 쓴 입문서다 |
+| Phillip Compeau, Pavel Pevzner, *Bioinformatics Algorithms: An Active Learning Approach* | 위 책의 후속작이다. 장마다 생물학 질문 하나를 던지고 그 질문을 푸는 알고리즘을 단계적으로 만든다. 같은 내용의 온라인 강의와 연습 문제가 있다 |
+
+## 알고리즘과 확률 모델
+
+| 자료 | 설명 |
+|---|---|
+| Richard Durbin 외, *Biological Sequence Analysis* ([Cambridge University Press, 1998](https://doi.org/10.1017/CBO9780511790492)) | 쌍 정렬, 은닉 마르코프 모델, 프로파일 HMM, 계통수의 확률 모델을 수식으로 설명한다. 나온 지 오래됐지만 HMMER와 Pfam의 바탕이 된 내용이라 지금도 많이 읽는다 |
+| Heng Li, "Minimap2: pairwise alignment for nucleotide sequences" ([Bioinformatics 2018](https://doi.org/10.1093/bioinformatics/bty191)) | 롱리드 시대의 표준 매핑 도구를 만든 사람이 시드 선택과 체인 연결 방식을 직접 설명한 논문이다 |
+
+## 분자생물학 교과서
+
+생물학 쪽 배경을 더 쌓으려면 대학 분자생물학 교과서 한 권을 곁에 두는 것이 가장 빠르다. Alberts 외의 *Molecular Biology of the Cell*은 세포 구조부터 유전자 발현 조절까지 이 책이 짧게 다룬 내용을 그림과 함께 자세히 설명한다. 번역서가 여러 판 나와 있으므로 최신 판을 고른다.
+
+## 분야별 리뷰 논문
+
+| 분야 | 논문 |
+|---|---|
+| 시퀀싱 기술 | Goodwin 외, "Coming of age: ten years of next-generation sequencing technologies" ([Nature Reviews Genetics 2016](https://doi.org/10.1038/nrg.2016.49)) |
+| RNA 시퀀싱 | Conesa 외, "A survey of best practices for RNA-seq data analysis" ([Genome Biology 2016](https://doi.org/10.1186/s13059-016-0881-8)) |
+| RNA 시퀀싱 | Stark 외, "RNA sequencing: the teenage years" ([Nature Reviews Genetics 2019](https://doi.org/10.1038/s41576-019-0150-2)) |
+| 단일세포 | Luecken, Theis, "Current best practices in single-cell RNA-seq analysis: a tutorial" ([Molecular Systems Biology 2019](https://doi.org/10.15252/msb.20188746)) |
+| 단일세포 | Heumos 외, "Best practices for single-cell analysis across modalities" ([Nature Reviews Genetics 2023](https://doi.org/10.1038/s41576-023-00586-w)) |
+| 범유전체 | Eizenga 외, "Pangenome Graphs" ([Annual Review of Genomics and Human Genetics 2020](https://doi.org/10.1146/annurev-genom-120219-080406)) |
+| 범유전체 | Liao 외, "A draft human pangenome reference" ([Nature 2023](https://doi.org/10.1038/s41586-023-05896-x)) |
+| 집단 변이 | Karczewski 외, "The mutational constraint spectrum quantified from variation in 141,456 humans" ([Nature 2020](https://doi.org/10.1038/s41586-020-2308-7)) |
+| 다유전자 점수 | Khera 외, "Genome-wide polygenic scores for common diseases identify individuals with risk equivalent to monogenic mutations" ([Nature Genetics 2018](https://doi.org/10.1038/s41588-018-0183-z)) |
+| 단백질 구조 예측 | Jumper 외, "Highly accurate protein structure prediction with AlphaFold" ([Nature 2021](https://doi.org/10.1038/s41586-021-03819-2)) |
+| 단백질 구조 예측 | Abramson 외, "Accurate structure prediction of biomolecular interactions with AlphaFold 3" ([Nature 2024](https://doi.org/10.1038/s41586-024-07487-w)) |
+
+리뷰 논문은 그 분야의 도구가 바뀌기 전 시점에 쓴 것이므로 도구 이름보다 분석 단계를 나누는 방식과 각 단계에서 조심할 점을 중심으로 읽는다. 단계 구분과 주의점은 도구가 바뀌어도 거의 그대로 남는다.
+
+## 문제를 풀며 익히는 자료
+
+[Rosalind](https://rosalind.info/)는 생물정보학 문제를 하나씩 풀어 제출하는 사이트다. 역상보 서열 구하기, 코돈 번역, 겹침 그래프 만들기처럼 이 책에서 개념으로 설명한 내용을 직접 구현해 볼 수 있고, 문제마다 필요한 생물학 배경을 짧게 붙여 두었다. 처음 몇십 문제는 문자열 처리만으로 풀리므로 개발자가 생물정보학에 들어가는 첫 단계로 알맞다.
+
+실제 데이터를 다뤄 보고 싶다면 1000 게놈 프로젝트의 공개 데이터나 CELLxGENE의 단일세포 데이터셋에서 작은 것 하나를 골라, 공개된 튜토리얼의 분석 흐름을 그대로 따라가 본다. 같은 데이터로 논문의 그림 하나를 다시 그려 보는 것이 분석 흐름을 익히는 가장 확실한 방법이다.
+
+## 최신 동향을 따라가는 법
+
+생물정보학의 새 방법은 학술지에 실리기 전에 bioRxiv 같은 프리프린트 서버에 먼저 올라오는 일이 많다. 프리프린트는 동료 심사를 거치지 않았으므로 성능 주장은 저자가 고른 벤치마크에서 나온 것으로 읽고, 다른 연구진이 같은 데이터로 비교한 후속 연구가 나오는지 지켜본다. 특히 생물학 기반 모델 분야에서는 단순한 기준선 방법보다 낫지 않다는 비교 연구가 뒤따른 사례가 여럿 있다.

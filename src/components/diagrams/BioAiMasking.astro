@@ -1,0 +1,68 @@
+---
+// 라벨 없는 서열에서 정답을 만드는 두 방법. 마스킹은 가린 자리를 양쪽 문맥으로, 자기회귀는 다음 자리를 앞 문맥으로만 맞힌다
+const seq = 'ATGCGTACGA'.split('');
+const CW = 34, X0 = 176, BW = 30;
+const M = 5, NEXT = 6;
+const R1 = 84, R2 = 186;
+const cx = (i: number) => X0 + i * CW + CW / 2;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 262" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="마스킹 학습은 서열 가운데 한 자리를 가리고 왼쪽과 오른쪽 문맥을 모두 보고 원래 글자를 맞히게 한다. 자기회귀 학습은 앞쪽 문맥만 보고 다음 글자를 맞히게 하므로 한 글자씩 이어 써서 새 서열을 생성할 수 있다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">라벨 없는 서열로 학습하는 두 방법</text>
+
+<text class="hd" x="24" y={R1 - 22} fill="var(--ink)">마스킹 학습</text>
+<text class="cap" x="24" y={R1 - 4} fill="var(--muted)">DNABERT, ESM-2</text>
+{seq.map((c, i) => {
+  const m = i === M;
+  return (
+    <g>
+      <rect x={cx(i) - BW / 2} y={R1 - 30} width={BW} height="26" rx="2"
+            fill={m ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={m ? 0.2 : 1}
+            stroke={m ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.1"/>
+      <text class="nt" x={cx(i)} y={R1 - 12} text-anchor="middle" fill={m ? 'var(--accent-strong)' : 'var(--ink)'}>{m ? '?' : c}</text>
+    </g>
+  );
+})}
+<path d={`M${cx(0) - BW / 2},${R1 + 10} H${cx(M) - 6} m-5,-4 l5,4 l-5,4`} fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<path d={`M${cx(seq.length - 1) + BW / 2},${R1 + 10} H${cx(M) + 6} m5,-4 l-5,4 l5,4`} fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<text class="cap" x={cx(2)} y={R1 + 28} text-anchor="middle" fill="var(--muted)">왼쪽 문맥</text>
+<text class="cap" x={cx(7.5)} y={R1 + 28} text-anchor="middle" fill="var(--muted)">오른쪽 문맥</text>
+<text class="cap" x={cx(M)} y={R1 + 48} text-anchor="middle" fill="var(--accent-strong)">정답은 원래 글자 T</text>
+
+<line x1="24" y1="148" x2="648" y2="148" stroke="var(--rule)" stroke-width="1"/>
+
+<text class="hd" x="24" y={R2 - 22} fill="var(--ink)">자기회귀 학습</text>
+<text class="cap" x="24" y={R2 - 4} fill="var(--muted)">Evo, Evo 2</text>
+{seq.map((c, i) => {
+  const n = i === NEXT, fut = i > NEXT;
+  return (
+    <g>
+      <rect x={cx(i) - BW / 2} y={R2 - 30} width={BW} height="26" rx="2"
+            fill={n ? 'var(--accent)' : fut ? 'none' : 'var(--bg-soft)'} fill-opacity={n ? 0.2 : 1}
+            stroke={n ? 'var(--accent)' : fut ? 'var(--rule)' : 'var(--ink)'} stroke-width="1.1"
+            stroke-dasharray={fut ? '3 2' : undefined}/>
+      {!fut && <text class="nt" x={cx(i)} y={R2 - 12} text-anchor="middle" fill={n ? 'var(--accent-strong)' : 'var(--ink)'}>{n ? '?' : c}</text>}
+    </g>
+  );
+})}
+<path d={`M${cx(0) - BW / 2},${R2 + 10} H${cx(NEXT) - 6} m-5,-4 l5,4 l-5,4`} fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<text class="cap" x={cx(2.5)} y={R2 + 28} text-anchor="middle" fill="var(--muted)">앞쪽 문맥만</text>
+<text class="cap" x={cx(NEXT)} y={R2 + 48} text-anchor="middle" fill="var(--accent-strong)">다음 글자를 맞히고 이어 쓴다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

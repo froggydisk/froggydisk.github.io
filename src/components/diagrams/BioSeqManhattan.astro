@@ -1,0 +1,95 @@
+---
+// 맨해튼 플롯. 점 하나가 변이 하나이고, 가로는 염색체 위치, 세로는 -log10(p)다.
+// 점은 고정 시드 난수로 만든 가짜 데이터이며 6번과 16번 염색체에 연관 신호를 심었다.
+// 신호 주변 점이 함께 솟는 것은 연관 불균형으로 묶인 이웃 변이 때문이다
+let seed = 20261219;
+const rnd = () => { seed = (seed * 1103515245 + 12345) % 2147483648; return seed / 2147483648; };
+// 염색체 길이(대략적 비율. 1번 = 1)
+const rel = [1, .97, .8, .77, .73, .69, .64, .58, .56, .54, .54, .54, .46, .43, .41, .36, .34, .32, .24, .26, .19, .21];
+const X0 = 64, X1 = 640, GAP = 3;
+const total = rel.reduce((a, b) => a + b, 0);
+const usable = X1 - X0 - GAP * (rel.length - 1);
+const starts: number[] = [];
+let acc = X0;
+rel.forEach((r) => { starts.push(acc); acc += (r / total) * usable + GAP; });
+const YB = 250, YT = 50, YMAX = 12;
+const y = (v: number) => YB - (v / YMAX) * (YB - YT);
+const peaks: Record<number, { at: number; top: number }> = { 5: { at: 0.45, top: 11.2 }, 15: { at: 0.6, top: 8.6 } };
+const pts: { x: number; v: number; c: number; hit: boolean }[] = [];
+rel.forEach((r, c) => {
+  const w = (r / total) * usable;
+  const m = Math.round(70 * r) + 10;
+  for (let i = 0; i < m; i++) {
+    const f = rnd();
+    let v = -Math.log10(Math.max(rnd(), 1e-9)) * 0.9;
+    const pk = peaks[c];
+    let hit = false;
+    if (pk) {
+      const d = Math.abs(f - pk.at);
+      if (d < 0.06) { v = Math.max(v, pk.top * (1 - d / 0.06) * (0.55 + 0.45 * rnd())); }
+    }
+    if (v > YMAX) v = YMAX;
+    if (v >= 7.3) hit = true;
+    pts.push({ x: starts[c] + f * w, v, c, hit });
+  }
+});
+// 신호 구간: 가운데 원인 변이와, 거리가 멀수록 연관이 약해지는 이웃 변이들
+Object.entries(peaks).forEach(([cs, pk]) => {
+  const c = Number(cs);
+  const w = (rel[c] / total) * usable;
+  pts.push({ x: starts[c] + pk.at * w, v: pk.top, c, hit: true });
+  for (let i = 0; i < 26; i++) {
+    const d = (rnd() - 0.5) * 0.08;
+    const v = pk.top * Math.pow(1 - Math.abs(d) / 0.04, 1.5) * (0.6 + 0.4 * rnd());
+    pts.push({ x: starts[c] + (pk.at + d) * w, v, c, hit: v >= 7.3 });
+  }
+});
+const TH = -Math.log10(5e-8);
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 300" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="맨해튼 플롯은 수십만에서 수백만 개 변이의 연관 검정 결과를 염색체 순서대로 늘어놓고 세로축에 p 값의 음의 로그를 그린다. 대부분의 점은 바닥에 깔리고, 형질과 연관된 구간에서만 이웃한 점들이 함께 솟아 유의 수준 5×10⁻⁸ 선을 넘는다. 이 그림의 데이터는 설명을 위해 만든 가짜 데이터다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">맨해튼 플롯 (가상 데이터)</text>
+
+{[0, 2, 4, 6, 8, 10, 12].map((t) => (
+  <g>
+    <line x1={X0 - 4} y1={y(t)} x2={X0} y2={y(t)} stroke="var(--muted)" stroke-width="1"/>
+    <text class="cap" x={X0 - 8} y={y(t) + 4} text-anchor="end" fill="var(--muted)">{t}</text>
+  </g>
+))}
+<line x1={X0} y1={YT} x2={X0} y2={YB} stroke="var(--rule)" stroke-width="1"/>
+<line x1={X0} y1={YB} x2={X1} y2={YB} stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x="24" y="40" fill="var(--muted)">−log₁₀ p</text>
+
+{pts.map((p) => (
+  <circle cx={p.x} cy={y(p.v)} r="2.1"
+          fill={p.hit ? 'var(--accent)' : p.c % 2 === 0 ? 'var(--ink)' : 'var(--muted)'}
+          fill-opacity={p.hit ? 1 : p.c % 2 === 0 ? 0.75 : 0.6}/>
+))}
+
+<line x1={X0} y1={y(TH)} x2={X1} y2={y(TH)} stroke="var(--accent-strong)" stroke-width="1" stroke-dasharray="5 4"/>
+<text class="cap" x={X1} y={y(TH) - 6} text-anchor="end" fill="var(--accent-strong)">p = 5×10⁻⁸</text>
+
+{rel.map((r, c) => (
+  (c < 12 || c % 2 === 1 || c === 21) && (
+    <text class="cap" x={starts[c] + ((r / total) * usable) / 2} y={YB + 18} text-anchor="middle" fill="var(--muted)">{c + 1}</text>
+  )
+))}
+<text class="cap" x={(X0 + X1) / 2} y={YB + 40} text-anchor="middle" fill="var(--muted)">염색체</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

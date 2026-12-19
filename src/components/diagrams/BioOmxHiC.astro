@@ -1,0 +1,62 @@
+---
+// Hi-C 접촉 지도를 대각선 위쪽 절반만 45도 돌려 그린 모습. 값은 설명을 위해 지어낸 것이다.
+// 칸 24개, TAD 세 개 [0,8) [8,15) [15,24). 같은 TAD 안의 접촉이 더 잦다
+const N = 24, X0 = 36, W = 25, YB = 196, DMAX = N - 1, YTOP = 56;
+// 대각선에서 멀리 떨어진 접촉은 YTOP 위로 잘라 낸다
+const tads = [[0, 8], [8, 15], [15, 24]];
+const tadOf = (i: number) => tads.findIndex(([a, b]) => i >= a && i < b);
+const cells: { pts: string; v: number }[] = [];
+for (let i = 0; i < N; i++) {
+  for (let j = i; j < N && j - i <= DMAX; j++) {
+    const d = j - i;
+    const v = d === 0 ? 1 : tadOf(i) === tadOf(j) ? 0.85 * Math.exp(-d / 7) : 0.3 * Math.exp(-d / 4);
+    const cx = X0 + ((i + j + 1) * W) / 2, cy = YB - (d * W) / 2;
+    const pts = d === 0
+      ? `${cx - W / 2},${YB} ${cx},${YB - W / 2} ${cx + W / 2},${YB}`
+      : `${cx - W / 2},${cy} ${cx},${cy - W / 2} ${cx + W / 2},${cy} ${cx},${cy + W / 2}`;
+    cells.push({ pts, v });
+  }
+}
+const tri = ([a, b]: number[]) => {
+  const x1 = X0 + a * W, x2 = X0 + b * W;
+  return `${x1},${YB} ${(x1 + x2) / 2},${YB - ((b - a) * W) / 2} ${x2},${YB}`;
+};
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 290" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="Hi-C 접촉 지도를 돌려 그리면 대각선을 따라 진한 삼각형이 줄지어 나타난다. 삼각형 하나가 TAD 하나이며, 그 안의 구간끼리는 자주 접촉하고 이웃 TAD의 구간과는 드물게 접촉한다. TAD 경계에는 CTCF가 붙는 자리가 많다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">Hi-C 접촉 지도와 TAD</text>
+<clipPath id="omx-hic-clip"><rect x="0" y={YTOP} width="672" height={YB - YTOP + 1}/></clipPath>
+<g clip-path="url(#omx-hic-clip)">
+{cells.map((c) => <polygon points={c.pts} fill="var(--accent)" fill-opacity={(0.08 + 0.85 * c.v).toFixed(2)}/>)}
+</g>
+{tads.map((t) => <polygon points={tri(t)} fill="none" stroke="var(--ink)" stroke-width="1.2"/>)}
+
+<line x1={X0} y1={YB + 18} x2={X0 + N * W} y2={YB + 18} stroke="var(--ink)" stroke-width="1.4"/>
+{tads.map(([a, b], k) => (
+  <text class="cap" x={X0 + ((a + b) * W) / 2} y={YB + 38} text-anchor="middle" fill="var(--ink)">{`TAD ${k + 1}`}</text>
+))}
+{[8, 15].map((b) => (
+  <g>
+    <line x1={X0 + b * W} y1={YB + 10} x2={X0 + b * W} y2={YB + 26} stroke="var(--accent-strong)" stroke-width="2"/>
+    <text class="cap" x={X0 + b * W} y={YB + 56} text-anchor="middle" fill="var(--accent-strong)">CTCF</text>
+  </g>
+))}
+<text class="cap" x="336" y="280" text-anchor="middle" fill="var(--muted)">색이 진할수록 자주 접촉한다 · 대각선에서 위로 갈수록 서로 멀리 떨어진 구간이다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

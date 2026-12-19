@@ -1,0 +1,95 @@
+---
+// 리드 쌓기와 유전형 가능도. 참조 위에 리드 8개를 쌓으면 한 자리에서 절반이 T를 보인다(이형접합 후보).
+// 다른 자리의 T 하나는 리드 한 개에만 있는 시퀀싱 오류다. 리드 배치는 설명용으로 지어냈고,
+// 오른쪽 수치는 염기 오류율 1%를 가정해 여기서 계산한다
+const REF = 'GATCCAGTTACGGACATCGATGCAATGC';
+const VAR = 14;     // 0부터 센 변이 자리 (참조 C)
+const ALT = 'T';
+const reads = [
+  { s: 0, l: 15, alt: false, err: -1 },
+  { s: 2, l: 15, alt: true, err: -1 },
+  { s: 4, l: 15, alt: false, err: 8 },
+  { s: 6, l: 15, alt: true, err: -1 },
+  { s: 8, l: 15, alt: true, err: -1 },
+  { s: 9, l: 15, alt: false, err: -1 },
+  { s: 11, l: 15, alt: true, err: -1 },
+  { s: 13, l: 15, alt: false, err: -1 },
+];
+const n = reads.filter((r) => r.s <= VAR && VAR < r.s + r.l).length;
+const k = reads.filter((r) => r.alt).length;
+const e = 0.01;
+const lik = [
+  { g: '0/0', p: Math.pow(1 - e, n - k) * Math.pow(e, k) },
+  { g: '0/1', p: Math.pow(0.5, n) },
+  { g: '1/1', p: Math.pow(e, n - k) * Math.pow(1 - e, k) },
+];
+const pmax = Math.max(...lik.map((x) => x.p));
+const PL = lik.map((x) => ({ g: x.g, v: Math.round(-10 * Math.log10(x.p / pmax)) }));
+const CW = 14, X0 = 60, RY = 62, Y0 = 92, DY = 18;
+const cx = (i: number) => X0 + i * CW + CW / 2;
+const errBase = (c: string) => (c === 'T' ? 'A' : 'T');
+const TX = 486;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 270" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label={`참조 서열 위에 리드 ${n}개를 쌓으면 한 자리에서 ${k}개가 참조의 C 대신 T를 보인다. 염기 오류율 1%를 가정하고 세 유전형의 가능도를 비교하면 이형접합 0/1이 가장 그럴듯하다. 리드 한 개에만 나타난 다른 글자는 시퀀싱 오류로 본다`}>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">리드 쌓기와 유전형 가능도</text>
+
+<rect x={X0 + VAR * CW} y={RY - 16} width={CW} height={Y0 + reads.length * DY - RY + 6} rx="2" fill="var(--accent)" fill-opacity="0.15"/>
+<text class="cap" x="24" y={RY + 4} fill="var(--ink)" font-weight="700">참조</text>
+{REF.split('').map((c, i) => (
+  <text class="nt" x={cx(i)} y={RY + 4} text-anchor="middle" fill="var(--ink)">{c}</text>
+))}
+<text class="cap" x="24" y={Y0 + 4} fill="var(--muted)">리드</text>
+
+{reads.map((r, j) => {
+  const y = Y0 + j * DY;
+  return (
+    <g>
+      <rect x={X0 + r.s * CW + 1} y={y - 7} width={r.l * CW - 2} height="12" rx="2" fill="var(--muted)" fill-opacity="0.28"/>
+      {r.s <= VAR && VAR < r.s + r.l && (
+        <text class="cap" x={cx(VAR)} y={y + 4} text-anchor="middle" font-weight="700"
+              fill={r.alt ? 'var(--accent-strong)' : 'var(--muted)'}>{r.alt ? ALT : '·'}</text>
+      )}
+      {r.err >= 0 && (
+        <text class="cap" x={cx(r.err)} y={y + 4} text-anchor="middle" font-weight="700" fill="var(--ink)">{errBase(REF[r.err])}</text>
+      )}
+    </g>
+  );
+})}
+<text class="cap" x={X0} y={Y0 + reads.length * DY + 14} fill="var(--muted)">· 참조와 같은 글자</text>
+<text class="cap" x={X0 + 120} y={Y0 + reads.length * DY + 14} fill="var(--muted)">{`9번째 자리의 ${errBase(REF[8])}: 리드 하나뿐인 오류`}</text>
+
+<text class="hd" x={TX} y={RY + 4} fill="var(--ink)">{`변이 자리: ${k}/${n}개가 T`}</text>
+<text class="cap" x={TX} y={RY + 26} fill="var(--muted)">유전형별 상대 가능도 (PL)</text>
+{PL.map((x, i) => {
+  const y = RY + 52 + i * 28;
+  const best = x.v === 0;
+  return (
+    <g>
+      <text class="nt" x={TX} y={y + 4} fill={best ? 'var(--accent-strong)' : 'var(--ink)'}>{x.g}</text>
+      <rect x={TX + 40} y={y - 7} width={Math.max(2, Math.min(x.v, 100))} height="12" rx="2"
+            fill={best ? 'var(--accent)' : 'var(--muted)'} fill-opacity={best ? 0.9 : 0.4}/>
+      <text class="cap" x={TX + 48 + Math.max(2, Math.min(x.v, 100))} y={y + 4} fill="var(--muted)">{x.v}</text>
+    </g>
+  );
+})}
+<text class="cap" x={TX} y={RY + 150} fill="var(--muted)">0이 가장 그럴듯한 유전형.</text>
+<text class="cap" x={TX} y={RY + 166} fill="var(--muted)">10 커질 때마다 가능도가 10분의 1</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

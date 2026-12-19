@@ -1,0 +1,60 @@
+---
+// 유전체 크기 비교 (로그 눈금). 값은 본문에 출처를 단 수치다:
+// SARS-CoV-2 29,903nt, 대장균 K-12 4,639,221bp(유전자 4,288), 사람 T2T-CHM13 3.055Gb(단백질 암호화 유전자 19,442),
+// Paris japonica 약 149Gb, Tmesipteris oblanceolata 160.45Gb
+const X0 = 70, X1 = 630, LO = 4, HI = 12;
+const lx = (bp: number) => X0 + ((Math.log10(bp) - LO) / (HI - LO)) * (X1 - X0);
+const AY = 100;
+const pts = [
+  { bp: 29903, n: 'SARS-CoV-2', v: '30kb', g: '', up: true },
+  { bp: 4639221, n: '대장균', v: '4.6Mb', g: '유전자 4,288개', up: true },
+  { bp: 3.055e9, n: '사람', v: '3.1Gb', g: '유전자 19,442개', up: true },
+  { bp: 1.49e11, n: 'Paris japonica', v: '149Gb', g: '', up: false, it: true },
+  { bp: 1.6045e11, n: 'Tmesipteris', v: '160Gb', g: '', up: true, it: true },
+];
+const ticks = [4, 5, 6, 7, 8, 9, 10, 11, 12];
+const tl: Record<number, string> = { 4: '10kb', 6: '1Mb', 9: '1Gb', 12: '1Tb' };
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 206" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="로그 눈금으로 유전체 크기를 비교하면 SARS-CoV-2는 약 30kb, 대장균은 4.6Mb, 사람은 3.1Gb이고, 식물 Paris japonica와 양치식물 Tmesipteris oblanceolata는 사람의 50배가 넘는 150Gb 안팎이다. 유전체 크기는 생물의 복잡성과 비례하지 않는다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">유전체 크기 (로그 눈금)</text>
+<line x1={X0} y1={AY} x2={X1} y2={AY} stroke="var(--ink)" stroke-width="1.2"/>
+{ticks.map((t) => (
+  <g>
+    <line x1={lx(10 ** t)} y1={AY - 4} x2={lx(10 ** t)} y2={AY + 4} stroke="var(--muted)" stroke-width="1"/>
+    {tl[t] && <text class="cap" x={lx(10 ** t)} y={AY + 20} text-anchor="middle" fill="var(--muted)">{tl[t]}</text>}
+  </g>
+))}
+{pts.map((p) => {
+  const x = lx(p.bp);
+  const hi = p.n === '사람';
+  const ty = p.up ? AY - 30 : AY + 52;
+  return (
+    <g>
+      <line x1={x} y1={p.up ? AY - 22 : AY + 8} x2={x} y2={p.up ? AY - 6 : AY + 36} stroke="var(--muted)" stroke-width="1"/>
+      <circle cx={x} cy={AY} r="5" fill={hi ? 'var(--accent)' : 'var(--ink)'}/>
+      <text class="hd" x={x} y={ty - (p.up ? 16 : 0)} text-anchor="middle" fill={hi ? 'var(--accent-strong)' : 'var(--ink)'} font-style={p.it ? 'italic' : 'normal'}>{p.n}</text>
+      <text class="cap" x={x} y={ty + (p.up ? 0 : 16)} text-anchor="middle" fill="var(--muted)">{p.v}</text>
+      {p.g && <text class="cap" x={x} y={AY + 52} text-anchor="middle" fill="var(--muted)">{p.g}</text>}
+    </g>
+  );
+})}
+<text class="cap" x="24" y="196" fill="var(--muted)">눈금 한 칸이 10배다. 두 식물의 유전체는 사람의 50배 가까이 된다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

@@ -1,0 +1,95 @@
+---
+// 단백질 구조의 네 층. 1차(서열) → 2차(나선·병풍) → 3차(사슬 하나의 접힘) → 4차(사슬 여러 개의 배치)
+const W = 147, G = 12, X = [0, 1, 2, 3].map((i) => 24 + i * (W + G));
+const seq = 'MKTAYI'.split('');
+const panels = [
+  { h: '1차 구조', c: ['아미노산 서열', 'N 말단 → C 말단'] },
+  { h: '2차 구조', c: ['주사슬의 반복 모양', 'α 나선과 β 병풍'] },
+  { h: '3차 구조', c: ['사슬 하나가 접힌', '3차원 모양'] },
+  { h: '4차 구조', c: ['사슬 여러 개의 배치', '헤모글로빈 α₂β₂'] },
+];
+const cx = (i: number) => X[i] + W / 2;
+// 2차: 나선 고리
+const coil = Array.from({ length: 6 }, (_, k) => X[1] + 30 + k * 15);
+// 4차: 사슬 네 개
+const subs = [
+  { dx: -26, dy: -22, t: 'α', hi: true }, { dx: 26, dy: -22, t: 'β', hi: false },
+  { dx: -26, dy: 22, t: 'β', hi: false }, { dx: 26, dy: 22, t: 'α', hi: true },
+];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 228" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="1차 구조는 아미노산 서열, 2차 구조는 주사슬이 만드는 알파 나선과 베타 병풍, 3차 구조는 사슬 하나가 접힌 3차원 모양, 4차 구조는 헤모글로빈처럼 사슬 여러 개가 모인 배치다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">단백질 구조의 네 층</text>
+
+{panels.map((p, i) => (
+  <g>
+    <text class="hd" x={cx(i)} y="50" text-anchor="middle" fill="var(--ink)">{p.h}</text>
+    <line x1={X[i]} y1="60" x2={X[i] + W} y2="60" stroke="var(--rule)" stroke-width="1"/>
+    {p.c.map((c, k) => (
+      <text class="cap" x={cx(i)} y={192 + k * 16} text-anchor="middle" fill="var(--muted)">{c}</text>
+    ))}
+  </g>
+))}
+
+<!-- 1차 -->
+{seq.map((s, k) => {
+  const x = X[0] + 16 + k * 23;
+  return (
+    <g>
+      {k > 0 && <line x1={x - 23 + 9} y1="118" x2={x - 9} y2="118" stroke="var(--ink)" stroke-width="1.2"/>}
+      <circle cx={x} cy="118" r="9" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+      <text class="cap" x={x} y="122" text-anchor="middle" fill="var(--ink)" font-weight="700">{s}</text>
+    </g>
+  );
+})}
+
+<!-- 2차: 나선 -->
+<line x1={X[1] + 14} y1="96" x2={coil[0] - 7} y2="96" stroke="var(--ink)" stroke-width="1.4"/>
+{coil.map((x) => (
+  <ellipse cx={x} cy="96" rx="7" ry="18" fill="none" stroke="var(--accent-strong)" stroke-width="1.6"/>
+))}
+<line x1={coil[5] + 7} y1="96" x2={X[1] + W - 14} y2="96" stroke="var(--ink)" stroke-width="1.4"/>
+<!-- 2차: 병풍 -->
+{[134, 152, 170].map((y, k) => {
+  const a = X[1] + 22, b = X[1] + W - 22;
+  return k % 2 === 0
+    ? <path d={`M${a},${y - 4} H${b - 10} v-4 l10,8 l-10,8 v-4 H${a} Z`} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>
+    : <path d={`M${b},${y - 4} H${a + 10} v-4 l-10,8 l10,8 v-4 H${b} Z`} fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.1"/>;
+})}
+
+<!-- 3차 -->
+<path d={`M${X[2] + 22},150 C${X[2] + 10},100 ${X[2] + 60},78 ${X[2] + 74},96 S${X[2] + 70},150 ${X[2] + 96},146 S${X[2] + 134},92 ${X[2] + 112},80 S${X[2] + 60},134 ${X[2] + 52},160 S${X[2] + 110},172 ${X[2] + 126},158`}
+      fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<rect x={X[2] + 58} y="106" width="34" height="14" rx="7" fill="var(--accent)" fill-opacity="0.25" stroke="var(--accent-strong)" stroke-width="1.2"/>
+<circle cx={X[2] + 22} cy="150" r="3" fill="var(--ink)"/>
+<text class="cap" x={X[2] + 14} y="168" fill="var(--muted)">N</text>
+<circle cx={X[2] + 126} cy="158" r="3" fill="var(--ink)"/>
+<text class="cap" x={X[2] + 132} y="174" fill="var(--muted)">C</text>
+
+<!-- 4차 -->
+{subs.map((s) => (
+  <g>
+    <rect x={cx(3) + s.dx - 22} y={122 + s.dy - 19} width="44" height="38" rx="14"
+          fill={s.hi ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={s.hi ? 0.2 : 1}
+          stroke={s.hi ? 'var(--accent-strong)' : 'var(--ink)'} stroke-width="1.2"/>
+    <text class="hd" x={cx(3) + s.dx} y={122 + s.dy + 5} text-anchor="middle" fill={s.hi ? 'var(--accent-strong)' : 'var(--ink)'}>{s.t}</text>
+  </g>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

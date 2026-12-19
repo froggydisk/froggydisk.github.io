@@ -1,0 +1,69 @@
+---
+// 반복 서열과 리드 길이. 같은 서열의 반복 사본 두 개(R1, R2)가 고유 구간 A·B·C 사이에 있다.
+// 반복 사본 안에서 나온 숏리드는 두 사본 어디에 놓아도 맞으므로 위치를 정할 수 없고,
+// 반복 사본보다 긴 롱리드는 양옆의 고유 구간까지 덮어 위치가 하나로 정해진다
+const GY = 74;
+const seg = [
+  { a: 40, b: 150, t: 'A', rep: false },
+  { a: 150, b: 300, t: '반복 사본 1', rep: true },
+  { a: 300, b: 390, t: 'B', rep: false },
+  { a: 390, b: 540, t: '반복 사본 2', rep: true },
+  { a: 540, b: 632, t: 'C', rep: false },
+];
+const SY = 150;
+const shorts = [178, 214, 250];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 300" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="같은 서열이 두 곳에 반복된 유전체에서 반복 사본 안에서 나온 숏리드는 두 사본 어디에도 똑같이 맞아 위치를 정할 수 없다. 반복 사본보다 긴 롱리드는 양옆의 고유 구간까지 덮으므로 위치가 하나로 정해진다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">반복 서열과 리드 길이</text>
+
+<text class="hd" x="24" y="50" fill="var(--ink)">유전체</text>
+{seg.map((s) => (
+  <g>
+    <rect x={s.a} y={GY - 11} width={s.b - s.a} height="22" rx="2"
+          fill={s.rep ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={s.rep ? 0.18 : 1}
+          stroke={s.rep ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.2"/>
+    <text class="cap" x={(s.a + s.b) / 2} y={GY + 4} text-anchor="middle"
+          fill={s.rep ? 'var(--accent-strong)' : 'var(--ink)'} font-weight="700">{s.t}</text>
+  </g>
+))}
+<text class="cap" x="336" y={GY + 30} text-anchor="middle" fill="var(--muted)">반복 사본 1과 2는 서열이 같다</text>
+
+<line x1="24" y1="118" x2="648" y2="118" stroke="var(--rule)" stroke-width="1"/>
+<text class="hd" x="24" y="138" fill="var(--ink)">숏리드 (150bp)</text>
+{shorts.map((x, i) => (
+  <g>
+    <rect x={x} y={SY + i * 12} width="36" height="7" rx="2" fill="var(--ink)"/>
+    <rect x={x + 240} y={SY + i * 12} width="36" height="7" rx="2" fill="none" stroke="var(--ink)" stroke-width="1" stroke-dasharray="3 2"/>
+  </g>
+))}
+<text class="cap" x="336" y={SY + 12} text-anchor="middle" fill="var(--accent-strong)">어느 사본인가?</text>
+<text class="cap" x="648" y={SY + 18} text-anchor="end" fill="var(--muted)">두 곳에 똑같이 맞는다</text>
+
+<line x1="24" y1="200" x2="648" y2="200" stroke="var(--rule)" stroke-width="1"/>
+<text class="hd" x="24" y="220" fill="var(--ink)">롱리드 (수십 kb)</text>
+<rect x="100" y="234" width="250" height="8" rx="2" fill="var(--ink)"/>
+<line x1="100" y1="252" x2="150" y2="252" stroke="var(--accent-strong)" stroke-width="1.2"/>
+<line x1="300" y1="252" x2="350" y2="252" stroke="var(--accent-strong)" stroke-width="1.2"/>
+<text class="cap" x="125" y="270" text-anchor="middle" fill="var(--accent-strong)">A에 걸침</text>
+<text class="cap" x="325" y="270" text-anchor="middle" fill="var(--accent-strong)">B에 걸침</text>
+<text class="cap" x="648" y="242" text-anchor="end" fill="var(--muted)">위치가 하나로 정해진다</text>
+<text class="cap" x="24" y="290" fill="var(--muted)">리드가 반복 사본보다 길면 양옆의 고유 서열이 위치를 알려 준다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

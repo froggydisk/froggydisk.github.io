@@ -1,0 +1,60 @@
+---
+// 정밀의료에서 시료가 임상 결정으로 이어지는 네 갈래. 어느 갈래든 변이를 찾고, 해석하고, 결정한다
+const COLS = [140, 272, 404, 536], BW = 112, BH = 44;
+const heads = ['시료', '찾는 변이', '해석', '임상 결정'];
+const lanes = [
+  { n: '암 조직 검사', c: [['종양 조직', '+ 정상 조직'], ['체세포 변이', '낮은 변이 비율'], ['종양 순도 보정', '표적 변이 확인'], ['표적 치료제', '동반 진단']] },
+  { n: '액체 생검', c: [['혈장', '무세포 DNA'], ['종양 DNA 조각', '극히 낮은 비율'], ['신호와 오류', '구별'], ['조직 없이', '표적 변이 확인']] },
+  { n: '희귀질환', c: [['환자 + 부모', '혈액'], ['생식세포 변이', '새로 생긴 변이'], ['ACMG', '다섯 단계 분류'], ['유전 진단']] },
+  { n: '약물유전체', c: [['혈액·침'], ['약물 대사 유전형', 'CYP2C19 · HLA-B'], ['CPIC 지침', '적용'], ['약·용량 선택']] },
+];
+const Y0 = 66, DY = 58;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 306" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="암 조직 검사는 종양과 정상 조직에서 체세포 변이를 찾아 표적 치료제를 고르고, 액체 생검은 혈장의 무세포 DNA에서 극히 낮은 비율의 종양 변이를 찾는다. 희귀질환 진단은 환자와 부모의 생식세포 변이를 ACMG 다섯 단계로 분류해 진단하고, 약물유전체 검사는 약물 대사 유전형에 CPIC 지침을 적용해 약과 용량을 고른다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">시료에서 임상 결정까지</text>
+{heads.map((h, i) => (
+  <text class="cap" x={COLS[i] + BW / 2} y="50" text-anchor="middle" fill="var(--muted)">{h}</text>
+))}
+{lanes.map((l, r) => {
+  const y = Y0 + r * DY;
+  return (
+    <g>
+      <text class="hd" x="24" y={y + BH / 2 + 4} fill="var(--ink)">{l.n}</text>
+      {l.c.map((lines, i) => {
+        const last = i === 3;
+        return (
+          <g>
+            <rect x={COLS[i]} y={y} width={BW} height={BH} rx="3"
+                  fill={last ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={last ? 0.14 : 1}
+                  stroke={last ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.1"/>
+            {lines.map((t, k) => (
+              <text class="cap" x={COLS[i] + BW / 2} y={y + BH / 2 + 4 + (k - (lines.length - 1) / 2) * 15}
+                    text-anchor="middle" font-style={t.startsWith('CYP') ? 'italic' : undefined} fill={last ? 'var(--accent-strong)' : 'var(--ink)'}>{t}</text>
+            ))}
+            {i < 3 && <path d={`M${COLS[i] + BW + 3},${y + BH / 2} H${COLS[i + 1] - 4} m-5,-4 l5,4 l-5,4`}
+                             fill="none" stroke="var(--muted)" stroke-width="1.2"/>}
+          </g>
+        );
+      })}
+    </g>
+  );
+})}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

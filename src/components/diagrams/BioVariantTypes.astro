@@ -1,0 +1,82 @@
+---
+// 변이의 종류. 왼쪽은 염기 몇 개 단위의 작은 변이를 정렬로, 오른쪽은 50bp 이상인 구조 변이를 구간 단위로 그린다.
+// 오른쪽의 a~d는 참조 염색체의 연속한 구간, x는 다른 염색체에서 온 구간이다
+const CW = 16, X0 = 100;
+const cols = 14;
+const small = [
+  { n: '참조', s: 'ACGTT--AGCATGC', hi: [] as number[] },
+  { n: 'SNV', s: 'ACGCT  AGCATGC', hi: [3] },
+  { n: '삽입', s: 'ACGTTGGAGCATGC', hi: [5, 6] },
+  { n: '결실', s: 'ACGTT  --CATGC', hi: [7, 8] },
+];
+const RY = [84, 116, 148, 180];
+const BX = 432, BW = 40;
+const sv = [
+  { n: '참조', b: ['a', 'b', 'c', 'd'] },
+  { n: '복제수 변이', b: ['a', 'b', 'b', 'c', 'd'], hi: [2] },
+  { n: '역위', b: ['a', 'b', 'c', 'd'], inv: [1] },
+  { n: '전좌', b: ['a', 'b', 'x', 'd'], hi: [2] },
+];
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 206" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="작은 변이에는 염기 하나가 바뀌는 SNV, 염기가 끼어드는 삽입, 염기가 빠지는 결실이 있다. 50bp 이상인 구조 변이에는 구간이 여러 번 반복되는 복제수 변이, 구간의 방향이 뒤집히는 역위, 다른 염색체의 구간이 옮겨 오는 전좌가 있다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">변이의 종류</text>
+<text class="hd" x="24" y="52" fill="var(--ink)">작은 변이 (50bp 미만)</text>
+<text class="hd" x="360" y="52" fill="var(--ink)">구조 변이 (50bp 이상)</text>
+<line x1="24" y1="60" x2="330" y2="60" stroke="var(--rule)" stroke-width="1"/>
+<line x1="360" y1="60" x2="648" y2="60" stroke="var(--rule)" stroke-width="1"/>
+
+{small.map((r, k) => (
+  <g>
+    <text class="cap" x="24" y={RY[k] + 4} fill={k === 0 ? 'var(--ink)' : 'var(--muted)'}>{r.n}</text>
+    {r.s.split('').map((c, i) => {
+      const hi = r.hi.includes(i);
+      return c === ' ' ? null : (
+        <g>
+          {hi && <rect x={X0 + i * CW + 1} y={RY[k] - 11} width={CW - 2} height="19" rx="2" fill="var(--accent)" fill-opacity="0.18"/>}
+          <text class="nt" x={X0 + i * CW + CW / 2} y={RY[k] + 4} text-anchor="middle"
+                fill={hi ? 'var(--accent-strong)' : c === '-' ? 'var(--muted)' : 'var(--ink)'}>{c}</text>
+        </g>
+      );
+    })}
+  </g>
+))}
+
+{sv.map((r, k) => (
+  <g>
+    <text class="cap" x="360" y={RY[k] + 4} fill={k === 0 ? 'var(--ink)' : 'var(--muted)'}>{r.n}</text>
+    {r.b.map((b, i) => {
+      const hi = r.hi?.includes(i);
+      const inv = r.inv?.includes(i);
+      const x = BX + i * BW;
+      return (
+        <g>
+          <rect x={x + 1} y={RY[k] - 11} width={BW - 2} height="20" rx="2"
+                fill={hi || inv ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={hi || inv ? 0.18 : 1}
+                stroke={hi || inv ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.2"/>
+          <text class="nt" x={x + 13} y={RY[k] + 4} text-anchor="middle" fill={hi || inv ? 'var(--accent-strong)' : 'var(--ink)'}>{b}</text>
+          <path d={inv ? `M${x + 34},${RY[k] - 1} h-10 m4,-4 l-4,4 l4,4` : `M${x + 22},${RY[k] - 1} h10 m-4,-4 l4,4 l-4,4`}
+                fill="none" stroke={hi || inv ? 'var(--accent-strong)' : 'var(--muted)'} stroke-width="1.2"/>
+        </g>
+      );
+    })}
+  </g>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

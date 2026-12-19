@@ -1,0 +1,57 @@
+---
+// ACMG/AMP 2015 지침의 변이 분류 다섯 단계와, 양 끝으로 끌어당기는 증거의 예.
+// 증거 항목은 지침이 드는 증거 종류를 풀어 쓴 것이고, 세기(매우 강함·강함·보조)는 생략했다
+const tiers = [['양성'], ['양성 가능성', '높음'], ['의미 불명', '(VUS)'], ['병원성 가능성', '높음'], ['병원성']];
+const TW = 116, TG = 11, TX = 24, TY = 48, TH = 44;
+const benign = ['건강한 집단에서 흔하다', '기능 실험에서 영향이 없다', '가족 안에서 병과 따로 다닌다', '계산 예측이 영향 없음 (보조)'];
+const path = ['단백질을 끊는다 (넌센스·틀이동)', '부모에게 없이 새로 생겼다', '기능 실험에서 기능이 사라진다', '가족 안에서 병과 함께 다닌다', '계산 예측이 해로움 (보조)'];
+const LY = 152;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 266" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="ACMG 지침은 변이를 양성, 양성 가능성 높음, 의미 불명, 병원성 가능성 높음, 병원성의 다섯 단계로 나눈다. 집단 빈도, 기능 실험, 가족 내 분리, 계산 예측 같은 증거가 한쪽으로 충분히 모이면 양 끝 단계로 가고, 어느 쪽으로도 충분하지 않으면 의미 불명에 남는다. 계산 예측은 보조 증거다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">변이 분류의 다섯 단계</text>
+{tiers.map((t, i) => {
+  const x = TX + i * (TW + TG);
+  const mid = i === 2;
+  return (
+    <g>
+      <rect x={x} y={TY} width={TW} height={TH} rx="3"
+            fill={mid ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={mid ? 0.16 : 1}
+            stroke={mid ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.2"/>
+      {t.map((s, k) => (
+        <text class="cap" x={x + TW / 2} y={TY + TH / 2 + 4 + (k - (t.length - 1) / 2) * 15} text-anchor="middle"
+              fill={mid ? 'var(--accent-strong)' : 'var(--ink)'} font-weight="700">{s}</text>
+      ))}
+    </g>
+  );
+})}
+<text class="cap" x="336" y="114" text-anchor="middle" fill="var(--accent-strong)">증거가 어느 쪽으로도 충분하지 않으면 가운데에 남는다</text>
+
+<path d="M318,134 H30 m6,-4 l-6,4 l6,4" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<path d="M354,134 H642 m-6,-4 l6,4 l-6,4" fill="none" stroke="var(--muted)" stroke-width="1.2"/>
+<text class="hd" x="24" y={LY} fill="var(--ink)">양성 쪽 증거</text>
+<text class="hd" x="360" y={LY} fill="var(--ink)">병원성 쪽 증거</text>
+{benign.map((b, i) => (
+  <text class="cap" x="24" y={LY + 22 + i * 19} fill="var(--body)">{`· ${b}`}</text>
+))}
+{path.map((b, i) => (
+  <text class="cap" x="360" y={LY + 22 + i * 19} fill="var(--body)">{`· ${b}`}</text>
+))}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

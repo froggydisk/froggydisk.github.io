@@ -1,0 +1,83 @@
+---
+// 계통수 읽기. 가로 길이가 치환 수에 비례하는 직각형 계통수. 생쥐를 외군으로 두어 뿌리를 정했다.
+// 가지 길이와 부트스트랩 값은 읽는 법을 보이려고 지어낸 값이다
+const SC = 1200;            // 치환/자리 1당 픽셀
+const RX = 70;              // 뿌리 x
+const leaves = [
+  { n: '사람', y: 70 },
+  { n: '침팬지', y: 104 },
+  { n: '고릴라', y: 148 },
+  { n: '오랑우탄', y: 196 },
+  { n: '생쥐 (외군)', y: 262 },
+];
+// 내부 노드 (x는 뿌리에서 누적한 거리 × SC)
+const nHC = { x: RX + (0.06 + 0.02 + 0.03) * SC, y: 87 };
+const nHCG = { x: RX + (0.06 + 0.02) * SC, y: 117 };
+const nGA = { x: RX + 0.06 * SC, y: 156 };
+const root = { x: RX, y: 209 };
+const tip = [
+  nHC.x + 0.012 * SC, nHC.x + 0.013 * SC, nHCG.x + 0.05 * SC, nGA.x + 0.09 * SC, RX + 0.25 * SC,
+];
+const edges: [number, number, number, number][] = [
+  [nHC.x, leaves[0].y, tip[0], leaves[0].y], [nHC.x, leaves[1].y, tip[1], leaves[1].y], [nHC.x, leaves[0].y, nHC.x, leaves[1].y],
+  [nHCG.x, nHC.y, nHC.x, nHC.y], [nHCG.x, leaves[2].y, tip[2], leaves[2].y], [nHCG.x, nHC.y, nHCG.x, leaves[2].y],
+  [nGA.x, nHCG.y, nHCG.x, nHCG.y], [nGA.x, leaves[3].y, tip[3], leaves[3].y], [nGA.x, nHCG.y, nGA.x, leaves[3].y],
+  [root.x, nGA.y, nGA.x, nGA.y], [root.x, leaves[4].y, tip[4], leaves[4].y], [root.x, nGA.y, root.x, leaves[4].y],
+];
+const boot = [{ p: nHC, v: 98 }, { p: nHCG, v: 71 }, { p: nGA, v: 100 }];
+const AX = 480;
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 318" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="생쥐를 외군으로 두고 뿌리를 정한 영장류 네 종의 계통수. 가로 길이는 서열에 쌓인 치환 수에 비례하고, 사람·침팬지·고릴라는 공통 조상과 그 후손을 모두 담은 단계통군이다. 내부 마디의 숫자는 그 묶음이 부트스트랩 반복에서 몇 퍼센트나 다시 나왔는지를 나타낸다. 가지 길이와 숫자는 예시 값이다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">계통수 읽기</text>
+
+<!-- 단계통군 강조 -->
+<rect x={nHCG.x - 22} y={leaves[0].y - 16} width={AX - 24 - (nHCG.x - 22)} height={leaves[2].y - leaves[0].y + 30} rx="3"
+      fill="var(--accent)" fill-opacity="0.1" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>
+
+{edges.map(([x1, y1, x2, y2]) => (
+  <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ink)" stroke-width="1.6"/>
+))}
+<line x1={root.x - 20} y1={root.y} x2={root.x} y2={root.y} stroke="var(--ink)" stroke-width="1.6"/>
+<circle cx={root.x} cy={root.y} r="4" fill="var(--accent)"/>
+
+{leaves.map((l, i) => (
+  <text class="cap" x={tip[i] + 8} y={l.y + 4} fill="var(--ink)" font-weight="700">{l.n}</text>
+))}
+{boot.map((b) => (
+  <text class="cap" x={b.p.x - 5} y={b.p.y - 6} text-anchor="end" fill="var(--muted)">{b.v}</text>
+))}
+
+<!-- 축척 -->
+<line x1={RX} y1="298" x2={RX + 0.05 * SC} y2="298" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1={RX} y1="293" x2={RX} y2="303" stroke="var(--ink)" stroke-width="1.2"/>
+<line x1={RX + 0.05 * SC} y1="293" x2={RX + 0.05 * SC} y2="303" stroke="var(--ink)" stroke-width="1.2"/>
+<text class="cap" x={RX + 0.05 * SC + 10} y="302" fill="var(--muted)">0.05 치환/자리</text>
+<text class="cap" x="648" y="302" text-anchor="end" fill="var(--muted)">가지 길이와 지지도는 읽는 법을 보이려고 넣은 예시 값</text>
+
+<!-- 오른쪽 설명 -->
+<text class="hd" x={AX} y="62" fill="var(--accent-strong)">단계통군</text>
+<text class="cap" x={AX} y="80" fill="var(--muted)">공통 조상과 그 후손 전부</text>
+<text class="hd" x={AX} y="170" fill="var(--ink)">마디의 숫자</text>
+<text class="cap" x={AX} y="188" fill="var(--muted)">부트스트랩 지지도 (%)</text>
+<text class="hd" x={AX} y="236" fill="var(--ink)">외군</text>
+<text class="cap" x={AX} y="254" fill="var(--muted)">확실히 먼 종. 뿌리 위치를 정한다</text>
+<text class="cap" x={root.x - 22} y={root.y - 10} fill="var(--accent-strong)">뿌리</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

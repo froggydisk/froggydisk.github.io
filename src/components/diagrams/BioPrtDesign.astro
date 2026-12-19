@@ -1,0 +1,53 @@
+---
+// 생성 설계의 단계. 조건 → 주사슬 생성 → 서열 설계 → 재예측 검사 → 실험. 아래 띠는 단계마다 줄어드는 후보 수
+const W = 112, G = 16, Y = 50, H = 58;
+const steps = [
+  { h: '설계 조건', t: '', c: '표적의 결합 면, 대칭' },
+  { h: '주사슬 생성', t: 'RFdiffusion', c: '주사슬 좌표' },
+  { h: '서열 설계', t: 'ProteinMPNN', c: '아미노산 서열' },
+  { h: '재예측 검사', t: 'AlphaFold 등', c: '겹침·pLDDT 확인' },
+  { h: '실험', t: '합성·측정', c: '결합력·활성', hi: true },
+];
+const x = (i: number) => 24 + i * (W + G);
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 214" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="단백질 설계는 조건을 정하고 RFdiffusion으로 주사슬을 만들고 ProteinMPNN으로 서열을 정한 뒤 AlphaFold 같은 예측 모델로 다시 접어 의도한 모양이 나오는지 검사한다. 수천에서 수만 개의 설계 가운데 검사를 통과한 수십 개만 합성해 실험한다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">생성 모델로 단백질을 설계하는 단계</text>
+{steps.map((s, i) => (
+  <g>
+    {i > 0 && (
+      <g>
+        <line x1={x(i) - G + 2} y1={Y + H / 2} x2={x(i) - 3} y2={Y + H / 2} stroke="var(--muted)" stroke-width="1.3"/>
+        <path d={`M${x(i) - 7},${Y + H / 2 - 4} l4,4 l-4,4`} fill="none" stroke="var(--muted)" stroke-width="1.3"/>
+      </g>
+    )}
+    <rect x={x(i)} y={Y} width={W} height={H} rx="3"
+          fill={s.hi ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={s.hi ? 0.14 : 1}
+          stroke={s.hi ? 'var(--accent-strong)' : 'var(--ink)'} stroke-width="1.2"/>
+    <text class="hd" x={x(i) + W / 2} y={Y + (s.t ? 24 : 34)} text-anchor="middle" fill={s.hi ? 'var(--accent-strong)' : 'var(--ink)'}>{s.h}</text>
+    {s.t && <text class="cap" x={x(i) + W / 2} y={Y + 42} text-anchor="middle" fill="var(--muted)">{s.t}</text>}
+    <text class="cap" x={x(i) + W / 2} y={Y + H + 20} text-anchor="middle" fill="var(--body)">{s.c}</text>
+  </g>
+))}
+<polygon points="24,148 648,160 648,166 24,178" fill="var(--accent)" fill-opacity="0.16"/>
+<text class="cap" x="32" y="168" fill="var(--ink)">설계 후보 수천~수만 개</text>
+<text class="cap" x="648" y="196" text-anchor="end" fill="var(--accent-strong)" font-weight="700">합성해 실험하는 것은 수십 개</text>
+<text class="cap" x="24" y="196" fill="var(--muted)">검사를 통과하지 못한 후보는 버린다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 11px; }
+.dg .nt { font-family: var(--font-mono); font-size: 13px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>
