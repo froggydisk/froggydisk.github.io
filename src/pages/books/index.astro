@@ -1,23 +1,62 @@
 ---
 import { getCollection } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
-import { bookHref, bookModified, bookOf, sortChapters } from '../../utils/book';
-import { formatDate, pageJsonLd } from '../../utils/seo';
+import { bookHref, bookModified, bookOf, buildToc, parseLooseDate, sortChapters } from '../../utils/book';
+import { pageJsonLd } from '../../utils/seo';
 import '../../styles/book.css';
+
+/*
+ * 서재. 인터넷 서점(리디·밀리의 서재·교보·알라딘·위키독스)에서 가져온 구조:
+ *   - 맨 위 대표 책 한 권 (서점 첫 화면의 배너 자리). 가장 최근에 나온 책
+ *   - 이어 읽기 (리디·밀리의 내 서재). 장 페이지가 localStorage에 남긴 기록으로 JS가 그린다
+ *   - 표지가 주인공인 격자 (모든 서점의 목록). 표지 위 NEW/UP 배지는 리디의 방식
+ * 가격·평점·순위·카테고리·정렬 같은 상거래와 규모의 장치는 가져오지 않았다.
+ */
 
 const metas = await getCollection('bookMeta');
 const chapters = (await getCollection('book')).filter((c) => !c.data.draft);
 
+const DAY = 86400000;
+const now = Date.now();
+const toDate = (v: unknown) =>
+  v instanceof Date ? v : parseLooseDate(v == null ? undefined : String(v)) ?? new Date(0);
+
 const books = metas
   .map((meta) => {
     const mine = sortChapters(chapters.filter((c) => bookOf(c.id) === meta.id));
-    return { meta, count: mine.length, modified: bookModified(mine, meta) };
+    const toc = buildToc(mine, meta);
+    const body = toc.flatMap((p) => p.chapters).filter((c) => c.index > 0);
+    const published = toDate(meta.data.published);
+    const modified = bookModified(mine, meta);
+    const first = toc.flatMap((p) => p.chapters).find((c) => !c.stub);
+    return {
+      meta,
+      count: mine.length,
+      total: body.length,
+      // 본문을 아직 안 쓴 뼈대 장은 세지 않는다. '71장'이라고 쓰면 책을 부풀린다
+      ready: body.filter((c) => !c.stub).length,
+      parts: toc.filter((p) => p.dir !== '').length,
+      published,
+      modified,
+      firstHref: first?.href,
+      isNew: now - published.getTime() < 30 * DAY,
+      isUp: now - modified.getTime() < 14 * DAY,
+    };
   })
   // 장이 하나도 없는 책은 아직 책이 아니다
   .filter((b) => b.count > 0)
   .sort((a, b) => b.modified.getTime() - a.modified.getTime());
 
-const description = '연재 중인 온라인 책 목록.';
+const featured = [...books]
+  .filter((b) => !b.meta.data.sample)
+  .sort((a, b) => b.published.getTime() - a.published.getTime())[0];
+
+const ymd = (d: Date) =>
+  `${d.getUTCFullYear()}.${String(d.getUTCMonth() + 1).padStart(2, '0')}.${String(d.getUTCDate()).padStart(2, '0')}`;
+const chapterLabel = (b: (typeof books)[number]) =>
+  b.ready < b.total ? `${b.ready} / ${b.total}장` : `${b.total}장`;
+
+const description = 'froggydisk가 쓰는 온라인 책. 연재 중인 책과 완결된 책을 처음부터 읽을 수 있다.';
 const jsonLd = pageJsonLd({
   type: 'CollectionPage',
   path: '/books/',
@@ -25,49 +64,568 @@ const jsonLd = pageJsonLd({
   description,
   items: books.map((b) => ({ path: bookHref(b.meta.id), name: b.meta.data.title })),
 });
+
+// 이어 읽기 카드에 쓸 표지·제목. 기록에는 장 정보만 남기고 책 정보는 여기서 붙인다
+const shelfData = Object.fromEntries(
+  books.map((b) => [b.meta.id, { title: b.meta.data.title, cover: b.meta.data.cover ?? '', total: b.total }]),
+);
 ---
 
-<BaseLayout title="Books" description={description} jsonLd={jsonLd} transitions>
-  <header class="header">
-    <h1 class="header-title">Books</h1>
-  </header>
+<BaseLayout title="Books" description={description} jsonLd={jsonLd} transitions wide>
+  <div class="lib">
+    <header class="lib-head">
+      <h1 class="lib-title">Books</h1>
+      <span class="lib-count">{String(books.length).padStart(2, '0')}</span>
+    </header>
 
-  <div class="page-content">
-    <p>{description}</p>
+    {books.length === 0 && <p class="lib-empty">아직 공개한 책이 없습니다.</p>}
 
-    {books.length === 0 ? (
-      <p>아직 공개한 책이 없습니다.</p>
-    ) : (
-      <ul class="shelf">
-        {books.map(({ meta, count, modified }) => (
-          <li>
-            <a class="shelf-item" href={bookHref(meta.id)}>
-              {meta.data.cover && (
-                <img
-                  class="shelf-cover"
-                  src={meta.data.cover}
-                  alt={`${meta.data.title} 표지`}
-                  loading="lazy"
-                  decoding="async"
-                />
-              )}
-              <div class="shelf-text">
-                <h2 class="shelf-title">
-                  {meta.data.title}
-                  {meta.data.sample && <span class="shelf-tag">샘플</span>}
-                </h2>
-                {meta.data.subtitle && <p class="shelf-sub">{meta.data.subtitle}</p>}
-                <p class="shelf-facts">
-                  {meta.data.status === 'writing'
-                    ? <span class="shelf-writing">연재 중</span>
-                    : <span>완결</span>}
-                  {' · '}{count}장{' · '}최근 {formatDate(modified)}
-                </p>
-              </div>
-            </a>
-          </li>
-        ))}
-      </ul>
+    {featured && (
+      <section class="lib-hero" aria-labelledby="lib-hero-title">
+        <a class="lib-hero-cover" href={bookHref(featured.meta.id)} tabindex="-1" aria-hidden="true">
+          {featured.meta.data.cover ? (
+            <img src={featured.meta.data.cover} alt="" decoding="async" />
+          ) : (
+            <span class="lib-cover-blank">{featured.meta.data.title}</span>
+          )}
+        </a>
+        <div class="lib-hero-text">
+          <p class="lib-eyebrow">
+            {featured.isNew ? '새로 나온 책' : '최근에 나온 책'}
+            <span>{ymd(featured.published)}</span>
+          </p>
+          <h2 class="lib-hero-title" id="lib-hero-title">
+            <a href={bookHref(featured.meta.id)}>{featured.meta.data.title}</a>
+          </h2>
+          {featured.meta.data.subtitle && <p class="lib-hero-sub">{featured.meta.data.subtitle}</p>}
+          <p class="lib-hero-desc">{featured.meta.data.description}</p>
+          <dl class="lib-facts">
+            <div><dt>상태</dt><dd>{featured.meta.data.status === 'writing' ? '연재 중' : '완결'}</dd></div>
+            {featured.parts > 0 && <div><dt>구성</dt><dd>{featured.parts}부</dd></div>}
+            <div><dt>분량</dt><dd>{chapterLabel(featured)}</dd></div>
+            <div><dt>업데이트</dt><dd>{ymd(featured.modified)}</dd></div>
+          </dl>
+          <div class="lib-actions">
+            {featured.firstHref && <a class="lib-btn lib-btn-primary" href={featured.firstHref}>첫 장 읽기</a>}
+            <a class="lib-btn" href={bookHref(featured.meta.id)}>목차 보기</a>
+          </div>
+        </div>
+      </section>
+    )}
+
+    <!-- 읽은 기록이 있을 때만 JS가 채우고 hidden을 푼다. 기록이 없거나 JS가 없으면 이 칸은 없다 -->
+    <section class="lib-section lib-continue" aria-labelledby="lib-continue-title" hidden data-pagefind-ignore>
+      <h2 class="lib-section-title" id="lib-continue-title">이어 읽기</h2>
+      <ul class="lib-continue-list"></ul>
+    </section>
+
+    {books.length > 0 && (
+      <section class="lib-section" aria-labelledby="lib-all-title">
+        <h2 class="lib-section-title" id="lib-all-title">
+          전체 책 <span class="lib-section-count">{books.length}</span>
+        </h2>
+        <ul class="lib-grid">
+          {books.map((b) => (
+            <li>
+              <a class="lib-card" href={bookHref(b.meta.id)}>
+                <span class="lib-cover">
+                  {b.meta.data.cover ? (
+                    <img src={b.meta.data.cover} alt="" loading="lazy" decoding="async" />
+                  ) : (
+                    <span class="lib-cover-blank">{b.meta.data.title}</span>
+                  )}
+                  <span class="lib-badges">
+                    {b.meta.data.sample ? (
+                      <span class="lib-badge lib-badge-muted">샘플</span>
+                    ) : b.isNew ? (
+                      <span class="lib-badge">NEW</span>
+                    ) : b.isUp ? (
+                      <span class="lib-badge lib-badge-up">UP</span>
+                    ) : null}
+                  </span>
+                </span>
+                <span class="lib-card-title">{b.meta.data.title}</span>
+                {b.meta.data.subtitle && <span class="lib-card-sub">{b.meta.data.subtitle}</span>}
+                <span class="lib-card-meta">
+                  <span class:list={['lib-status', b.meta.data.status === 'writing' && 'is-writing']}>
+                    {b.meta.data.status === 'writing' ? '연재 중' : '완결'}
+                  </span>
+                  <span>{chapterLabel(b)}</span>
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      </section>
     )}
   </div>
+
+  <script is:inline define:vars={{ shelfData }}>
+    (() => {
+      // 장 페이지(BookLayout)가 남기는 기록: { [책]: { href, title, index, total, read: [장 id…], t } }
+      const KEY = 'book-reading';
+      const draw = () => {
+        const box = document.querySelector('.lib-continue');
+        const list = box?.querySelector('.lib-continue-list');
+        if (!box || !list || box.dataset.drawn) return;
+        box.dataset.drawn = '1';
+
+        let log = {};
+        try { log = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch { return; }
+
+        const rows = Object.entries(log)
+          .filter(([slug, r]) => shelfData[slug] && r && r.href)
+          .sort((a, b) => (b[1].t || 0) - (a[1].t || 0))
+          .slice(0, 3);
+        if (!rows.length) return;
+
+        for (const [slug, r] of rows) {
+          const book = shelfData[slug];
+          const done = Math.min(book.total, (r.read || []).length);
+          const pct = book.total ? Math.round((done / book.total) * 100) : 0;
+
+          const li = document.createElement('li');
+          const a = document.createElement('a');
+          a.className = 'lib-resume';
+          a.href = r.href;
+
+          if (book.cover) {
+            const img = document.createElement('img');
+            img.src = book.cover;
+            img.alt = '';
+            img.decoding = 'async';
+            a.append(img);
+          }
+          const text = document.createElement('span');
+          text.className = 'lib-resume-text';
+          const t1 = document.createElement('span');
+          t1.className = 'lib-resume-book';
+          t1.textContent = book.title;
+          const t2 = document.createElement('span');
+          t2.className = 'lib-resume-ch';
+          t2.textContent = (r.index > 0 ? `${r.index}장 · ` : '') + r.title;
+          const bar = document.createElement('span');
+          bar.className = 'lib-resume-bar';
+          bar.style.setProperty('--p', `${pct}%`);
+          const t3 = document.createElement('span');
+          t3.className = 'lib-resume-pct';
+          t3.textContent = `${done} / ${book.total}장 읽음`;
+          text.append(t1, t2, bar, t3);
+          a.append(text);
+          li.style.setProperty('--i', String(list.children.length));
+          li.append(a);
+          list.append(li);
+        }
+        box.hidden = false;
+      };
+      draw();
+      document.addEventListener('astro:page-load', draw);
+    })();
+  </script>
+
+  <script is:inline>
+    /*
+     * 움직임. 처음 상태(투명·아래로 밀림)는 JS가 붙이는 클래스에만 걸어 둔다.
+     * JS가 없거나 움직임 줄이기 설정이면 아무 클래스도 붙지 않고 정적인 서재가 그대로 보인다.
+     * ClientRouter 페이지라 즉시 한 번 + astro:page-load마다 돌리고, dataset으로 멱등하게 만든다.
+     */
+    (() => {
+      const init = () => {
+        const root = document.querySelector('.lib');
+        if (!root || root.dataset.anim) return;
+        root.dataset.anim = '1';
+        if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+        root.classList.add('lib-animate');
+
+        // 책 수 00 → 04
+        const count = root.querySelector('.lib-count');
+        const n = count ? parseInt(count.textContent, 10) : 0;
+        if (count && n > 0) {
+          const t0 = performance.now();
+          const tick = (now) => {
+            const k = Math.min(1, (now - t0) / 700);
+            count.textContent = String(Math.round(n * (1 - Math.pow(1 - k, 3)))).padStart(2, '0');
+            if (k < 1) requestAnimationFrame(tick);
+          };
+          count.textContent = '00';
+          requestAnimationFrame(tick);
+        }
+
+        // 스크롤로 들어오는 구역 제목과 책 카드. 한 줄 안에서는 왼쪽부터 차례로
+        if ('IntersectionObserver' in window) {
+          const items = root.querySelectorAll('.lib-section-title, .lib-grid > li');
+          const cols = getComputedStyle(root.querySelector('.lib-grid') || root).gridTemplateColumns.split(' ').length || 1;
+          let i = 0;
+          items.forEach((el) => {
+            if (el.matches('li')) el.style.setProperty('--d', `${(i++ % cols) * 90}ms`);
+            el.classList.add('lib-pending');
+          });
+          const io = new IntersectionObserver(
+            (entries) =>
+              entries.forEach((e) => {
+                if (!e.isIntersecting) return;
+                e.target.classList.add('lib-in');
+                io.unobserve(e.target);
+              }),
+            { rootMargin: '0px 0px -12%' },
+          );
+          items.forEach((el) => io.observe(el));
+        }
+
+        // 대표 책 표지가 포인터를 따라 살짝 기운다
+        const hero = root.querySelector('.lib-hero');
+        const cover = root.querySelector('.lib-hero-cover');
+        if (hero && cover && matchMedia('(hover: hover)').matches) {
+          hero.addEventListener('pointermove', (e) => {
+            const r = hero.getBoundingClientRect();
+            const x = (e.clientX - r.left) / r.width - 0.5;
+            const y = (e.clientY - r.top) / r.height - 0.5;
+            cover.style.setProperty('--rx', `${(-y * 10).toFixed(2)}deg`);
+            cover.style.setProperty('--ry', `${(x * 16).toFixed(2)}deg`);
+            cover.style.setProperty('--gx', `${Math.round((x + 0.5) * 100)}%`);
+          });
+          hero.addEventListener('pointerleave', () => {
+            cover.style.setProperty('--rx', '0deg');
+            cover.style.setProperty('--ry', '0deg');
+          });
+        }
+      };
+      init();
+      document.addEventListener('astro:page-load', init);
+    })();
+  </script>
 </BaseLayout>
+
+<style>
+  /* 서재만 넓게 쓴다. 폭은 Projects와 같이 네비게이션 바(1280px + 좌우 40px)에 맞춘다.
+     이 사이트는 border-box가 아니므로 max-width는 콘텐츠 폭이다 */
+  :global(body .wrapper.wrapper-wide) { max-width: 1280px; padding-left: 20px; padding-right: 20px; }
+  @media screen and (min-width: 769px) {
+    :global(body .wrapper.wrapper-wide) { padding-left: 40px; padding-right: 40px; }
+  }
+
+  .lib { position: relative; font-family: var(--font-sans); color: var(--ink); }
+
+  /* 이어 읽기 카드는 JS가 만들어 스코프 속성이 없다. 그래서 :global로 건다 */
+  .lib :global(a) { text-decoration: none; color: inherit; }
+  .lib :global(ul) { list-style: none; margin: 0; padding: 0; }
+  .lib :global(li) { padding: 0; }
+  .lib :global(li::before) { content: none; }
+
+
+  .lib-head { display: flex; align-items: baseline; gap: 0.7rem; margin: 2.4rem 0 2.2rem; }
+  .lib-title { margin: 0; font-size: 2.4rem; font-weight: 600; letter-spacing: -0.02em; }
+  .lib-count { font-size: 13px; font-weight: 600; letter-spacing: 0.1em; color: var(--muted); }
+
+  /* ---------- 대표 책 ---------- */
+  .lib-hero {
+    display: grid;
+    grid-template-columns: 236px minmax(0, 1fr);
+    gap: 2.6rem;
+    align-items: center;
+    padding: 2.4rem;
+    border-radius: 14px;
+    /* 물든 배경 위에 반투명 종이 한 장을 올린다 */
+    background: color-mix(in srgb, var(--bg) 66%, transparent);
+    border: 1px solid var(--rule);
+    box-shadow: 0 24px 60px -40px color-mix(in srgb, var(--accent) 45%, transparent);
+    backdrop-filter: blur(8px);
+  }
+  .lib-hero-cover { position: relative; display: block; perspective: 900px; }
+  .lib-hero-cover img,
+  .lib-hero-cover .lib-cover-blank {
+    transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg));
+    transition: transform 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .lib-hero-cover img,
+  .lib-hero-cover .lib-cover-blank {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1 / 1.414;
+    object-fit: cover;
+    margin: 0;
+    border-radius: 3px;
+    box-shadow: 0 18px 34px -20px color-mix(in srgb, var(--ink) 70%, transparent);
+  }
+  .lib-eyebrow {
+    margin: 0 0 0.8rem;
+    font-size: 12px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: var(--accent-strong);
+  }
+  .lib-eyebrow span { margin-left: 0.6rem; color: var(--muted); font-weight: 500; }
+  .lib-hero-title { margin: 0; font-size: 2.1rem; font-weight: 650; line-height: 1.25; letter-spacing: -0.02em; word-break: keep-all; }
+  .lib-hero-title a:hover { color: var(--accent-strong); }
+  .lib-hero-sub { margin: 0.45rem 0 0; font-size: 17px; color: var(--muted); }
+  .lib-hero-desc {
+    margin: 1.1rem 0 0;
+    max-width: 38em;
+    font-size: 15px;
+    line-height: 1.7;
+    color: var(--body);
+    display: -webkit-box;
+    -webkit-line-clamp: 3;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    word-break: keep-all;
+  }
+  .lib-facts { display: flex; flex-wrap: wrap; gap: 0.4rem 1.8rem; margin: 1.3rem 0 0; }
+  .lib-facts div { display: flex; gap: 0.5rem; font-size: 13px; }
+  .lib-facts dt { color: var(--muted); }
+  .lib-facts dd { margin: 0; font-weight: 600; }
+  .lib-actions { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-top: 1.6rem; }
+  .lib .lib-btn {
+    display: inline-flex;
+    align-items: center;
+    height: 42px;
+    padding: 0 1.25rem;
+    border-radius: 6px;
+    border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+    font-size: 14px;
+    font-weight: 600;
+    transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease;
+  }
+  .lib .lib-btn:hover { border-color: var(--ink); }
+  .lib .lib-btn-primary { background: var(--ink); border-color: var(--ink); color: var(--bg); }
+  .lib .lib-btn-primary:hover { background: var(--accent-strong); border-color: var(--accent-strong); }
+
+  /* ---------- 구역 ---------- */
+  .lib-section { margin-top: 3.4rem; }
+  .lib-section[hidden] { display: none; }
+  .lib-section-title {
+    margin: 0 0 1.3rem;
+    font-size: 19px;
+    font-weight: 600;
+  }
+  .lib-section-count { margin-left: 0.3rem; font-size: 14px; font-weight: 500; color: var(--muted); }
+
+  /* ---------- 이어 읽기 ---------- */
+  .lib-continue-list { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem; }
+  .lib-continue-list :global(.lib-resume) {
+    display: flex;
+    gap: 0.95rem;
+    align-items: center;
+    padding: 0.85rem;
+    border: 1px solid var(--rule);
+    border-radius: 8px;
+    transition: border-color 0.18s ease;
+  }
+  .lib-continue-list :global(.lib-resume:hover) { border-color: color-mix(in srgb, var(--accent) 55%, var(--rule)); }
+  .lib-continue-list :global(.lib-resume img) {
+    flex: 0 0 auto;
+    width: 52px;
+    aspect-ratio: 1 / 1.414;
+    object-fit: cover;
+    margin: 0;
+    border-radius: 2px;
+  }
+  .lib-continue-list :global(.lib-resume-text) { display: flex; flex-direction: column; min-width: 0; flex: 1; }
+  .lib-continue-list :global(.lib-resume-book) { font-size: 12px; color: var(--muted); }
+  .lib-continue-list :global(.lib-resume-ch) {
+    margin-top: 0.15rem;
+    font-size: 15px;
+    font-weight: 600;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lib-continue-list :global(.lib-resume-bar) {
+    position: relative;
+    height: 3px;
+    margin-top: 0.6rem;
+    border-radius: 2px;
+    background: var(--rule);
+    overflow: hidden;
+  }
+  .lib-continue-list :global(.lib-resume-bar::after) {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: var(--p);
+    background: var(--accent);
+  }
+  .lib-continue-list :global(.lib-resume-pct) { margin-top: 0.35rem; font-size: 11px; color: var(--muted); }
+
+  /* ---------- 전체 책 ---------- */
+  .lib-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2.6rem 1.8rem; }
+  .lib-card { display: flex; flex-direction: column; }
+  .lib-cover {
+    position: relative;
+    display: block;
+    aspect-ratio: 1 / 1.414;
+    border-radius: 3px;
+    overflow: hidden;
+    background: var(--rule);
+    box-shadow: 0 10px 22px -16px color-mix(in srgb, var(--ink) 65%, transparent);
+    transition: transform 0.24s cubic-bezier(0.22, 0.61, 0.36, 1), box-shadow 0.24s ease;
+  }
+  /* 책등. 왼쪽 가장자리에 옅은 접힘을 넣어 표지가 종이가 아니라 책으로 보이게 한다 */
+  .lib-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgba(0, 0, 0, 0.14) 0, rgba(255, 255, 255, 0.12) 2.5%, transparent 6%);
+    pointer-events: none;
+  }
+  .lib-cover img { display: block; width: 100%; height: 100%; object-fit: cover; margin: 0; }
+  .lib-cover-blank {
+    display: flex;
+    align-items: flex-end;
+    width: 100%;
+    height: 100%;
+    padding: 1rem;
+    box-sizing: border-box;
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.35;
+    word-break: keep-all;
+    background: color-mix(in srgb, var(--accent) 14%, var(--bg));
+  }
+  .lib-badges { position: absolute; top: 8px; left: 10px; z-index: 1; display: flex; gap: 4px; }
+  .lib-badge {
+    padding: 2px 6px;
+    border-radius: 3px;
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    color: #fff;
+    background: var(--accent-strong);
+  }
+  .lib-badge-up { background: #2e6f8e; }
+  .lib-badge-muted { background: #6f6b63; }
+  .lib-card-title {
+    margin-top: 0.95rem;
+    font-size: 16px;
+    font-weight: 600;
+    line-height: 1.4;
+    word-break: keep-all;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    transition: color 0.18s ease;
+  }
+  .lib-card-sub {
+    margin-top: 0.25rem;
+    font-size: 13px;
+    color: var(--muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .lib-card-meta { display: flex; gap: 0.7rem; margin-top: 0.55rem; font-size: 12px; color: var(--muted); }
+  .lib-status.is-writing { color: var(--accent-strong); font-weight: 600; }
+  .lib-status.is-writing::before {
+    content: '';
+    display: inline-block;
+    width: 6px;
+    height: 6px;
+    margin-right: 0.35rem;
+    vertical-align: 0.1em;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+  /* 표지를 책등 쪽(왼쪽)을 축으로 살짝 연다 */
+  .lib-cover { transform-origin: left center; }
+  .lib-card:hover .lib-cover,
+  .lib-card:focus-visible .lib-cover {
+    transform: perspective(900px) translateY(-6px) rotateY(-11deg);
+    box-shadow: 14px 22px 30px -18px color-mix(in srgb, var(--ink) 75%, transparent);
+  }
+  .lib-card:hover .lib-card-title,
+  .lib-card:focus-visible .lib-card-title { color: var(--accent-strong); }
+
+  .lib a:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; border-radius: 4px; }
+
+  /* ---------- 좁은 화면 ---------- */
+  @media screen and (max-width: 960px) {
+    .lib-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .lib-continue-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media screen and (max-width: 640px) {
+    .lib-head { margin: 1.6rem 0 1.4rem; }
+    .lib-title { font-size: 2rem; }
+    .lib-hero { grid-template-columns: 112px minmax(0, 1fr); gap: 1.2rem; padding: 1.3rem; align-items: start; }
+    .lib-hero-title { font-size: 1.35rem; }
+    .lib-hero-sub { font-size: 14px; }
+    .lib-hero-desc, .lib-facts { display: none; }
+    .lib-actions { margin-top: 1rem; }
+    .lib .lib-btn { height: 38px; padding: 0 0.95rem; font-size: 13px; }
+    .lib-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem 1rem; }
+    .lib-continue-list { grid-template-columns: minmax(0, 1fr); }
+  }
+
+  /* ---------- 움직임 (JS가 .lib-animate를 붙였을 때만) ---------- */
+  @keyframes lib-rise {
+    from { opacity: 0; transform: translateY(18px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lib-cover-in {
+    from { opacity: 0; transform: translateY(26px) rotate(-4deg) scale(0.94); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lib-float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-7px); }
+  }
+  @keyframes lib-panel {
+    from { opacity: 0; transform: scale(0.985); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lib-fill { from { width: 0; } }
+  @keyframes lib-shine {
+    0%, 72% { transform: translateX(-120%) skewX(-20deg); }
+    100% { transform: translateX(220%) skewX(-20deg); }
+  }
+
+  .lib-animate .lib-head { animation: lib-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .lib-animate .lib-hero { animation: lib-panel 0.8s cubic-bezier(0.16, 1, 0.3, 1) 0.05s both; }
+  .lib-animate .lib-hero-cover {
+    animation:
+      lib-cover-in 0.9s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both,
+      lib-float 6s ease-in-out 1.2s infinite;
+  }
+  .lib-animate .lib-hero-text > * { animation: lib-rise 0.7s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  .lib-animate .lib-hero-text > :nth-child(1) { animation-delay: 0.25s; }
+  .lib-animate .lib-hero-text > :nth-child(2) { animation-delay: 0.32s; }
+  .lib-animate .lib-hero-text > :nth-child(3) { animation-delay: 0.39s; }
+  .lib-animate .lib-hero-text > :nth-child(4) { animation-delay: 0.46s; }
+  .lib-animate .lib-hero-text > :nth-child(5) { animation-delay: 0.53s; }
+  .lib-animate .lib-hero-text > :nth-child(6) { animation-delay: 0.6s; }
+
+  .lib-animate .lib-continue-list :global(li) {
+    animation: lib-rise 0.6s cubic-bezier(0.16, 1, 0.3, 1) both;
+    animation-delay: calc(0.5s + var(--i, 0) * 0.08s);
+  }
+  .lib-animate .lib-continue-list :global(.lib-resume-bar::after) {
+    animation: lib-fill 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.8s both;
+  }
+
+  /* 스크롤로 들어오는 것들 */
+  .lib-animate :global(.lib-pending) { opacity: 0; transform: translateY(26px); }
+  .lib-animate :global(.lib-pending.lib-in) {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.6s ease var(--d, 0ms),
+      transform 0.8s cubic-bezier(0.16, 1, 0.3, 1) var(--d, 0ms);
+  }
+
+  /* NEW 배지에 가끔 빛이 지나간다 */
+  .lib-badge { position: relative; overflow: hidden; }
+  .lib-animate .lib-badge::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    width: 60%;
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+    animation: lib-shine 3.6s ease-in-out 1.4s infinite;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .lib-cover, .lib-card-title, .lib .lib-btn { transition: none; }
+    .lib-card:hover .lib-cover, .lib-card:focus-visible .lib-cover { transform: none; }
+    .lib-hero-cover img, .lib-hero-cover .lib-cover-blank { transition: none; transform: none; }
+  }
+</style>

@@ -204,4 +204,33 @@ const jsonLd = {
     {showToc && <TOC selector=".book-body" threshold={2} variant="inline" label="이 장에서" />}
   </div>
   <DevEditor filePath={sourcePath} />
+
+  {/*
+    서재의 '이어 읽기'가 읽는 기록. 책마다 마지막으로 연 장과 한 번이라도 연 장 목록을 남긴다.
+    ClientRouter 스왑마다 이 인라인 스크립트가 다시 돌므로 매번 그 페이지의 값을 쓴다.
+  */}
+  {chapter && (
+    <script
+      is:inline
+      define:vars={{
+        rec: {
+          book: bookSlug,
+          id: chapter.id,
+          href: canonicalPath,
+          title: chapter.title,
+          index: chapter.index,
+        },
+      }}
+    >
+      try {
+        const KEY = 'book-reading';
+        const log = JSON.parse(localStorage.getItem(KEY) || '{}');
+        const prev = log[rec.book] || {};
+        const read = Array.isArray(prev.read) ? prev.read : [];
+        if (rec.index > 0 && !read.includes(rec.id)) read.push(rec.id);
+        log[rec.book] = { href: rec.href, title: rec.title, index: rec.index, read, t: Date.now() };
+        localStorage.setItem(KEY, JSON.stringify(log));
+      } catch (e) {}
+    </script>
+  )}
 </BaseLayout>
