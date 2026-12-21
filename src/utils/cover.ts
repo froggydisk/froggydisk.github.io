@@ -6,6 +6,8 @@
  * 커버는 '그림'이라 테마 토큰을 따르지 않는다 (다크에서도 색이 같다).
  */
 
+import { COVER_ART } from './cover-art';
+
 export interface Palette {
   bg: string;
   tone: string;
@@ -67,16 +69,25 @@ function rng(seed: number) {
   };
 }
 
-export type Shape =
+/** still: 떠다니지 않는 도형. 손으로 짠 커버(cover-art.ts)에서 틀 안의 세부를 고정할 때 쓴다 */
+export type Shape = (
   | { k: 'circle'; cx: number; cy: number; r: number; fill?: string; stroke?: string; sw?: number }
   | { k: 'rect'; x: number; y: number; w: number; h: number; rx: number; fill?: string; stroke?: string; sw?: number }
-  | { k: 'path'; d: string; fill?: string; stroke?: string; sw?: number };
+  | { k: 'path'; d: string; fill?: string; stroke?: string; sw?: number }
+) & { still?: boolean };
 
 /** 화면 좌표계: 1600 × 1000 (16:10) */
 export const W = 1600;
 export const H = 1000;
 
+/** 글 내용에 맞춰 손으로 짠 커버가 있는 글인지. 있으면 frontmatter image보다 앞선다 */
+export function hasCoverArt(slug: string): boolean {
+  return slug in COVER_ART;
+}
+
 export function coverShapes(slug: string, tag?: string): { p: Palette; shapes: Shape[] } {
+  const art = COVER_ART[slug];
+  if (art) return art();
   const base = paletteFor(tag);
   const r = rng(hash(slug));
   // 같은 계열이 줄줄이 붙어도 단조롭지 않게 바탕 명도를 셋 중 하나로 고른다
