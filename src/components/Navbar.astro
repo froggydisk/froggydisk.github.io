@@ -403,9 +403,12 @@ const searchList = (await getCollection('blog'))
     line-height: 1.3;
     transition: background 0.2s, border-color 0.2s, color 0.35s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .sh-pill:hover {
-    background: var(--bg-soft);
-    color: var(--ink);
+  /* 터치 화면은 누른 뒤 :hover가 남아 X 버튼 뒤에 회색 원이 계속 보였다. 커서가 있는 기기에서만 칠한다 */
+  @media (hover: hover) {
+    .sh-pill:hover {
+      background: var(--bg-soft);
+      color: var(--ink);
+    }
   }
   /* 누르는 순간 살짝 눌린다 */
   .sh-pill:active {
@@ -444,8 +447,10 @@ const searchList = (await getCollection('blog'))
     text-decoration: none;
     transition: background 0.2s, transform 0.18s cubic-bezier(0.16, 1, 0.3, 1);
   }
-  .sh-icon:hover {
-    background: var(--bg-soft);
+  @media (hover: hover) {
+    .sh-icon:hover {
+      background: var(--bg-soft);
+    }
   }
   .sh-search-btn {
     border: 1px solid var(--rule);
@@ -510,12 +515,18 @@ const searchList = (await getCollection('blog'))
       border: 0;
       padding: 0 8px;
     }
+    /* 버튼 안쪽 여백(8px)과 아이콘 자체의 빈 공간 때문에 X가 화면 끝에서 35px쯤 떨어져 보였다.
+       왼쪽 로고(22px)와 맞도록 버튼을 바깥으로 당긴다. 누르는 영역은 그대로다 */
     .sh-burger {
       display: inline-flex;
+      margin-right: -10px;
     }
     .sh-nav {
       position: fixed;
       inset: 0;
+      /* 격자의 자식이라 고정 위치여도 justify-self를 따른다. 데스크톱의 start가 남으면
+         inset: 0이어도 내용 폭(139px)으로 줄어 왼쪽 띠만 덮는다 */
+      justify-self: stretch;
       z-index: -1;
       flex-direction: column;
       align-items: center;
