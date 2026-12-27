@@ -24,8 +24,12 @@ import SignalPlot from "../../../../components/diagrams/SignalPlot.astro";
 >
 > 이고, 초기값을 넣어 정리하면
 >
-> $$(s^2 + 3s + 2)\,Y(s) = \frac{1}{s} + s + 3, \qquad
-> Y(s) = \underbrace{\frac{1}{s(s + 1)(s + 2)}}_{\text{입력에서}} + \underbrace{\frac{s + 3}{(s + 1)(s + 2)}}_{\text{초기 조건에서}}$$
+> $$
+> \begin{gathered}
+> (s^2 + 3s + 2)\,Y(s) = \frac{1}{s} + s + 3 \\[4pt]
+> Y(s) = \underbrace{\frac{1}{s(s + 1)(s + 2)}}_{\text{입력에서}} + \underbrace{\frac{s + 3}{(s + 1)(s + 2)}}_{\text{초기 조건에서}}
+> \end{gathered}
+> $$
 >
 > 이다. 각 부분을 부분분수로 나누면
 >

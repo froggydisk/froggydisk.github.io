@@ -116,7 +116,8 @@ export interface TocPart {
  */
 export function buildToc(chapters: BookEntry[], meta?: BookMeta): TocPart[] {
   const declared = new Map((meta?.data.parts ?? []).map((p) => [p.dir, p]));
-  // 부를 선언한 책에서 책 폴더 바로 아래 둔 파일(00-preface.md 등)은 번호 없는 앞부분이다.
+  // 부를 선언한 책에서 책 폴더 바로 아래 둔 파일은 번호 없는 앞부분(00-preface.md)이나
+  // 맺음말(99-epilogue.md)이다.
   // 번호를 주면 머리말이 '제 1 장'이 되고 본문 장 번호가 하나씩 밀린다.
   const hasParts = declared.size > 0;
   const parts: TocPart[] = [];

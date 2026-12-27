@@ -29,6 +29,11 @@ const { meta, chapters } = Astro.props;
 const ContentsMap = CONTENTS_MAPS[meta.id];
 const toc = buildToc(chapters, meta);
 const modified = bookModified(chapters, meta);
+// 책 폴더 바로 아래 둔 머리말과 맺음말은 부가 아니므로 'Part N' 머리와 번호를 붙이지 않는다.
+// 번호를 주면 머리말이 Part 1이 되어 본문에서 1부라고 부르는 부가 Part 2로 나온다.
+const hasParts = toc.some((p) => p.dir !== '');
+let partCount = 0;
+const contents = toc.map((part) => ({ part, no: hasParts && part.dir === '' ? 0 : ++partCount }));
 ---
 
 <BookLayout
@@ -67,23 +72,25 @@ const modified = bookModified(chapters, meta);
     {ContentsMap && <ContentsMap />}
 
     <nav class="book-contents" aria-label="전체 목차">
-    {toc.map((part, pi) => (
-      <div class="book-part" id={`part-${pi + 1}`}>
-        <div class="book-part-head">
-          <span class="book-part-no">Part {pi + 1}</span>
-          {part.title && (
-            <h2 class="book-part-name">
-              {part.title}
-              {part.icon && <Icon class="book-part-icon" name={part.icon} />}
-            </h2>
-          )}
-          <span class="book-part-count">{part.chapters.length}장</span>
-        </div>
+    {contents.map(({ part, no }) => (
+      <div class="book-part" id={no > 0 ? `part-${no}` : undefined}>
+        {no > 0 && (
+          <div class="book-part-head">
+            <span class="book-part-no">Part {no}</span>
+            {part.title && (
+              <h2 class="book-part-name">
+                {part.title}
+                {part.icon && <Icon class="book-part-icon" name={part.icon} />}
+              </h2>
+            )}
+            <span class="book-part-count">{part.chapters.length}장</span>
+          </div>
+        )}
         <ul class="book-part-list">
           {part.chapters.map((ch, ci) => (
             <li>
               <a class="book-ch" href={ch.href} data-ch={ch.id} data-stub={ch.stub || undefined}>
-                <span class="book-ch-num">{pi + 1}.{String(ci + 1).padStart(2, '0')}</span>
+                <span class="book-ch-num">{no > 0 ? `${no}.${String(ci + 1).padStart(2, '0')}` : ''}</span>
                 <span class="book-ch-title">
                   {ch.title}
                   {ch.stub && <span class="book-ch-soon">준비 중</span>}
