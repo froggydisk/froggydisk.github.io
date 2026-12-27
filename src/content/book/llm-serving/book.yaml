@@ -10,7 +10,7 @@ author: froggydisk
 cover: /img/llm-serving-cover.webp
 status: done
 published: 2026-10-09
-last_modified_at: 2026-12-19
+last_modified_at: 2026-12-28
 parts:
   - dir: 01-foundations
     title: 측정의 기준
