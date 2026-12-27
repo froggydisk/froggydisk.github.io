@@ -1,0 +1,51 @@
+---
+// 『정보 이론』 이진 대칭 채널과 이진 소거 채널의 전이 확률
+const A = { x0: 90, x1: 270 }, B = { x0: 420, x1: 600 };
+const y0 = 84, y1 = 204, ye = 144;
+---
+<div class="dg">
+<svg viewBox="0 0 672 250" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="이진 대칭 채널에서는 보낸 비트가 확률 p로 뒤집히고, 이진 소거 채널에서는 확률 엡실론으로 지워지지만 뒤집히지는 않는다">
+<text class="ttl" x="180" y="20" text-anchor="middle" fill="var(--muted)">이진 대칭 채널 (BSC)</text>
+<text class="ttl" x="510" y="20" text-anchor="middle" fill="var(--muted)">이진 소거 채널 (BEC)</text>
+<text class="cap" x={A.x0} y="52" text-anchor="middle" fill="var(--muted)">X</text><text class="cap" x={A.x1} y="52" text-anchor="middle" fill="var(--muted)">Y</text>
+<text class="cap" x={B.x0} y="52" text-anchor="middle" fill="var(--muted)">X</text><text class="cap" x={B.x1} y="52" text-anchor="middle" fill="var(--muted)">Y</text>
+<line x1={A.x0} y1={y0} x2={A.x1} y2={y0} stroke="var(--ink)" stroke-width="1.6"/>
+<line x1={A.x0} y1={y1} x2={A.x1} y2={y1} stroke="var(--ink)" stroke-width="1.6"/>
+<line x1={A.x0} y1={y0} x2={A.x1} y2={y1} stroke="var(--accent)" stroke-width="1.4"/>
+<line x1={A.x0} y1={y1} x2={A.x1} y2={y0} stroke="var(--accent)" stroke-width="1.4"/>
+<text class="cap" x="180" y={y0 - 8} text-anchor="middle" fill="var(--ink)">1 − p</text>
+<text class="cap" x="180" y={y1 + 20} text-anchor="middle" fill="var(--ink)">1 − p</text>
+<text class="cap" x="142" y="112" fill="var(--accent-strong)">p</text>
+<text class="cap" x="142" y="186" fill="var(--accent-strong)">p</text>
+<line x1={B.x0} y1={y0} x2={B.x1} y2={y0} stroke="var(--ink)" stroke-width="1.6"/>
+<line x1={B.x0} y1={y1} x2={B.x1} y2={y1} stroke="var(--ink)" stroke-width="1.6"/>
+<line x1={B.x0} y1={y0} x2={B.x1} y2={ye} stroke="var(--accent)" stroke-width="1.4"/>
+<line x1={B.x0} y1={y1} x2={B.x1} y2={ye} stroke="var(--accent)" stroke-width="1.4"/>
+<text class="cap" x="510" y={y0 - 8} text-anchor="middle" fill="var(--ink)">1 − ε</text>
+<text class="cap" x="510" y={y1 + 20} text-anchor="middle" fill="var(--ink)">1 − ε</text>
+<text class="cap" x="510" y="106" text-anchor="middle" fill="var(--accent-strong)">ε</text>
+<text class="cap" x="510" y="190" text-anchor="middle" fill="var(--accent-strong)">ε</text>
+{[[A.x0, y0, '0'], [A.x0, y1, '1'], [A.x1, y0, '0'], [A.x1, y1, '1'], [B.x0, y0, '0'], [B.x0, y1, '1'], [B.x1, y0, '0'], [B.x1, y1, '1'], [B.x1, ye, 'e']].map(([x, y, t]) => (
+  <g>
+    <circle cx={x} cy={y} r="13" fill="var(--bg)" stroke={t === 'e' ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.5"/>
+    <text class="bit" x={x} y={Number(y) + 4.5} text-anchor="middle" fill={t === 'e' ? 'var(--accent-strong)' : 'var(--ink)'}>{t}</text>
+  </g>
+))}
+<text class="cap" x={B.x1 + 20} y={ye + 4} fill="var(--muted)">소거</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

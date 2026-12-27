@@ -1,0 +1,55 @@
+---
+// 『정보 이론』 확률 0.4, 0.3, 0.2, 0.1의 허프만 부호. 확률이 가장 작은 두 마디를 차례로 합친다
+const leaf = [{ s: 'A', p: '0.4', c: '0', y: 62 }, { s: 'B', p: '0.3', c: '10', y: 118 }, { s: 'C', p: '0.2', c: '110', y: 174 }, { s: 'D', p: '0.1', c: '111', y: 230 }];
+const m = [{ x: 330, y: 202, p: '0.3', n: '1' }, { x: 440, y: 160, p: '0.6', n: '2' }, { x: 550, y: 111, p: '1.0', n: '3' }];
+const LX = 220;
+const e = [
+  [LX, 174, 330, 202, '0'], [LX, 230, 330, 202, '1'],
+  [LX, 118, 440, 160, '0'], [330, 202, 440, 160, '1'],
+  [LX, 62, 550, 111, '0'], [440, 160, 550, 111, '1'],
+] as [number, number, number, number, string][];
+---
+<div class="dg">
+<svg viewBox="0 0 672 286" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="허프만 부호를 만드는 과정. C와 D를 먼저 합쳐 0.3, 여기에 B를 합쳐 0.6, 마지막으로 A를 합쳐 1.0이 된다. 부호어는 A가 0, B가 10, C가 110, D가 111이다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">허프만 부호 만들기</text>
+<text class="cap" x="36" y="42" fill="var(--muted)">기호</text><text class="cap" x="82" y="42" fill="var(--muted)">확률</text><text class="cap" x="134" y="42" fill="var(--muted)">부호어</text>
+{e.map(([x1, y1, x2, y2, t]) => (
+  <g>
+    <line x1={x1} y1={y1} x2={x2} y2={y2} stroke="var(--ink)" stroke-width="1.5"/>
+    <rect x={x1 + (x2 - x1) * 0.42 - 8} y={y1 + (y2 - y1) * 0.42 - 9} width="16" height="18" fill="var(--bg)"/>
+    <text class="bit" x={x1 + (x2 - x1) * 0.42} y={y1 + (y2 - y1) * 0.42 + 5} text-anchor="middle" fill="var(--accent-strong)">{t}</text>
+  </g>
+))}
+{leaf.map((l) => (
+  <g>
+    <circle cx={LX} cy={l.y} r="5" fill="var(--ink)"/>
+    <text class="hd" x="42" y={l.y + 5} fill="var(--ink)">{l.s}</text>
+    <text class="cap" x="84" y={l.y + 5}>{l.p}</text>
+    <text class="bit" x="138" y={l.y + 5} fill="var(--accent-strong)">{l.c}</text>
+  </g>
+))}
+{m.map((k) => (
+  <g>
+    <circle cx={k.x} cy={k.y} r="17" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+    <text class="cap" x={k.x} y={k.y + 4} text-anchor="middle" fill="var(--ink)">{k.p}</text>
+    <text class="cap" x={k.x + 4} y={k.y + 36} text-anchor="middle" fill="var(--muted)">{k.n}단계</text>
+  </g>
+))}
+<text class="cap" x="336" y="276" text-anchor="middle" fill="var(--muted)">평균 길이 0.4·1 + 0.3·2 + 0.2·3 + 0.1·3 = 1.9비트</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

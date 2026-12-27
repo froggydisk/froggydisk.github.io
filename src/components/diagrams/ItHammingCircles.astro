@@ -1,0 +1,51 @@
+---
+// 『정보 이론』 (7,4) 해밍 부호. 원마다 1의 개수가 짝수가 되도록 패리티를 정한다. 메시지 1011
+// p1 = d1+d2+d4, p2 = d1+d3+d4, p3 = d2+d3+d4
+const c = [{ x: 150, y: 116, t: 'p1' }, { x: 218, y: 116, t: 'p2' }, { x: 184, y: 176, t: 'p3' }];
+const pos: Record<string, [number, number]> = { d1: [184, 88], d2: [138, 158], d3: [230, 158], d4: [184, 134], p1: [108, 94], p2: [260, 94], p3: [184, 212] };
+const ok: Record<string, number> = { d1: 1, d2: 0, d3: 1, d4: 1, p1: 0, p2: 1, p3: 0 };
+const er: Record<string, number> = { ...ok, d3: 0 };
+const R = 62;
+---
+<div class="dg">
+<svg viewBox="0 0 672 292" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="해밍 부호를 원 세 개로 그린 그림. 보낸 부호어는 원마다 1의 개수가 짝수다. d3가 뒤집히면 p2 원과 p3 원의 검사만 어긋나므로 두 원에만 함께 들어 있는 d3가 틀렸다는 것을 알 수 있다">
+{[{ ox: 0, v: ok, title: '보낸 부호어 1011010', bad: [] as string[] }, { ox: 304, v: er, title: '받은 비트열 1001010', bad: ['p2', 'p3'] }].map((g) => (
+  <g>
+    <text class="ttl" x={184 + g.ox} y="22" text-anchor="middle" fill="var(--muted)">{g.title}</text>
+    {c.map((k) => (
+      <circle cx={k.x + g.ox} cy={k.y} r={R} fill={g.bad.includes(k.t) ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={g.bad.includes(k.t) ? 0.14 : 0.6}/>
+    ))}
+    {c.map((k) => (
+      <circle cx={k.x + g.ox} cy={k.y} r={R} fill="none" stroke={g.bad.includes(k.t) ? 'var(--accent)' : 'var(--muted)'} stroke-width={g.bad.includes(k.t) ? 1.8 : 1.2}/>
+    ))}
+    {Object.entries(pos).map(([n, [x, y]]) => {
+      const hit = g.bad.length > 0 && n === 'd3';
+      return (
+        <g>
+          <text class="bit" x={x + g.ox} y={y + 2} text-anchor="middle" fill={hit ? 'var(--accent-strong)' : 'var(--ink)'}>{g.v[n]}</text>
+          <text class="sm" x={x + g.ox} y={y + 14} text-anchor="middle" fill={hit ? 'var(--accent-strong)' : 'var(--muted)'}>{n}</text>
+        </g>
+      );
+    })}
+  </g>
+))}
+<text class="cap" x="184" y="272" text-anchor="middle" fill="var(--muted)">세 원 모두 1의 개수가 짝수</text>
+<text class="cap" x="488" y="272" text-anchor="middle" fill="var(--accent-strong)">두 원이 홀수: 겹친 자리의 d3가 틀렸다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .sm { font-size: 9.5px; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

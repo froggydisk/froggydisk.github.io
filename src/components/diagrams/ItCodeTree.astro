@@ -1,0 +1,58 @@
+---
+// 『정보 이론』 접두 부호 0, 10, 110, 111의 부호 트리와, 부호어가 [0, 1) 구간에서 차지하는 자리
+const nodes = [
+  { x: 40, y: 150 }, { x: 130, y: 104 }, { x: 130, y: 196 }, { x: 220, y: 160 }, { x: 220, y: 232 }, { x: 310, y: 206 }, { x: 310, y: 258 },
+];
+const edges = [[0, 1, '0'], [0, 2, '1'], [2, 3, '0'], [2, 4, '1'], [4, 5, '0'], [4, 6, '1']] as [number, number, string][];
+const leaves = [{ i: 1, s: 'A', c: '0' }, { i: 3, s: 'B', c: '10' }, { i: 5, s: 'C', c: '110' }, { i: 6, s: 'D', c: '111' }];
+const segs = [{ s: 'A', c: '0', a: 0, w: 1 / 2, t: '1/2' }, { s: 'B', c: '10', a: 1 / 2, w: 1 / 4, t: '1/4' }, { s: 'C', c: '110', a: 3 / 4, w: 1 / 8, t: '1/8' }, { s: 'D', c: '111', a: 7 / 8, w: 1 / 8, t: '1/8' }];
+const Y0 = 52, HH = 216;
+---
+<div class="dg">
+<svg viewBox="0 0 672 290" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="접두 부호 0, 10, 110, 111의 부호 트리. 부호어는 모두 잎에 있고, 길이가 l인 부호어는 전체 구간의 2의 -l제곱만큼을 차지해 네 부호어의 몫을 더하면 1이 된다">
+<text class="ttl" x="175" y="20" text-anchor="middle" fill="var(--muted)">부호 트리</text>
+<text class="ttl" x="550" y="20" text-anchor="middle" fill="var(--muted)">부호어가 차지하는 구간</text>
+{edges.map(([a, b, t]) => {
+  const p = nodes[a], q = nodes[b];
+  return (
+    <g>
+      <line x1={p.x} y1={p.y} x2={q.x} y2={q.y} stroke="var(--ink)" stroke-width="1.5"/>
+      <text class="bit" x={(p.x + q.x) / 2} y={(p.y + q.y) / 2 + (q.y < p.y ? -9 : 18)} text-anchor="middle" fill="var(--muted)">{t}</text>
+    </g>
+  );
+})}
+{[0, 2, 4].map((i) => <circle cx={nodes[i].x} cy={nodes[i].y} r="4.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/>)}
+{leaves.map((l) => (
+  <g>
+    <circle cx={nodes[l.i].x} cy={nodes[l.i].y} r="5" fill="var(--accent)"/>
+    <text class="hd" x={nodes[l.i].x + 14} y={nodes[l.i].y + 5} fill="var(--ink)">{l.s}</text>
+    <text class="bit" x={nodes[l.i].x + 32} y={nodes[l.i].y + 5} fill="var(--accent-strong)">{l.c}</text>
+  </g>
+))}
+{segs.map((g) => (
+  <g>
+    <rect x="490" y={Y0 + g.a * HH} width="120" height={g.w * HH} fill="var(--bg-soft)" stroke="var(--muted)" stroke-width="1"/>
+    <text class="hd" x="506" y={Y0 + (g.a + g.w / 2) * HH + 5} fill="var(--ink)">{g.s}</text>
+    <text class="bit" x="526" y={Y0 + (g.a + g.w / 2) * HH + 5} fill="var(--accent-strong)">{g.c}</text>
+    <text class="cap" x="598" y={Y0 + (g.a + g.w / 2) * HH + 5} text-anchor="end" fill="var(--muted)">{g.t}</text>
+  </g>
+))}
+<text class="cap" x="482" y={Y0 + 5} text-anchor="end" fill="var(--muted)">0</text>
+<text class="cap" x="482" y={Y0 + HH + 4} text-anchor="end" fill="var(--muted)">1</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

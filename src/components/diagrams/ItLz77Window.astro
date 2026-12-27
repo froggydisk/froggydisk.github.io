@@ -1,0 +1,38 @@
+---
+// 『정보 이론』 LZ77. abracadabra의 뒤쪽 abra를 (거리 7, 길이 4)로 바꾼다
+const T = 'abracadabra'.split('');
+const X = 72, C = 48, Y = 92;
+---
+<div class="dg">
+<svg viewBox="0 0 672 214" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="LZ77이 abracadabra를 압축하는 모습. 앞의 일곱 글자는 그대로 두고 뒤의 abra는 일곱 글자 앞에서 네 글자를 복사하라는 거리와 길이의 쌍으로 바꾼다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">LZ77의 일치 찾기</text>
+<text class="cap" x={X + 3.5 * C} y="48" text-anchor="middle" fill="var(--muted)">이미 처리한 부분 (사전)</text>
+<text class="cap" x={X + 9 * C} y="48" text-anchor="middle" fill="var(--accent-strong)">지금 처리할 부분</text>
+<line x1={X + 7 * C} y1="56" x2={X + 7 * C} y2="150" stroke="var(--ink)" stroke-width="1.2" stroke-dasharray="4 3"/>
+{T.map((c, i) => (
+  <g>
+    <rect x={X + i * C + 2} y={Y - 26} width={C - 4} height="40" rx="2" fill={i < 4 || i >= 7 ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={i >= 7 ? 0.2 : i < 4 ? 0.1 : 1} stroke={i >= 7 ? 'var(--accent)' : 'var(--muted)'} stroke-width={i >= 7 ? 1.5 : 1}/>
+    <text class="bit" x={X + i * C + C / 2} y={Y} text-anchor="middle" fill="var(--ink)" font-size="15">{c}</text>
+  </g>
+))}
+<path d={`M${X + 9 * C} ${Y + 18} C ${X + 8 * C} ${Y + 62}, ${X + 3 * C} ${Y + 62}, ${X + 2 * C} ${Y + 22}`} fill="none" stroke="var(--accent)" stroke-width="1.5"/>
+<polygon points={`${X + 2 * C - 2},${Y + 16} ${X + 2 * C - 3},${Y + 28} ${X + 2 * C + 8},${Y + 24}`} fill="var(--accent)"/>
+<text class="cap" x={X + 5.5 * C} y={Y + 72} text-anchor="middle" fill="var(--accent-strong)">거리 7만큼 앞에서 길이 4를 복사</text>
+<text class="cap" x="336" y="200" text-anchor="middle" fill="var(--muted)">출력: a b r a c a d (7, 4)</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

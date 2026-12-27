@@ -1,0 +1,55 @@
+---
+// 『정보 이론』 결합 엔트로피와 조건부 엔트로피. 날씨 X와 예보 Y의 엔트로피를 막대 길이로 비교한다.
+// 값은 p(비,비)=0.2, p(비,맑음)=0.1, p(맑음,비)=0.1, p(맑음,맑음)=0.6에서 계산했다
+const X0 = 118;
+const HX = 0.8813, HYX = 0.6897, HXY = 1.5710;
+const rows = [
+  { y: 48, name: 'H(X) + H(Y)', parts: [{ w: HX, t: 'H(X) 0.881', k: 0 }, { w: HX, t: 'H(Y) 0.881', k: 0 }] },
+  { y: 104, name: 'H(X, Y)', parts: [{ w: HXY, t: 'H(X, Y) 1.571', k: 1 }] },
+  { y: 160, name: '연쇄 법칙', parts: [{ w: HX, t: 'H(X) 0.881', k: 0 }, { w: HYX, t: 'H(Y | X) 0.690', k: 2 }] },
+];
+const S2 = 296;           // 1비트당 픽셀
+const xs = (v: number) => X0 + v * S2;
+---
+<div class="dg">
+<svg viewBox="0 0 672 220" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="날씨와 예보의 엔트로피를 막대 길이로 비교한 그림. 결합 엔트로피 1.571비트는 두 엔트로피의 합 1.763비트보다 짧고, H(X) 0.881비트와 조건부 엔트로피 0.690비트를 이은 길이와 같다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">날씨와 예보의 엔트로피 (비트)</text>
+{rows.map((r) => {
+  let at = 0;
+  return (
+    <g>
+      <text class="hd" x={X0 - 12} y={r.y + 24} text-anchor="end" fill="var(--ink)">{r.name}</text>
+      {r.parts.map((p) => {
+        const x = xs(at);
+        at += p.w;
+        return (
+          <g>
+            <rect x={x} y={r.y} width={p.w * S2} height="38" rx="2"
+                  fill={p.k === 2 ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={p.k === 2 ? 0.14 : 1}
+                  stroke={p.k === 2 ? 'var(--accent)' : p.k === 1 ? 'var(--ink)' : 'var(--muted)'} stroke-width={p.k === 0 ? 1 : 1.5}/>
+            <text class="cap" x={x + (p.w * S2) / 2} y={r.y + 23} text-anchor="middle" fill="var(--ink)">{p.t}</text>
+          </g>
+        );
+      })}
+    </g>
+  );
+})}
+<line x1={xs(HXY)} y1="40" x2={xs(HXY)} y2="206" stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>
+<line x1={xs(2 * HX)} y1="40" x2={xs(2 * HX)} y2="112" stroke="var(--muted)" stroke-width="1" stroke-dasharray="4 3"/>
+<text class="cap" x={xs(HXY) + 8} y="134" fill="var(--accent-strong)">겹친 양 0.192</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 12.5px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

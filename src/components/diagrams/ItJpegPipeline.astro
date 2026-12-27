@@ -1,0 +1,37 @@
+---
+// 『정보 이론』 JPEG의 단계
+const B = [['색 변환', 'YCbCr, 색차 축소'], ['DCT', '8×8 블록'], ['양자화', '고주파는 거칠게'], ['무손실 부호화', '지그재그, 허프만']];
+const X = (i: number) => 24 + i * 162;
+---
+<div class="dg">
+<svg viewBox="0 0 672 168" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="JPEG은 색 변환, 8×8 DCT, 양자화, 무손실 부호화를 차례로 거친다. 정보를 버리는 곳은 색차 축소와 양자화다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">JPEG 부호화의 단계</text>
+{B.map(([t, s], i) => (
+  <g>
+    <rect x={X(i)} y="48" width="138" height="60" rx="3" fill={i === 2 ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={i === 2 ? 0.14 : 1} stroke={i === 2 ? 'var(--accent)' : 'var(--muted)'} stroke-width="1.3"/>
+    <text class="hd" x={X(i) + 69} y="74" text-anchor="middle" fill={i === 2 ? 'var(--accent-strong)' : 'var(--ink)'}>{t}</text>
+    <text class="cap" x={X(i) + 69} y="94" text-anchor="middle" fill="var(--muted)">{s}</text>
+    {i < 3 && <g><line x1={X(i) + 138} y1="78" x2={X(i) + 154} y2="78" stroke="var(--ink)" stroke-width="1.5"/><polygon points={`${X(i) + 162},78 ${X(i) + 153},74 ${X(i) + 153},82`} fill="var(--ink)"/></g>}
+  </g>
+))}
+<text class="cap" x={X(0) + 69} y="130" text-anchor="middle" fill="var(--accent-strong)">색차를 줄이면 손실</text>
+<text class="cap" x={X(1) + 69} y="130" text-anchor="middle" fill="var(--muted)">되돌릴 수 있음</text>
+<text class="cap" x={X(2) + 69} y="130" text-anchor="middle" fill="var(--accent-strong)">손실</text>
+<text class="cap" x={X(3) + 69} y="130" text-anchor="middle" fill="var(--muted)">되돌릴 수 있음</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

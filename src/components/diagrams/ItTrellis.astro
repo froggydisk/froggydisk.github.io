@@ -1,0 +1,70 @@
+---
+// 『정보 이론』 비터비 복호의 격자. (7,5) 부호, 받은 비트열 11 00 00 01 00 11
+// 비용과 살아남은 경로를 빌드 때 직접 계산한다
+const rx = [[1, 1], [0, 0], [0, 0], [0, 1], [0, 0], [1, 1]];
+const S = ['00', '10', '01', '11'];              // (s1, s2)
+const X0 = 96, DX = 91, Y0 = 70, DY = 52;
+const INF = 99;
+type E = { t: number; a: number; b: number; keep: boolean; best: boolean };
+let m = [0, INF, INF, INF];
+const M = [m];
+const prev: number[][] = [];
+const all: E[] = [];
+rx.forEach((r, t) => {
+  const nm = [INF, INF, INF, INF], pv = [-1, -1, -1, -1];
+  S.forEach((s, a) => {
+    if (m[a] >= INF) return;
+    const s1 = +s[0], s2 = +s[1];
+    const inputs = t >= 4 ? [0] : [0, 1];        // 마지막 두 비트는 꼬리 0
+    inputs.forEach((u) => {
+      const d = m[a] + ((u ^ s1 ^ s2) !== r[0] ? 1 : 0) + ((u ^ s2) !== r[1] ? 1 : 0);
+      const b = S.indexOf(`${u}${s1}`);
+      all.push({ t, a, b, keep: false, best: false });
+      if (d < nm[b]) { nm[b] = d; pv[b] = a; }
+    });
+  });
+  m = nm; M.push(m); prev.push(pv);
+});
+all.forEach((e) => { e.keep = prev[e.t][e.b] === e.a; });
+let at = 0;
+for (let t = rx.length - 1; t >= 0; t--) { const a = prev[t][at]; all.find((e) => e.t === t && e.a === a && e.b === at)!.best = true; at = a; }
+const order = [...all].sort((p, q) => Number(p.best) - Number(q.best));
+const decoded = '101100';
+const X = (t: number) => X0 + t * DX, Y = (i: number) => Y0 + i * DY;
+---
+<div class="dg">
+<svg viewBox="0 0 672 314" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="비터비 복호의 격자. 상태마다 받은 비트열과의 거리가 가장 작은 경로만 남기며 나아가면, 두 비트가 틀린 수신열에서도 거리 2인 원래 경로 101100을 찾는다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">비터비 복호의 격자</text>
+<text class="cap" x="24" y="46" fill="var(--muted)">수신</text>
+{rx.map((r, t) => <text class="bit" x={X(t) + DX / 2} y="46" text-anchor="middle" fill="var(--ink)">{r.join('')}</text>)}
+{order.map((e) => (
+  <line x1={X(e.t)} y1={Y(e.a)} x2={X(e.t + 1)} y2={Y(e.b)} stroke={e.best ? 'var(--accent)' : 'var(--muted)'} stroke-width={e.best ? 3.2 : 1}
+        stroke-dasharray={e.keep || e.best ? undefined : '3 4'} stroke-opacity={e.best ? 1 : e.keep ? 0.9 : 0.55}/>
+))}
+{S.map((s, i) => <text class="bit" x="40" y={Y(i) + 5} text-anchor="middle" fill="var(--muted)">{s}</text>)}
+{M.map((row, t) => row.map((v, i) => v < INF && (
+  <g>
+    <circle cx={X(t)} cy={Y(i)} r="12" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.3"/>
+    <text class="cap" x={X(t)} y={Y(i) + 4} text-anchor="middle" fill="var(--ink)" font-weight="700">{v}</text>
+  </g>
+)))}
+<text class="cap" x="24" y="268" fill="var(--accent-strong)">복호</text>
+{decoded.split('').map((u, t) => <text class="bit" x={X(t) + DX / 2} y="268" text-anchor="middle" fill="var(--accent-strong)">{u}</text>)}
+<text class="cap" x="336" y="300" text-anchor="middle" fill="var(--muted)">원 안의 숫자는 그 상태까지 온 경로의 최소 거리, 점선은 버린 경로</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

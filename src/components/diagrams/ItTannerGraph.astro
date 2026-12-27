@@ -1,0 +1,44 @@
+---
+// 『정보 이론』 태너 그래프. (7,4) 해밍 부호의 패리티 검사 행렬을 이분 그래프로 그린다
+const H = [[1, 1, 0, 1, 1, 0, 0], [1, 0, 1, 1, 0, 1, 0], [0, 1, 1, 1, 0, 0, 1]];
+const vx = (j: number) => 96 + j * 80;
+const cx = (i: number) => 176 + i * 160;
+const V = 190, K = 72;
+---
+<div class="dg">
+<svg viewBox="0 0 672 252" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="해밍 부호의 패리티 검사 행렬을 변수 마디 일곱 개와 검사 마디 세 개로 그린 태너 그래프. 행렬의 1마다 선이 하나씩 있다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">태너 그래프</text>
+{H.flatMap((r, i) => r.map((b, j) => b === 1 && (
+  <line x1={cx(i)} y1={K} x2={vx(j)} y2={V} stroke={j === 3 ? 'var(--accent)' : 'var(--muted)'} stroke-width={j === 3 ? 2 : 1.2}/>
+)))}
+{H.map((_, i) => (
+  <g>
+    <rect x={cx(i) - 14} y={K - 14} width="28" height="28" fill="var(--ink)"/>
+    <text class="hd" x={cx(i)} y={K + 5} text-anchor="middle" fill="var(--bg)">+</text>
+  </g>
+))}
+{H[0].map((_, j) => (
+  <g>
+    <circle cx={vx(j)} cy={V} r="15" fill="var(--bg)" stroke={j === 3 ? 'var(--accent)' : 'var(--ink)'} stroke-width="1.6"/>
+    <text class="cap" x={vx(j)} y={V + 4} text-anchor="middle" fill={j === 3 ? 'var(--accent-strong)' : 'var(--ink)'}>{`c${j + 1}`}</text>
+  </g>
+))}
+<text class="cap" x="24" y={K + 4} fill="var(--muted)">검사 마디</text>
+<text class="cap" x="336" y="238" text-anchor="middle" fill="var(--muted)">변수 마디. 검사 마디에 연결된 비트를 모두 더하면 0이 되어야 한다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

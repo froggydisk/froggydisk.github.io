@@ -1,0 +1,52 @@
+---
+// 『정보 이론』 (7, 5) 합성곱 부호의 부호화기. c1 = u+s1+s2, c2 = u+s2
+---
+<div class="dg">
+<svg viewBox="0 0 672 256" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="구속장 3, 부호율 1/2인 합성곱 부호화기. 입력 비트와 직전 두 비트를 배타적 논리합으로 더해 비트 하나마다 출력 두 비트를 만든다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">부호율 1/2, 구속장 3인 부호화기</text>
+<text class="hd" x="40" y="133" fill="var(--ink)">입력 u</text>
+<line x1="88" y1="128" x2="250" y2="128" stroke="var(--ink)" stroke-width="1.5"/>
+<polygon points="260,128 250,124 250,132" fill="var(--ink)"/>
+<rect x="260" y="106" width="84" height="44" rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="hd" x="302" y="133" text-anchor="middle" fill="var(--ink)">s1</text>
+<line x1="344" y1="128" x2="410" y2="128" stroke="var(--ink)" stroke-width="1.5"/>
+<polygon points="420,128 410,124 410,132" fill="var(--ink)"/>
+<rect x="420" y="106" width="84" height="44" rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="hd" x="462" y="133" text-anchor="middle" fill="var(--ink)">s2</text>
+<path d="M504 128 H540 V56" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M540 128 V204" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M170 128 V56 H372" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M170 128 V204 H529" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M382 128 V67" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+<path d="M392 56 H530" fill="none" stroke="var(--ink)" stroke-width="1.5"/>
+{[[382, 56], [540, 56], [540, 204]].map(([x, y]) => (
+  <g>
+    <circle cx={x} cy={y} r="11" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.6"/>
+    <line x1={x - 6} y1={y} x2={x + 6} y2={y} stroke="var(--accent-strong)" stroke-width="1.6"/><line x1={x} y1={y - 6} x2={x} y2={y + 6} stroke="var(--accent-strong)" stroke-width="1.6"/>
+  </g>
+))}
+{[[170, 128], [382, 128], [540, 128]].map(([x, y]) => <circle cx={x} cy={y} r="3" fill="var(--ink)"/>)}
+<line x1="551" y1="56" x2="582" y2="56" stroke="var(--ink)" stroke-width="1.5"/><polygon points="592,56 582,52 582,60" fill="var(--ink)"/>
+<line x1="551" y1="204" x2="582" y2="204" stroke="var(--ink)" stroke-width="1.5"/><polygon points="592,204 582,200 582,208" fill="var(--ink)"/>
+<text class="hd" x="600" y="61" fill="var(--accent-strong)">출력 c1</text>
+<text class="hd" x="600" y="209" fill="var(--accent-strong)">출력 c2</text>
+<text class="cap" x="302" y="170" text-anchor="middle" fill="var(--muted)">직전 비트</text>
+<text class="cap" x="462" y="170" text-anchor="middle" fill="var(--muted)">그 앞 비트</text>
+<text class="cap" x="336" y="242" text-anchor="middle" fill="var(--muted)">+ 표시는 배타적 논리합</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

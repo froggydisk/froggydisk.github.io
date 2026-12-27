@@ -1,0 +1,55 @@
+---
+// 『정보 이론』 산술 부호화. 확률 (0.4, 0.3, 0.2, 0.1)로 BAC를 부호로 바꾸며 구간을 좁힌다
+const P = [0.4, 0.3, 0.2, 0.1], S = ['A', 'B', 'C', 'D'];
+const cum = [0, 0.4, 0.7, 0.9, 1];
+const msg = [1, 0, 2];
+const L = 60, W = 552;
+const rows: { lo: number; w: number; pick: number; y: number }[] = [];
+let lo = 0, w = 1;
+msg.forEach((s, i) => { rows.push({ lo, w, pick: s, y: 58 + i * 76 }); lo += w * cum[s]; w *= P[s]; });
+const f = (v: number) => String(Math.round(v * 10000) / 10000);
+const last = { lo, w, y: 58 + 3 * 76 };
+---
+<div class="dg">
+<svg viewBox="0 0 672 350" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="산술 부호화가 BAC를 부호로 바꾸는 과정. 구간이 0부터 1에서 B의 0.4부터 0.7, A의 0.4부터 0.52, C의 0.484부터 0.508로 차례로 좁아진다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">BAC의 산술 부호화</text>
+{rows.map((r) => (
+  <g>
+    {S.map((s, i) => {
+      const x = L + cum[i] * W, ww = P[i] * W, on = i === r.pick;
+      return (
+        <g>
+          <rect x={x} y={r.y} width={ww} height="30" fill={on ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={on ? 0.2 : 1} stroke={on ? 'var(--accent)' : 'var(--rule)'} stroke-width={on ? 1.5 : 1}/>
+          <text class="hd" x={x + ww / 2} y={r.y + 20} text-anchor="middle" fill={on ? 'var(--accent-strong)' : 'var(--muted)'}>{s}</text>
+        </g>
+      );
+    })}
+    <text class="cap" x={L - 8} y={r.y + 20} text-anchor="end" fill="var(--muted)">{f(r.lo)}</text>
+    <text class="cap" x={L + W + 8} y={r.y + 20} fill="var(--muted)">{f(r.lo + r.w)}</text>
+    <line x1={L + cum[r.pick] * W} y1={r.y + 32} x2={L} y2={r.y + 74} stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>
+    <line x1={L + cum[r.pick + 1] * W} y1={r.y + 32} x2={L + W} y2={r.y + 74} stroke="var(--accent)" stroke-width="1" stroke-dasharray="4 3"/>
+  </g>
+))}
+<rect x={L} y={last.y} width={W} height="30" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.5"/>
+<text class="cap" x={L - 8} y={last.y + 20} text-anchor="end" fill="var(--ink)">{f(last.lo)}</text>
+<text class="cap" x={L + W + 8} y={last.y + 20} fill="var(--ink)">{f(last.lo + last.w)}</text>
+<line x1={L + ((0.484375 - last.lo) / last.w) * W} y1={last.y - 4} x2={L + ((0.484375 - last.lo) / last.w) * W} y2={last.y + 34} stroke="var(--accent)" stroke-width="2"/>
+<text class="bit" x={L + ((0.484375 - last.lo) / last.w) * W + 8} y={last.y + 20} fill="var(--accent-strong)">0.011111 (이진수) = 0.484375</text>
+<text class="cap" x="336" y="336" text-anchor="middle" fill="var(--muted)">마지막 구간의 폭 0.024는 세 기호의 확률 0.3 × 0.4 × 0.2와 같다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 12px; }
+.dg .bit { font-family: var(--font-mono); font-size: 12.5px; font-weight: 700; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>
