@@ -14,7 +14,7 @@
 ## Tech Stack
 
 ### Core Framework
-- **Astro 7.3.1** - Static site generator optimized for performance
+- **Astro 7.5.3** - Static site generator optimized for performance
 - **TypeScript (strict mode)** - Type-safe configuration and components
 - **MDX** - Enhanced markdown with component support
 
@@ -713,5 +713,5 @@ npm run preview
 ---
 
 **Last Updated**: October 9, 2026
-**Framework**: Astro 7.3.1
+**Framework**: Astro 7.5.3
 **Node**: 22
