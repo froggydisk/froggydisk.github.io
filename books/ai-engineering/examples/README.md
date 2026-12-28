@@ -12,7 +12,7 @@ python books/ai-engineering/examples/sampling.py
 python -m unittest discover -s books/ai-engineering/examples -p 'test_*.py' -v
 ```
 
-`requirements.txt`는 직접 사용하는 패키지 버전이다. `requirements-lock.txt`는 검증 환경의 전체 설치 목록이며 당시 함께 설치한 httpx 등도 포함한다. 플랫폼별 바이너리 호환성은 별도로 확인한다.
+`requirements.txt`는 직접 사용하는 패키지 버전이다. `requirements-lock.txt`는 검증 환경의 전체 설치 목록이며 당시 함께 설치한 httpx 등도 포함한다. 플랫폼별 바이너리 호환성은 별도로 확인한다. 2026-12-28에 보안 취약점이 있는 버전을 올리고 전체 예제를 다시 실행했다. 비교 결과는 상위 디렉터리의 `VALIDATION.md`에 있다.
 
 외부 모델 호출에는 실행 환경에 `OPENAI_API_KEY`와 `OPENAI_MODEL`이 필요하다. 키를 파일이나 커밋에 넣지 않는다. 모델은 해당 계정에서 Responses API 텍스트 입력과 요청 인자를 지원하는 식별자로 지정한다.
 
@@ -54,7 +54,7 @@ python books/ai-engineering/examples/local_model.py '교육비 한도와 신청 
 python books/ai-engineering/examples/local_evaluation.py > /tmp/local-evaluation-new.json
 ```
 
-최초 모델 다운로드 이후 평가 스크립트는 로컬 캐시만 사용한다. `.model-cache`는 Git에서 제외한다. 기존 실측 기록은 `../experiments/local-cpu.json`, 최초 다운로드 포함 실행은 `local-first-download.json`, 출력 한도·예산 경계 검사는 `local-boundaries.json`이다. `requirements-local-lock.txt`는 로컬 실행 의존성을 추가한 시점의 전체 설치 목록이다. 기본 `requirements-lock.txt`는 3장 검증 시점의 기록으로 유지한다.
+최초 모델 다운로드 이후 평가 스크립트는 로컬 캐시만 사용한다. `.model-cache`는 Git에서 제외한다. 기존 실측 기록은 `../experiments/local-cpu.json`, 최초 다운로드 포함 실행은 `local-first-download.json`, 출력 한도·예산 경계 검사는 `local-boundaries.json`이다. `requirements-local-lock.txt`는 로컬 실행 의존성을 추가한 시점의 전체 설치 목록이다. 기본 `requirements-lock.txt`는 3장 예제에 필요한 패키지만 담는다. 두 목록 모두 2026-12-28에 보안 갱신한 버전이며, `../experiments`의 기록에 적힌 버전은 최초 실측 당시의 값이다.
 
 반복 실행의 시간은 달라질 수 있다. 평가 스크립트는 모델 품질을 자동 채점하지 않으며 `expected`는 작성자가 정한 판정 기준이다. 본문의 판정은 실제 출력을 그 기준과 대조한 결과다. 이 로컬 어댑터는 3장의 결과 타입을 공유하지만 5장의 제약 생성·출력 검증 파이프라인을 대체하지 않는다.
 

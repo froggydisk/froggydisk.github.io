@@ -207,3 +207,15 @@ npm run build 종료 코드 0, Pagefind 146페이지. verify_site.py가 10개 �
 - package_examples.py는 예제·실험의 허용 파일만 ZIP에 묶는다. 모델/환경/비밀/합성 바이너리를 제외한다. 부록 D에 다운로드와 설치·실행 순서를 제공한다.
 
 한계는 FINAL-DESIGN.md와 본문에 통합했다. 인터넷 공개 배포·실제 모델 동시 부하·학습·영상/이미지 생성 모델은 미실행이다. 책의 완료를 예제 모델의 운영 채택으로 표현하지 않는다. 기존 package.json/package-lock.json 및 다른 콘텐츠의 작업을 덮어쓰거나 되돌리지 않았다.
+
+## 2026-12-28: 예제 의존성 보안 갱신
+
+Dependabot이 알린 취약 버전을 올렸다. Transformers 5.16.1→5.27.1, huggingface-hub 1.30.0→2.8.0, Pillow 12.3.0→13.0.0, filelock 3.32.5→4.7.0, PyJWT 2.13.0→2.15.1, certifi 2026.7.22→2026.11.20, setuptools 84.0.0→84.2.1. 새 조합에 맞춰 tokenizers 0.23.3, hf-xet 1.8.2, httpx 0.29.0 등도 바뀌고 kernels·tomlkit이 추가됐다. openai·httpx2·pydantic·torch·mcp의 버전은 그대로다.
+
+- Python 3.14.6, macOS arm64에서 갱신 전 환경과 새 환경을 나란히 두고 같은 예제를 실행했다. 모델은 기존 캐시를 오프라인으로 썼다.
+- 두 환경 모두 unittest 106개 통과, 예제 18회 실행 종료 코드 0. local_model.py는 local_evaluation.py를 통해 실행했다.
+- 시각·소요 시간·버전 표기·무작위 식별자를 뺀 출력이 모두 같았다. Qwen 생성문, E5 검색 점수, OCR·Whisper 전사 결과와 CER이 포함된다. 9장의 contract_failed 판정도 그대로다.
+- experiments의 기록은 최초 실측이므로 바꾸지 않았다.
+- 전체 버전을 OSV에서 조회해 Pillow의 GHSA-rr9w-vmjp-9cg9(중간) 1건이 남은 것을 확인했다. 수정 버전이 아직 없으며 예제는 해당 기능인 ImageMath를 쓰지 않는다.
+
+한계: 외부 API 실제 호출은 이번에도 실행하지 않았다. 다른 운영체제와 Python 버전은 확인하지 않았다.

@@ -17,7 +17,7 @@ HTTP는 localhost 단일 사용자 교육용이며 일반 사용자 인증·인�
 
 ## 고정 기준
 
-모델·임베딩·음성·OCR 리비전은 부록 D에 기록했다. 기본 SDK는 openai 3.8.0, httpx2 2.12.0, Pydantic 2.13.5. 로컬은 Transformers 5.16.1/PyTorch 2.14.0 CPU float32 4스레드. MCP SDK 1.30.0, 협상 2025-11-25. 최종 설치 목록은 examples/requirements-final-lock.txt.
+모델·임베딩·음성·OCR 리비전은 부록 D에 기록했다. 기본 SDK는 openai 3.8.0, httpx2 2.12.0, Pydantic 2.13.5. 로컬은 Transformers 5.27.1/PyTorch 2.14.0 CPU float32 4스레드(최초 실측은 Transformers 5.16.1, 2026-12-28 보안 갱신). MCP SDK 1.30.0, 협상 2025-11-25. 최종 설치 목록은 examples/requirements-final-lock.txt.
 
 ## 검증과 결정
 
