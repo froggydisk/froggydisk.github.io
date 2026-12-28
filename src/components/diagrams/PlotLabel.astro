@@ -7,7 +7,7 @@
  * foreignObject는 글자 폭을 미리 알 수 없어 넉넉한 상자(BOX_W)를 잡고 flex로 정렬한다.
  * (x, y)는 <text>와 같이 기준선 좌표다.
  */
-import katex from 'katex';
+import { renderMath } from '../../plugins/math-variant.mjs';
 
 interface Props {
   x: number;
@@ -31,7 +31,7 @@ const html = isMath
       .split(/(\$[^$]+\$)/)
       .map((part) =>
         part.startsWith('$') && part.endsWith('$')
-          ? katex.renderToString(part.slice(1, -1), { output: 'mathml', throwOnError: false, strict: false })
+          ? renderMath(part.slice(1, -1))
           : esc(part),
       )
       .join('')

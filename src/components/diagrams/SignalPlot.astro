@@ -17,7 +17,7 @@
  * 색은 사이트 토큰만 쓰고 전부 속성으로 준다 (diagrams.md: <style>에 fill·stroke 금지).
  * 화살촉은 marker 대신 다각형으로 그린다 — 한 페이지에 여러 번 들어가면 marker id가 겹친다.
  */
-import katex from 'katex';
+import { renderMath } from '../../plugins/math-variant.mjs';
 import PlotLabel from './PlotLabel.astro';
 
 type Fn = (x: number) => number;
@@ -84,7 +84,7 @@ const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').re
 const capHtml = (caption ?? '')
   .split(/(\$[^$]+\$)/)
   .map((part) => (part.startsWith('$') && part.endsWith('$')
-    ? katex.renderToString(part.slice(1, -1), { output: 'mathml', throwOnError: false, strict: false })
+    ? renderMath(part.slice(1, -1))
     : escHtml(part)))
   .join('');
 

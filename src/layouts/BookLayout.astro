@@ -234,3 +234,24 @@ const jsonLd = {
     </script>
   )}
 </BaseLayout>
+
+<script>
+  /*
+    크롬은 제곱근의 폭을 가장 큰 근호에 맞춰 잡아서 √3 뒤에 0.4em쯤 빈칸을 남긴다.
+    남는 폭은 글꼴과 브라우저마다 달라 CSS 상수로 못 줄인다. 실제로 재서 그만큼만 당긴다.
+  */
+  const tightenRoots = () => {
+    const roots = [...document.querySelectorAll<HTMLElement>('.page-content > :not(.dg) msqrt:not([data-tight])')];
+    const gaps = roots.map((root) => {
+      const inner = root.lastElementChild;
+      if (!inner) return 0;
+      return (root.getBoundingClientRect().right - inner.getBoundingClientRect().right) / parseFloat(getComputedStyle(root).fontSize);
+    });
+    roots.forEach((root, i) => {
+      root.dataset.tight = '';
+      if (gaps[i] > 0.1 && gaps[i] < 1) root.style.marginRight = `${(0.04 - gaps[i]).toFixed(3)}em`;
+    });
+  };
+  tightenRoots();
+  document.addEventListener('astro:page-load', tightenRoots);
+</script>

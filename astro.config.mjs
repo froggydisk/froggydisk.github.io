@@ -12,6 +12,7 @@ import rehypeAutolinkHeadings from 'rehype-autolink-headings';
 import rehypeRaw from 'rehype-raw';
 import rehypeImageAttrs from './src/plugins/rehype-image-attrs.mjs';
 import rehypeStripHeadingMark from './src/plugins/rehype-strip-heading-mark.mjs';
+import rehypeMathVariant from './src/plugins/math-variant.mjs';
 import devEditor from './src/integrations/dev-editor.mjs';
 import { isStubFile } from './src/utils/stub.mjs';
 
@@ -268,6 +269,8 @@ export default defineConfig({
         rehypeRaw,
         rehypeImageAttrs,
         [rehypeKatex, { output: 'mathml', strict: false, throwOnError: false }],
+        // 크롬이 무시하는 mathvariant(굵은 글자·흑판체·필기체)를 유니코드 글자로 바꾼다
+        rehypeMathVariant,
       ],
     }),
   },
