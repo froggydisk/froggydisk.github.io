@@ -245,13 +245,17 @@
     top: 0;
     left: 0;
     z-index: 60;
-    /* 이 사이트는 border-box가 아니다. padding 40px이 더해지므로
-       실제 폭은 여기 값 + 40px. 스크림을 탭할 여지를 남겨야 닫을 수 있다. */
-    width: min(272px, 68vw);
+    /* 이 사이트는 border-box가 아니라서 여기만 바꾼다. 안 바꾸면 위아래 padding만큼
+       서랍이 화면보다 길어져 맨 아래 장이 잘린다. 스크림을 탭할 여지를 남겨야 닫을 수 있다. */
+    box-sizing: border-box;
+    width: calc(min(272px, 68vw) + 40px);
+    /* 100vh는 모바일 주소창 뒤쪽까지 포함한다. dvh를 모르는 브라우저만 vh를 쓴다 */
     height: 100vh;
+    height: 100dvh;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 22px 20px 28px;
+    /* 아래 여백은 화면 아래에 떠 있는 주소창 위로 마지막 장을 끌어올릴 자리다 */
+    padding: 22px 20px calc(80px + env(safe-area-inset-bottom));
     background: var(--bg);
     border-right: 1px solid var(--rule);
     transform: translateX(-102%);
