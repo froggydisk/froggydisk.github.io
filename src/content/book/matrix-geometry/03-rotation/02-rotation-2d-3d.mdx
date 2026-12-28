@@ -1,0 +1,190 @@
+---
+title: 2차원과 3차원의 회전
+description: 평면에서 한 점을 중심으로 돌리는 방법, 세 좌표축을 기준으로 한 회전행렬, 회전의 순서, 모든 3차원 회전에 회전축이 있는 이유, 로드리게스 공식, 오일러 각과 짐벌 잠금을 설명한다.
+last_modified_at: 2026-12-29
+---
+
+import PlaneMap from "../../../../components/diagrams/PlaneMap.astro";
+import { letterF, iso, axes3, mul3, arc, arrowEnd } from "../../../../components/diagrams/plane-shapes.mjs";
+
+export const moved = letterF.map(([x, y]) => [x + 1, y + 1]);
+export const aboutOrigin = moved.map(([x, y]) => [-y, x]);
+export const aboutCorner = letterF.map(([x, y]) => [1 - y, 1 + x]);
+export const quarter = (a, b) => arc([0, 0], 1.25, 8, 82).map(([p, q]) => iso([0, 1, 2].map((i) => p * a[i] + q * b[i])));
+export const [ex, ey, ez] = [[1, 0, 0], [0, 1, 0], [0, 0, 1]];
+export const card = (m) => letterF.map(([a, b]) => iso(mul3(m, [0, a, b])));
+export const ring = (from, to) => arc([0, 0], 1.7, from, to).map(([p, q]) => iso([p, q, 1.5]));
+export const at = (deg) => [1.7 * Math.cos((deg * Math.PI) / 180), 1.7 * Math.sin((deg * Math.PI) / 180), 1.5];
+
+책상 위에 휴대전화를 화면이 위로 오게 놓고 두 번 돌려 보자. 먼 쪽 변을 들어 $90°$ 세운 다음 위에서 볼 때 시계 방향으로 $90°$ 돌리면 화면이 옆을 향한다. 순서를 바꾸어 시계 방향으로 먼저 돌리고 나서 먼 쪽 변을 들어 세우면 화면이 보는 사람을 향한다. 평면에서는 어느 쪽을 먼저 돌려도 각을 더한 만큼 돌아가지만 3차원에서는 순서에 따라 결과가 달라진다. 3차원 회전을 다루기가 까다로운 까닭이 대부분 여기서 나온다.
+
+## 평면의 회전
+
+원점을 중심으로 하는 평면의 회전은 각 $\theta$ 하나로 정해지고 행렬 $R(\theta)$로 나타낸다. 원점이 아닌 점 $\mathbf{p}$를 중심으로 돌리려면 $\mathbf{p}$가 원점에 오도록 옮긴 다음 돌리고, 다시 제자리로 옮기면 된다.
+
+$$
+\mathbf{x}' = R(\theta)(\mathbf{x} - \mathbf{p}) + \mathbf{p}
+$$
+
+> **예제.** $(3, 1)$을 $(1, 1)$을 중심으로 시계 반대 방향으로 $90°$ 돌려라.
+>
+> $\mathbf{x} - \mathbf{p} = (2, 0)$이고, $90°$ 돌리면 $(0, 2)$다. 여기에 $\mathbf{p}$를 더하면 $(1, 3)$이다.
+
+<PlaneMap
+  label="같은 90도 회전이라도 원점을 중심으로 돌리면 도형의 위치까지 크게 바뀌고, 도형의 모서리를 중심으로 돌리면 그 모서리는 제자리에 남는다"
+  caption="글자 F를 $90°$ 돌린 결과. 원점을 중심으로 돌릴 때(왼쪽)와 점 $\mathbf{p} = (1, 1)$을 중심으로 돌릴 때(오른쪽)."
+  panels={[
+    { x: [-3.4, 2.7], y: [-0.5, 3.4], title: '원점을 중심으로', polys: [{ points: moved, accent: false }, { points: aboutOrigin }], points: [{ at: [0, 0], accent: true }] },
+    { x: [-3.4, 2.7], y: [-0.5, 3.4], title: '$\\mathbf{p}$를 중심으로', polys: [{ points: moved, accent: false }, { points: aboutCorner }], points: [{ at: [1, 1], accent: true, label: '$\\mathbf{p}$', shift: [0, 20] }] },
+  ]}
+/>
+
+회전행렬에서 각을 되찾을 때는 첫째 열 $(\cos\theta, \sin\theta)$를 쓴다. $\cos\theta$만으로는 $\theta$와 $-\theta$를 구별할 수 없으므로 두 성분을 모두 받는 함수 $\operatorname{atan2}(\sin\theta, \cos\theta)$로 계산한다.
+
+## 세 좌표축의 회전
+
+3차원에서 $z$축을 중심으로 돌리면 $z$좌표는 그대로이고 $x$, $y$좌표만 평면의 회전처럼 바뀐다. $x$축과 $y$축을 중심으로 하는 회전도 같은 방법으로 적는다.
+
+$$
+R_x(\theta) = \begin{bmatrix} 1 & 0 & 0 \\ 0 & \cos\theta & -\sin\theta \\ 0 & \sin\theta & \cos\theta \end{bmatrix}
+$$
+
+$$
+R_y(\theta) = \begin{bmatrix} \cos\theta & 0 & \sin\theta \\ 0 & 1 & 0 \\ -\sin\theta & 0 & \cos\theta \end{bmatrix}
+$$
+
+$$
+R_z(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta & 0 \\ \sin\theta & \cos\theta & 0 \\ 0 & 0 & 1 \end{bmatrix}
+$$
+
+회전의 방향은 **오른손 법칙**으로 정한다. 오른손 엄지를 축의 양의 방향으로 뻗었을 때 나머지 손가락이 감기는 쪽이 양의 방향이다. $x$축을 중심으로 돌리면 $y$축이 $z$축 쪽으로, $y$축을 중심으로 돌리면 $z$축이 $x$축 쪽으로, $z$축을 중심으로 돌리면 $x$축이 $y$축 쪽으로 움직인다. $R_y$만 $-\sin\theta$가 왼쪽 아래에 있는 것도 $x$축이 아니라 $z$축에서 출발하기 때문이다.
+
+<PlaneMap
+  label="x축 회전은 y축을 z축 쪽으로, y축 회전은 z축을 x축 쪽으로, z축 회전은 x축을 y축 쪽으로 돌린다"
+  caption="세 좌표축을 중심으로 하는 회전의 양의 방향"
+  panels={[
+    { x: [-1.4, 1.9], y: [-1.1, 1.9], title: '$R_x(\\theta)$', grid: false, axes: false, curves: [{ points: quarter(ey, ez), accent: true }], vectors: [...axes3(1.5), arrowEnd(quarter(ey, ez), { accent: true })] },
+    { x: [-1.4, 1.9], y: [-1.1, 1.9], title: '$R_y(\\theta)$', grid: false, axes: false, curves: [{ points: quarter(ez, ex), accent: true }], vectors: [...axes3(1.5), arrowEnd(quarter(ez, ex), { accent: true })] },
+    { x: [-1.4, 1.9], y: [-1.1, 1.9], title: '$R_z(\\theta)$', grid: false, axes: false, curves: [{ points: quarter(ex, ey), accent: true }], vectors: [...axes3(1.5), arrowEnd(quarter(ex, ey), { accent: true })] },
+  ]}
+/>
+
+## 회전의 순서
+
+3차원 회전행렬의 곱은 순서를 바꾸면 결과가 달라진다. $x$축으로 $90°$ 돌린 다음 $z$축으로 $90°$ 돌리는 행렬과 순서를 바꾼 행렬을 비교하면 다음과 같다.
+
+$$
+R_z(90°)R_x(90°) = \begin{bmatrix} 0 & 0 & 1 \\ 1 & 0 & 0 \\ 0 & 1 & 0 \end{bmatrix}
+$$
+
+$$
+R_x(90°)R_z(90°) = \begin{bmatrix} 0 & -1 & 0 \\ 0 & 0 & -1 \\ 1 & 0 & 0 \end{bmatrix}
+$$
+
+첫째 행렬을 곱하면 $x$축은 $y$축으로, $y$축은 $z$축으로, $z$축은 $x$축으로 간다. 둘째 행렬을 곱하면 $x$축은 $z$축으로 가고, $y$축과 $z$축은 각각 $x$축과 $y$축의 반대 방향으로 간다.
+
+<PlaneMap
+  label="같은 두 회전을 순서만 바꾸어 적용하면 글자 F가 서로 다른 방향을 향한다"
+  caption="$yz$평면에 세운 글자 F(왼쪽)를 $x$축으로 돌린 다음 $z$축으로 돌린 결과(가운데)와 순서를 바꾼 결과(오른쪽)"
+  panels={[
+    { x: [-2.1, 2.7], y: [-1.3, 2.7], title: '처음', grid: false, axes: false, polys: [{ points: card([ex, ey, ez]), accent: false }], vectors: axes3(2.3) },
+    { x: [-2.1, 2.7], y: [-1.3, 2.7], title: '$R_zR_x$', grid: false, axes: false, polys: [{ points: card([[0, 0, 1], [1, 0, 0], [0, 1, 0]]) }], vectors: axes3(2.3) },
+    { x: [-2.1, 2.7], y: [-1.3, 2.7], title: '$R_xR_z$', grid: false, axes: false, polys: [{ points: card([[0, -1, 0], [0, 0, -1], [1, 0, 0]]) }], vectors: axes3(2.3) },
+  ]}
+/>
+
+각이 작으면 순서의 영향도 작다. 두 회전의 각이 $\varepsilon$ 정도로 작을 때 순서를 바꾸어 생기는 차이는 $\varepsilon^2$에 비례한다. 자이로 센서가 짧은 간격마다 측정한 세 축의 회전각은 어느 축부터 적용해도 결과가 거의 같다.
+
+## 회전축
+
+3차원 회전은 여러 번 이어서 해도 결국 어떤 축을 중심으로 한 번 돌린 것과 같다. 이 사실을 **오일러의 회전 정리**라고 한다. 회전행렬 $R$을 곱해도 움직이지 않는 벡터가 있다는 것만 보이면 되므로 $\det(R - I) = 0$인지 확인한다. $\det R = 1$이고 $RR^\top = I$이므로
+
+$$
+\det(R - I) = \det\!\left(R(I - R^\top)\right) = \det(I - R^\top) = \det(I - R)
+$$
+
+이다. 그런데 $3 \times 3$ 행렬의 부호를 모두 바꾸면 행렬식의 부호도 바뀌므로 $\det(I - R) = {-\det(R - I)}$이다. 어떤 수와 그 수의 부호를 바꾼 것이 같으려면 0이어야 한다. 따라서 $R\mathbf{u} = \mathbf{u}$를 만족하는 단위벡터 $\mathbf{u}$가 있고, 이 방향이 **회전축**이다.
+
+회전각은 대각선 성분을 더한 값으로 구한다. 이 값을 **대각합**이라고 하고 $\operatorname{tr} R$로 적는다. $\operatorname{tr}(AB) = \operatorname{tr}(BA)$이므로 대각합은 기저를 바꾸어도 달라지지 않는다. 회전축을 $z$축으로 삼은 기저에서는 회전행렬이 $R_z(\theta)$이므로 다음 관계가 나온다.
+
+$$
+\operatorname{tr} R = 1 + 2\cos\theta
+$$
+
+> **예제.** $R = R_z(90°)R_x(90°)$의 회전축과 회전각을 구하라.
+>
+> $R\mathbf{u} = (u_3, u_1, u_2)$이므로 $R\mathbf{u} = \mathbf{u}$이면 세 성분이 모두 같다. 회전축은 $(1, 1, 1)$ 방향이다. 대각합이 0이므로 $\cos\theta = {-1/2}$이고 회전각은 $120°$다. $90°$씩 두 번 돌렸지만 한 번에 돌리면 $120°$만 돌면 된다.
+
+## 로드리게스 공식
+
+회전축 $\mathbf{u}$와 회전각 $\theta$를 알 때 회전한 벡터를 구해 보자. $\mathbf{x}$를 축과 나란한 성분 $\mathbf{x}_\parallel = (\mathbf{u} \cdot \mathbf{x})\mathbf{u}$와 축에 직교하는 성분 $\mathbf{x}_\perp = \mathbf{x} - \mathbf{x}_\parallel$로 나눈다. 나란한 성분은 그대로 남고 직교하는 성분만 축에 수직인 평면에서 $\theta$만큼 돈다.
+
+이 평면에서 $\mathbf{x}_\perp$를 $90°$ 돌린 벡터는 **벡터곱** $\mathbf{u} \times \mathbf{x}$로 구한다.
+
+$$
+\mathbf{u} \times \mathbf{x} = (u_2x_3 - u_3x_2, \; u_3x_1 - u_1x_3, \; u_1x_2 - u_2x_1)
+$$
+
+벡터곱은 $\mathbf{u}$와 $\mathbf{x}$에 모두 직교하고, 길이는 두 벡터가 이루는 평행사변형의 넓이와 같다. 세 성분을 모으면 **로드리게스 공식**이 된다.
+
+$$
+R\mathbf{x} = \cos\theta\,\mathbf{x} + (1 - \cos\theta)(\mathbf{u} \cdot \mathbf{x})\,\mathbf{u} + \sin\theta\,(\mathbf{u} \times \mathbf{x})
+$$
+
+<PlaneMap
+  label="축과 나란한 성분은 그대로 있고 축에 직교하는 성분만 원을 따라 돈다"
+  caption="회전축 $\mathbf{u}$를 중심으로 $\theta$만큼 돌린 벡터. 끝점은 축에 수직인 원 위에서 움직인다."
+  unit={78}
+  panels={[
+    { x: [-2.2, 2.2], y: [-0.4, 2.9], grid: false, axes: false,
+      curves: [
+        { points: ring(0, 360), fine: true, closed: true },
+        { points: ring(20, 115), accent: true },
+        { points: [[0, 0], [0, 2.5]], fine: true },
+        { points: [iso(at(20)), [0, 1.5], iso(at(115))], dash: true },
+      ],
+      vectors: [
+        { to: iso(at(20)), label: '$\\mathbf{x}$' }, { to: iso(at(115)), label: '$R\\mathbf{x}$', accent: true, at: [6, -4] },
+        { to: [0, 0.75], label: '$\\mathbf{u}$', at: [15, 14] }, arrowEnd(ring(20, 115), { accent: true }),
+      ],
+      notes: [{ at: [0.24, 1.26], text: '$\\theta$', accent: true }] },
+  ]}
+/>
+
+> **예제.** $\mathbf{u} = \tfrac{1}{\sqrt{3}}(1, 1, 1)$을 축으로 $120°$ 돌리면 $\mathbf{e}_1$이 어디로 가는지 구하라.
+>
+> $\cos\theta = {-1/2}$, $\sin\theta = \sqrt{3}/2$이고 $\mathbf{u} \times \mathbf{e}_1 = \tfrac{1}{\sqrt{3}}(0, 1, -1)$이다. 공식에 넣으면 $(-\tfrac{1}{2}, 0, 0) + (\tfrac{1}{2}, \tfrac{1}{2}, \tfrac{1}{2}) + (0, \tfrac{1}{2}, -\tfrac{1}{2}) = (0, 1, 0)$이다. 앞의 예제에서 $R_z(90°)R_x(90°)$의 첫째 열로 구한 결과와 같다.
+
+## 오일러 각
+
+3차원 회전행렬의 성분은 아홉 개지만 자유롭게 정할 수 있는 수는 세 개다. 세 열의 길이가 1이라는 조건 세 개와 서로 직교한다는 조건 세 개를 만족해야 하기 때문이다. 회전을 각 세 개로 나타내는 방법이 **오일러 각**이다. 비행기의 자세는 보통 다음과 같이 나타낸다.
+
+$$
+R = R_z(\psi)\,R_y(\theta)\,R_x(\phi)
+$$
+
+$\psi$는 기수를 좌우로 돌리는 **요**, $\theta$는 기수를 위아래로 움직이는 **피치**, $\phi$는 좌우로 기울이는 **롤**이다. 사람이 읽고 입력하기 쉬워서 조종석 계기와 3차원 편집기에서 널리 쓴다.
+
+세 축을 고르는 순서는 한 가지가 아니다. $z$, $y$, $x$ 순서로 돌리기도 하고 $z$, $x$, $z$처럼 같은 축을 두 번 쓰기도 해서 모두 열두 가지가 있다. 게다가 물체와 함께 도는 축을 쓰는지 고정된 축을 쓰는지도 구별해야 한다. 각 세 개만 받아서는 어떤 회전인지 알 수 없으므로 순서와 축의 정의까지 확인해야 한다.
+
+## 짐벌 잠금
+
+피치가 $90°$가 되면 오일러 각에 문제가 생긴다. $\theta = 90°$를 넣어 세 행렬을 곱하면 다음과 같다.
+
+$$
+R_z(\psi)R_y(90°)R_x(\phi) = \begin{bmatrix} 0 & \sin(\phi - \psi) & \cos(\phi - \psi) \\ 0 & \cos(\phi - \psi) & -\sin(\phi - \psi) \\ -1 & 0 & 0 \end{bmatrix}
+$$
+
+$\phi$와 $\psi$가 차이 $\phi - \psi$로만 나타나므로 둘을 똑같이 늘리면 자세가 그대로다. 롤과 요를 돌리는 축이 한 직선에 겹쳐서 독립적으로 돌릴 수 있는 방향이 셋에서 둘로 줄어든 것이다. 이 현상을 **짐벌 잠금**이라고 한다.
+
+<PlaneMap
+  label="피치가 0도일 때는 세 회전축이 서로 직교하지만 피치가 90도가 되면 롤 축과 요 축이 한 직선에 겹친다"
+  caption="피치에 따른 세 회전축. 피치가 $90°$이면(오른쪽) 롤 축이 요 축과 같은 직선에 놓인다."
+  unit={62}
+  panels={[
+    { x: [-2, 2.4], y: [-1.9, 2], title: '피치 $0°$', grid: false, axes: false, vectors: [{ to: iso([0, 0, 1.5]), label: '요' }, { to: iso([0, 1.5, 0]), label: '피치', at: [6, 0] }, { to: iso([1.7, 0, 0]), label: '롤', accent: true }] },
+    { x: [-2, 2.4], y: [-1.9, 2], title: '피치 $90°$', grid: false, axes: false, vectors: [{ to: iso([0, 0, 1.5]), label: '요' }, { to: iso([0, 1.5, 0]), label: '피치', at: [6, 0] }, { to: iso([0, 0, -1.5]), label: '롤', accent: true }] },
+  ]}
+/>
+
+정확히 $90°$가 아니어도 그 근처에서는 각이 불안정하다. 요와 롤이 $0°$이고 피치가 $89°$인 물체를 고정된 $x$축으로 $1°$만 돌리면, 자세는 거의 그대로인데 요와 롤은 모두 약 $45°$로 뛴다. 오일러 각의 차이를 자세의 차이로 쓰거나 각을 따로따로 보간하면 이 근처에서 물체가 엉뚱하게 돈다. 그래서 화면에는 오일러 각을 보여 주더라도 계산과 저장에는 회전행렬이나 쿼터니언을 쓰는 프로그램이 많다.

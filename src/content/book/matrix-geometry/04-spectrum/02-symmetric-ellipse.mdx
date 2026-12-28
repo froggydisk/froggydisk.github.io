@@ -1,0 +1,146 @@
+---
+title: 대칭행렬과 타원
+description: 대칭행렬의 고유벡터가 서로 직교하는 이유와 스펙트럼 정리, 랭크 1 사영의 합으로 나타내는 스펙트럼 분해, 이차형식과 타원의 축, 양의 정부호와 부정부호, 레일리 몫, 경사하강법의 속도와 조건수를 설명한다.
+last_modified_at: 2026-12-29
+---
+
+import PlaneMap from "../../../../components/diagrams/PlaneMap.astro";
+import { circle } from "../../../../components/diagrams/plane-shapes.mjs";
+
+export const h = Math.SQRT1_2;
+export const level = (l1, l2, c) => circle.map(([a, b]) => { const p = a * Math.sqrt(c / l1); const q = b * Math.sqrt(c / l2); return [h * (p + q), h * (p - q)]; });
+export const axisLevel = (l1, l2, c) => circle.map(([a, b]) => [a * Math.sqrt(c / l1), b * Math.sqrt(c / l2)]);
+export const hyper = (c, s) => Array.from({ length: 41 }, (_, i) => { const t = 0.12 * 1.13 ** i; return [s * t, (s * c) / (2 * t)]; });
+export const descend = (l1, l2, x0, eta, n) => { const out = [x0]; for (let i = 0; i < n; i++) { const [x, y] = out[i]; out.push([x * (1 - eta * l1), y * (1 - eta * l2)]); } return out; };
+
+손실 함수를 최솟값 근처에서 확대해 보면 등고선이 대개 타원 모양이다. 타원이 둥글면 경사하강법으로 최솟값까지 곧장 내려가지만, 한쪽으로 길쭉하면 좁은 골짜기를 좌우로 오가느라 오래 걸린다. 타원의 축이 어느 방향이고 얼마나 긴지는 두 번 미분한 값을 모은 행렬의 고유벡터와 고윳값으로 정해진다. 이 행렬은 행과 열을 맞바꾸어도 그대로인데, 이런 행렬의 고유벡터는 서로 직교한다.
+
+## 대칭행렬의 고유벡터
+
+$A^\top = A$인 정사각행렬을 **대칭행렬**이라고 한다. 거리표, 공분산행렬, 두 번 미분한 값의 행렬처럼 두 항목 사이의 관계가 양쪽에서 같을 때 나온다.
+
+대칭행렬에서 고윳값이 서로 다른 두 고유벡터는 직교한다. $A\mathbf{v}_1 = \lambda_1\mathbf{v}_1$, $A\mathbf{v}_2 = \lambda_2\mathbf{v}_2$라고 하면 전치행렬은 내적의 반대쪽으로 옮길 수 있으므로
+
+$$
+\lambda_1(\mathbf{v}_1 \cdot \mathbf{v}_2) = (A\mathbf{v}_1) \cdot \mathbf{v}_2 = \mathbf{v}_1 \cdot (A\mathbf{v}_2) = \lambda_2(\mathbf{v}_1 \cdot \mathbf{v}_2)
+$$
+
+이다. $\lambda_1 \neq \lambda_2$이므로 $\mathbf{v}_1 \cdot \mathbf{v}_2 = 0$이어야 한다. 늘이는 행렬 $A$의 고유벡터 $(1, 1)$과 $(1, -1)$도 직교한다.
+
+대칭행렬에는 두 가지 성질이 더 있다. 고윳값이 모두 실수이고, 고윳값이 겹치더라도 직교하는 고유벡터를 $n$개 고를 수 있다. 고유벡터를 단위벡터로 맞추어 열로 놓으면 직교행렬 $Q$가 되고, $Q^{-1} = Q^\top$이므로 대각화를 다음과 같이 쓴다.
+
+$$
+A = Q\Lambda Q^\top
+$$
+
+모든 대칭행렬을 이렇게 분해할 수 있다는 정리를 **스펙트럼 정리**라고 한다. 대칭행렬을 곱하는 것은 서로 직교하는 축을 따라 늘이거나 줄이거나 뒤집는 것이고, 회전은 섞이지 않는다.
+
+## 스펙트럼 분해
+
+$Q\Lambda Q^\top$을 열과 행끼리 묶어 전개하면 대칭행렬은 랭크 1 행렬의 합이 된다.
+
+$$
+A = \lambda_1\mathbf{q}_1\mathbf{q}_1^\top + \lambda_2\mathbf{q}_2\mathbf{q}_2^\top + \cdots + \lambda_n\mathbf{q}_n\mathbf{q}_n^\top
+$$
+
+$\mathbf{q}_i\mathbf{q}_i^\top$은 $\mathbf{q}_i$ 방향의 직선 위로 사영하는 행렬이다. 벡터를 고유벡터 방향마다 사영하고 고윳값을 곱해 다시 더하면 $A$를 곱한 결과가 된다.
+
+> **예제.** $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$을 스펙트럼 분해하라.
+>
+> $\mathbf{q}_1 = \tfrac{1}{\sqrt{2}}(1, 1)$, $\mathbf{q}_2 = \tfrac{1}{\sqrt{2}}(1, -1)$이므로
+>
+> $$
+> A = 3 \begin{bmatrix} \tfrac{1}{2} & \tfrac{1}{2} \\ \tfrac{1}{2} & \tfrac{1}{2} \end{bmatrix} + 1 \begin{bmatrix} \tfrac{1}{2} & -\tfrac{1}{2} \\ -\tfrac{1}{2} & \tfrac{1}{2} \end{bmatrix}
+> $$
+>
+> 이다. 첫째 행렬은 직선 $y = x$ 위로 사영하는 $P$이고, 둘째 행렬은 $I - P$다.
+
+고윳값만 바꾸면 행렬의 함수를 만들 수 있다. 고윳값이 모두 양수일 때 $\lambda_i$ 대신 $\sqrt{\lambda_i}$를 넣으면 제곱해서 $A$가 되는 행렬 $A^{1/2}$이 나오고, $1/\lambda_i$를 넣으면 $A^{-1}$이 나온다.
+
+## 이차형식
+
+대칭행렬 $A$와 벡터 $\mathbf{x}$로 만든 수 $\mathbf{x}^\top A\mathbf{x}$를 **이차형식**이라고 한다. $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$이면 다음과 같다.
+
+$$
+\mathbf{x}^\top A\mathbf{x} = 2x_1^2 + 2x_1x_2 + 2x_2^2
+$$
+
+대각선 성분은 제곱항의 계수이고, 대각선 밖의 성분은 $x_1x_2$ 항의 계수를 둘로 나눈 값이다. 변수를 고유벡터 기저의 좌표 $\mathbf{y} = Q^\top\mathbf{x}$로 바꾸면 곱하는 항이 사라지고 제곱항만 남는다.
+
+$$
+\mathbf{x}^\top A\mathbf{x} = \mathbf{y}^\top\Lambda\mathbf{y} = \lambda_1y_1^2 + \lambda_2y_2^2
+$$
+
+여러 변수의 함수를 최솟값 근처에서 이차식으로 근사하면 이차형식이 나온다. 두 번 미분한 값을 모은 **헤세 행렬** $H$를 쓰면 최솟값 $\mathbf{x}^*$ 근처에서 $f(\mathbf{x}) \approx f(\mathbf{x}^*) + \tfrac{1}{2}(\mathbf{x} - \mathbf{x}^*)^\top H(\mathbf{x} - \mathbf{x}^*)$이다.
+
+## 타원의 축
+
+이차형식의 값이 일정한 점을 모으면 고윳값이 모두 양수일 때 타원이 된다. $\lambda_1y_1^2 + \lambda_2y_2^2 = 1$에서 $y_2 = 0$으로 놓으면 $y_1 = 1/\sqrt{\lambda_1}$이다. 따라서 타원의 축은 고유벡터 방향이고, 원점에서 축을 따라 타원까지의 거리는 $1/\sqrt{\lambda_i}$다. 고윳값이 클수록 함수가 가파르게 커지므로 축은 짧다.
+
+> **예제.** 타원 $2x_1^2 + 2x_1x_2 + 2x_2^2 = 3$의 두 축을 구하라.
+>
+> 양변을 3으로 나누면 고윳값이 $3/3 = 1$과 $1/3$인 이차형식이 1이 되는 타원이다. $(1, 1)$ 방향으로는 원점에서 거리가 $1$이고, $(1, -1)$ 방향으로는 거리가 $\sqrt{3} \approx 1.73$이다.
+
+<PlaneMap
+  label="고윳값이 큰 (1, 1) 방향으로는 타원이 짧고, 고윳값이 작은 (1, -1) 방향으로는 길다"
+  caption="$\mathbf{x}^\top A\mathbf{x} = 3$인 타원. 축의 방향은 고유벡터이고, 고윳값이 클수록 그 방향의 축이 짧다."
+  unit={92}
+  panels={[
+    { x: [-2, 2.3], y: [-1.7, 1.7],
+      curves: [{ points: level(3, 1, 3), closed: true, accent: true }, { points: [[-3, -3], [3, 3]], dash: true }, { points: [[-3, 3], [3, -3]], dash: true }],
+      vectors: [{ to: [h, h], label: '$1$', at: [8, 4] }, { to: [Math.sqrt(1.5), -Math.sqrt(1.5)], label: '$\\sqrt{3}$', at: [12, 4] }] },
+  ]}
+/>
+
+$A$를 단위원에 곱해서 나오는 타원과 혼동하기 쉽다. 단위원을 $A$로 옮기면 고윳값이 큰 방향으로 길어지지만, $\mathbf{x}^\top A\mathbf{x} = 1$인 타원은 고윳값이 큰 방향으로 짧다.
+
+## 이차형식의 부호
+
+고윳값의 부호에 따라 이차형식의 모양이 달라진다. 영벡터가 아닌 모든 $\mathbf{x}$에서 $\mathbf{x}^\top A\mathbf{x} > 0$인 대칭행렬을 **양의 정부호 행렬**이라고 한다. 고윳값이 모두 양수라는 것과 같은 조건이다.
+
+| 이름 | 고윳값 | 이차형식의 모양 | 예 |
+|---|---|---|---|
+| 양의 정부호 | 모두 양수 | 원점에서 최소인 그릇 | $A = \begin{bmatrix} 2 & 1 \\ 1 & 2 \end{bmatrix}$ |
+| 양의 준정부호 | 0 이상 | 한 방향으로 평평한 골짜기 | $P = \begin{bmatrix} 1/2 & 1/2 \\ 1/2 & 1/2 \end{bmatrix}$ |
+| 부정부호 | 양수와 음수가 섞임 | 말안장 | $\begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$ |
+
+<PlaneMap
+  label="양의 정부호이면 등고선이 타원, 양의 준정부호이면 나란한 직선, 부정부호이면 쌍곡선이 된다"
+  caption="세 이차형식의 등고선. 왼쪽부터 양의 정부호, 양의 준정부호, 부정부호. 부정부호에서 점선은 값이 음수인 등고선이다."
+  panels={[
+    { x: [-2, 2], y: [-2, 2], title: '그릇', grid: false, curves: [0.6, 1.6, 3.2, 5.4].map((v) => ({ points: level(3, 1, v), closed: true, accent: true })) },
+    { x: [-2, 2], y: [-2, 2], title: '골짜기', grid: false, curves: [0.35, 0.9, 1.5, 2.2].flatMap((v) => [{ points: [[-4, 4 + v], [4, -4 + v]], accent: true }, { points: [[-4, 4 - v], [4, -4 - v]], accent: true }]) },
+    { x: [-2, 2], y: [-2, 2], title: '말안장', grid: false, curves: [0.5, 1.6, 3.4].flatMap((v) => [{ points: hyper(v, 1), accent: true }, { points: hyper(v, -1), accent: true }, { points: hyper(v, 1).map(([x, y]) => [-x, y]), dash: true }, { points: hyper(v, 1).map(([x, y]) => [x, -y]), dash: true }]) },
+  ]}
+/>
+
+어떤 행렬 $B$로든 $B^\top B$를 만들면 양의 준정부호 행렬이 된다. $\mathbf{x}^\top B^\top B\mathbf{x} = \lVert B\mathbf{x} \rVert^2 \ge 0$이기 때문이다. $B$의 열이 선형 독립이면 양의 정부호다. 최소제곱의 정규방정식에 나오는 $A^\top A$에 역행렬이 있는 조건과 같다.
+
+기울기가 0인 점이 최솟값인지는 헤세 행렬의 부호로 판별한다. 양의 정부호이면 극솟값이고, 부정부호이면 어떤 방향으로는 커지고 어떤 방향으로는 작아지는 **안장점**이다. 매개변수가 수백만 개인 신경망에서는 모든 방향에서 커지는 점보다 안장점이 훨씬 흔하다고 알려져 있다.
+
+## 레일리 몫
+
+단위벡터 $\mathbf{x}$에서 $\mathbf{x}^\top A\mathbf{x}$가 가질 수 있는 값의 범위도 고윳값으로 정해진다. 고유벡터 기저의 좌표로 바꾸면 $\lambda_1y_1^2 + \cdots + \lambda_ny_n^2$이고 $y_i^2$의 합이 1이므로, 이 값은 고윳값의 가중평균이다. 평균은 가장 큰 값을 넘을 수도, 가장 작은 값보다 작을 수도 없다.
+
+$$
+\lambda_{\min} \le \frac{\mathbf{x}^\top A\mathbf{x}}{\mathbf{x}^\top\mathbf{x}} \le \lambda_{\max}
+$$
+
+가운데 식을 **레일리 몫**이라고 한다. 최댓값과 최솟값은 각각 해당하는 고유벡터에서 나온다. 이차형식을 가장 크게 하는 방향을 찾는 문제는 가장 큰 고윳값의 고유벡터를 구하는 문제와 같다.
+
+## 경사하강법과 조건수
+
+$f(\mathbf{x}) = \tfrac{1}{2}\mathbf{x}^\top A\mathbf{x}$의 기울기는 $A\mathbf{x}$다. 학습률이 $\eta$인 경사하강법은 $\mathbf{x} \leftarrow \mathbf{x} - \eta A\mathbf{x} = (I - \eta A)\mathbf{x}$이므로, 고유벡터 방향의 성분은 한 단계마다 $1 - \eta\lambda_i$배가 된다. 모든 방향에서 줄어들려면 절댓값이 1보다 작아야 하므로 $\eta < 2/\lambda_{\max}$여야 한다. 가장 가파른 방향에 맞추어 학습률을 정하면 완만한 방향으로는 조금씩밖에 가지 못한다.
+
+학습률을 가장 좋게 고르면 가장 느린 방향의 오차는 한 단계마다 $\frac{\kappa - 1}{\kappa + 1}$배로 줄어든다. 여기서 $\kappa = \lambda_{\max}/\lambda_{\min}$을 **조건수**라고 한다. $\kappa = 3$이면 7단계 만에 오차가 100분의 1보다 작아지지만, $\kappa = 100$이면 약 230단계가 걸린다.
+
+<PlaneMap
+  label="등고선이 둥글면 몇 단계 만에 최솟값에 가까워지지만, 길쭉하면 골짜기를 좌우로 오가며 천천히 간다"
+  caption="학습률을 가장 좋게 고른 경사하강법의 경로 8단계. $\kappa = 1.5$(왼쪽)와 $\kappa = 12$(오른쪽)."
+  panels={[
+    { x: [-1, 4.4], y: [-1.7, 1.7], title: '$\\kappa = 1.5$', grid: false, curves: [...[0.3, 1.4, 4, 9].map((v) => ({ points: axisLevel(1, 1.5, v), closed: true, thin: true })), { points: descend(1, 1.5, [4, 1.2], 2 / 2.5, 8) }], points: [{ at: [4, 1.2] }, { at: [0, 0], accent: true }] },
+    { x: [-1, 4.4], y: [-1.7, 1.7], title: '$\\kappa = 12$', grid: false, curves: [...[0.6, 3, 8, 16].map((v) => ({ points: axisLevel(1, 12, v), closed: true, thin: true })), { points: descend(1, 12, [4, 1.2], 2 / 13, 8) }], points: [{ at: [4, 1.2] }, { at: [0, 0], accent: true }] },
+  ]}
+/>
+
+그래서 학습을 빠르게 하는 여러 방법은 등고선을 둥글게 만드는 방법이기도 하다. 입력 특성의 크기를 비슷하게 맞추면 조건수가 작아진다. 뉴턴법에서는 기울기에 $H^{-1}$을 곱해 모든 방향의 가파른 정도를 똑같이 맞춘다. Adam은 매개변수마다 최근 기울기의 크기로 나누어 비슷한 효과를 낸다.

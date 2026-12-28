@@ -1,0 +1,156 @@
+---
+title: 직교행렬
+description: 열이 정규직교기저인 직교행렬을 정의하고, 길이와 각이 바뀌지 않는 이유, 평면의 직교행렬이 회전과 대칭 변환뿐인 이유, 하우스홀더 행렬, 회전과 대칭의 곱, 벡터를 돌리는 것과 좌표축을 돌리는 것의 관계, 오차가 커지지 않는 성질을 설명한다.
+last_modified_at: 2026-12-29
+---
+
+import PlaneMap from "../../../../components/diagrams/PlaneMap.astro";
+import { letterF, apply, rightAngle } from "../../../../components/diagrams/plane-shapes.mjs";
+
+export const c = Math.cos((50 * Math.PI) / 180);
+export const s = Math.sin((50 * Math.PI) / 180);
+export const S = [[1, 1], [0, 1]];
+export const R = [[0.6, -0.8], [0.8, 0.6]];
+export const turn = [[c, -s], [s, c]];
+export const flip = [[c, s], [s, -c]];
+export const circle = Array.from({ length: 73 }, (_, i) => [Math.cos((i * Math.PI) / 36), Math.sin((i * Math.PI) / 36)]);
+
+지도 앱에서 지도를 손가락으로 돌려도 두 건물 사이의 거리와 두 길이 만나는 각은 바뀌지 않는다. 휴대전화 앞면 카메라로 찍은 사진을 좌우로 뒤집을 때도 마찬가지다. 얼굴의 크기와 모양은 그대로이고, 옷에 적힌 글자가 거꾸로 보일 뿐이다. 원점을 고정한 채 길이와 각을 그대로 두는 변환을 행렬로 나타낸 것이 직교행렬이다.
+
+## 직교행렬의 정의
+
+열벡터가 서로 직교하는 단위벡터인 정사각행렬을 **직교행렬**이라고 한다. 열벡터를 $\mathbf{q}_1, \ldots, \mathbf{q}_n$이라고 하면 $Q^\top Q$의 $i$행 $j$열 성분은 $\mathbf{q}_i \cdot \mathbf{q}_j$다. 이 값은 $i = j$이면 1이고 그렇지 않으면 0이므로, 정의를 식 하나로 적을 수 있다.
+
+$$
+Q^\top Q = I
+$$
+
+$Q$는 정사각행렬이므로 이 식에서 $Q^{-1} = Q^\top$이 나온다. 직교행렬의 역행렬은 행과 열을 맞바꾸기만 하면 구할 수 있다. 순서를 바꾼 $QQ^\top = I$도 성립하고, 이 식은 행벡터도 서로 직교하는 단위벡터라는 뜻이다.
+
+> **예제.** $Q = \begin{bmatrix} 0.6 & -0.8 \\ 0.8 & 0.6 \end{bmatrix}$이 직교행렬인지 확인하고 역행렬을 구하라.
+>
+> 두 열의 길이는 모두 $\sqrt{0.36 + 0.64} = 1$이고, 내적은 $0.6 \cdot (-0.8) + 0.8 \cdot 0.6 = 0$이다. 따라서 직교행렬이고 역행렬은 $Q^\top = \begin{bmatrix} 0.6 & 0.8 \\ -0.8 & 0.6 \end{bmatrix}$이다.
+
+이름만 보면 열끼리 직교하기만 해도 될 것 같지만 길이도 모두 1이어야 한다. $\begin{bmatrix} 1 & 1 \\ 1 & -1 \end{bmatrix}$은 두 열이 직교하지만 길이가 $\sqrt{2}$이므로 직교행렬이 아니고, $\sqrt{2}$로 나누면 직교행렬이 된다. 정사각이라는 조건도 필요하다. 열이 행보다 적은 행렬은 $Q^\top Q = I$를 만족하더라도 $QQ^\top$이 단위행렬이 아니라 열공간 위로 사영하는 행렬이다.
+
+## 길이와 각의 보존
+
+두 벡터에 직교행렬 $Q$를 곱해도 내적은 바뀌지 않는다.
+
+$$
+(Q\mathbf{x}) \cdot (Q\mathbf{y}) = \mathbf{x}^\top Q^\top Q\,\mathbf{y} = \mathbf{x}^\top\mathbf{y} = \mathbf{x} \cdot \mathbf{y}
+$$
+
+길이와 각은 모두 내적으로 계산하므로 둘 다 그대로다. $\mathbf{y}$ 자리에 $\mathbf{x}$를 넣으면 $\lVert Q\mathbf{x} \rVert = \lVert \mathbf{x} \rVert$이고, 두 점 사이의 거리도 $\lVert Q\mathbf{x} - Q\mathbf{y} \rVert = \lVert \mathbf{x} - \mathbf{y} \rVert$로 같다.
+
+<PlaneMap
+  label="밀기를 하면 원이 타원으로 바뀌고 직각이 45도로 줄지만, 회전을 하면 원과 직각이 그대로 남는다"
+  caption="단위원과 직교하는 두 벡터(왼쪽)를 $S$로 밀면 길이와 각이 달라지고(가운데), 직교행렬 $Q$로 돌리면 그대로 유지된다(오른쪽)."
+  panels={[
+    { x: [-2, 2], y: [-1.6, 1.8], title: '원래 도형', curves: [{ points: circle, closed: true }, rightAngle([0, 0], [1, 0], [0, 1], 0.2)], vectors: [{ to: [1, 0] }, { to: [0, 1] }] },
+    { x: [-2, 2], y: [-1.6, 1.8], title: '$S$ : 밀기', grid: S, base: true, curves: [{ points: apply(S, circle), closed: true, accent: true }], vectors: [{ to: [1, 0], accent: true }, { to: [1, 1], accent: true }] },
+    { x: [-2, 2], y: [-1.6, 1.8], title: '$Q$ : 직교행렬', grid: R, base: true, curves: [{ points: circle, closed: true, accent: true }, rightAngle([0, 0], [0.6, 0.8], [-0.8, 0.6], 0.2)], vectors: [{ to: [0.6, 0.8], accent: true }, { to: [-0.8, 0.6], accent: true }] },
+  ]}
+/>
+
+거꾸로 모든 벡터의 길이를 그대로 두는 정사각행렬은 직교행렬이다. 내적을 길이만으로 나타낼 수 있기 때문이다.
+
+$$
+\mathbf{x} \cdot \mathbf{y} = \tfrac{1}{4}\left( \lVert \mathbf{x} + \mathbf{y} \rVert^2 - \lVert \mathbf{x} - \mathbf{y} \rVert^2 \right)
+$$
+
+길이가 바뀌지 않으면 오른쪽 값이 그대로이므로 내적도 바뀌지 않는다. 표준기저 벡터끼리의 내적이 그대로라면 옮겨진 벡터, 곧 행렬의 열벡터도 서로 직교하는 단위벡터다.
+
+## 평면의 직교행렬
+
+평면에서는 직교행렬을 빠짐없이 적을 수 있다. 첫째 열은 단위벡터이므로 $(\cos\theta, \sin\theta)$로 놓는다. 둘째 열은 여기에 직교하는 단위벡터여야 하고, 그런 벡터는 첫째 열을 시계 반대 방향으로 $90°$ 돌린 것과 시계 방향으로 $90°$ 돌린 것 둘뿐이다.
+
+$$
+R(\theta) = \begin{bmatrix} \cos\theta & -\sin\theta \\ \sin\theta & \cos\theta \end{bmatrix}, \qquad F(\theta) = \begin{bmatrix} \cos\theta & \sin\theta \\ \sin\theta & -\cos\theta \end{bmatrix}
+$$
+
+$R(\theta)$는 $\theta$만큼 돌리는 회전행렬이다. $F(\theta)$는 원점을 지나고 $x$축과 이루는 각이 $\theta/2$인 직선을 기준으로 평면을 뒤집는다. 이런 변환을 **대칭 변환** 또는 반사라고 한다. $\mathbf{e}_1$은 $x$축 위에 있으므로 뒤집으면 직선 반대편으로 같은 각만큼 넘어가 각 $\theta$의 자리로 간다. 평면의 직교행렬은 회전과 대칭 변환 두 종류뿐이다.
+
+<PlaneMap
+  label="첫째 열을 정하면 둘째 열의 후보는 둘이고, 한쪽은 회전, 다른 쪽은 대칭 변환이 된다"
+  caption="첫째 열 $\mathbf{q}_1$에 직교하는 단위벡터는 두 개다(왼쪽). 하나를 고르면 회전(가운데), 다른 하나를 고르면 점선을 기준으로 뒤집는 대칭 변환(오른쪽)이 된다."
+  panels={[
+    { x: [-1.8, 2.6], y: [-1.6, 2.5], title: '둘째 열의 후보', curves: [{ points: circle, closed: true, thin: true }], vectors: [{ to: [c, s], label: '$\\mathbf{q}_1$' }, { to: [-s, c], accent: true }, { to: [s, -c], accent: true }] },
+    { x: [-1.8, 2.6], y: [-1.6, 2.5], title: '$R(\\theta)$ : 회전', grid: turn, base: true, polys: [{ points: apply(turn, letterF) }] },
+    { x: [-1.8, 2.6], y: [-1.6, 2.5], title: '$F(\\theta)$ : 대칭 변환', grid: flip, base: true, polys: [{ points: apply(flip, letterF) }], curves: [{ points: [[-3.6, -1.679], [3.6, 1.679]], dash: true }] },
+  ]}
+/>
+
+두 종류는 행렬식으로 구별한다. $\det R(\theta) = \cos^2\theta + \sin^2\theta = 1$이고 $\det F(\theta) = {-\cos^2\theta} - \sin^2\theta = {-1}$이다. 차원이 높아도 직교행렬의 행렬식은 $1$이나 $-1$이다. $Q^\top Q = I$의 양변에 행렬식을 취하면 $\det Q^\top = \det Q$이므로 $(\det Q)^2 = 1$이 되기 때문이다.
+
+## 하우스홀더 행렬
+
+대칭 변환은 각을 쓰지 않고도 나타낼 수 있어서 어떤 차원에서나 쓸 수 있다. 거울이 되는 직선이나 평면에 수직인 단위벡터를 $\mathbf{u}$라고 하자. $\mathbf{x}$에서 $\mathbf{u}$ 방향의 사영 $(\mathbf{u} \cdot \mathbf{x})\mathbf{u}$를 한 번 빼면 거울 위의 점이 되고, 한 번 더 빼면 거울 반대편의 점이 된다. 이 계산을 행렬로 적은 것을 **하우스홀더 행렬**이라고 한다.
+
+$$
+H = I - 2\mathbf{u}\mathbf{u}^\top
+$$
+
+$H^\top = H$이고, 두 번 뒤집으면 제자리로 돌아오므로 $H^2 = I$다. 두 식을 합치면 $H^\top H = I$이므로 $H$는 직교행렬이다.
+
+> **예제.** 직선 $y = x$를 기준으로 뒤집는 행렬을 구하라.
+>
+> 직선에 수직인 단위벡터는 $\mathbf{u} = \tfrac{1}{\sqrt{2}}(1, -1)$이다. $2\mathbf{u}\mathbf{u}^\top = \begin{bmatrix} 1 & -1 \\ -1 & 1 \end{bmatrix}$이므로 $H = \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix}$이다. 두 좌표를 맞바꾸는 행렬이 나온다.
+
+길이가 같은 두 벡터 $\mathbf{x}$, $\mathbf{y}$가 있으면 $\mathbf{x}$를 $\mathbf{y}$로 보내는 거울을 언제나 찾을 수 있다. $\mathbf{x} - \mathbf{y}$를 단위벡터로 만들어 $\mathbf{u}$로 쓰면 된다. $(3, 4)$를 $x$축 위의 $(5, 0)$으로 보내려면 차이 $({-2}, 4)$를 길이로 나누어 $\mathbf{u} = \tfrac{1}{\sqrt{5}}(-1, 2)$로 놓는다. 이때 $H = \begin{bmatrix} 0.6 & 0.8 \\ 0.8 & -0.6 \end{bmatrix}$이고, $H$를 곱하면 둘째 성분이 0이 된다.
+
+<PlaneMap
+  label="(3, 4)에서 거울 직선에 내린 수선의 발을 지나 같은 거리만큼 더 가면 (5, 0)이 된다"
+  caption="$\mathbf{x} = (3, 4)$를 $(5, 0)$으로 보내는 대칭 변환. 거울 직선까지의 거리만큼 한 번 더 간다."
+  unit={62}
+  panels={[
+    { x: [-0.8, 6.2], y: [-0.9, 4.7],
+      curves: [{ points: [[-2, -1], [8, 4]], accent: true }, { points: [[3, 4], [5, 0]], dash: true }, rightAngle([4, 2], [-2, -1], [-1, 2], 0.24)],
+      vectors: [{ to: [3, 4], label: '$\\mathbf{x}$' }, { to: [5, 0], label: '$H\\mathbf{x}$' }, { to: [-0.4472, 0.8944], label: '$\\mathbf{u}$', accent: true }] },
+  ]}
+/>
+
+벡터의 첫째 성분만 남기고 나머지를 0으로 만드는 이 방법은 QR 분해를 계산할 때 쓴다. 행렬의 열마다 알맞은 하우스홀더 행렬을 곱해 대각선 아래를 차례로 0으로 만들면 삼각행렬이 남는다. 그람-슈미트 직교화보다 반올림 오차에 강해서 수치 계산 라이브러리에서 널리 쓴다.
+
+## 회전과 대칭의 곱
+
+직교행렬끼리 곱하면 다시 직교행렬이 된다. $(Q_1Q_2)^\top(Q_1Q_2) = Q_2^\top Q_1^\top Q_1 Q_2 = I$이기 때문이다. 행렬식은 서로 곱해지므로 회전과 회전을 곱하면 회전, 회전과 대칭 변환을 곱하면 대칭 변환이다. 대칭 변환을 두 번 하면 행렬식이 $(-1)(-1) = 1$이므로 회전이 된다.
+
+> **예제.** $x$축을 기준으로 뒤집은 다음 직선 $y = x$를 기준으로 뒤집으면 어떤 변환이 되는지 구하라.
+>
+> $$
+> \begin{bmatrix} 0 & 1 \\ 1 & 0 \end{bmatrix} \begin{bmatrix} 1 & 0 \\ 0 & -1 \end{bmatrix} = \begin{bmatrix} 0 & -1 \\ 1 & 0 \end{bmatrix}
+> $$
+>
+> 이므로 시계 반대 방향으로 $90°$ 돌리는 회전이다. 순서를 바꾸면 시계 방향으로 $90°$ 돌리는 회전이 된다.
+
+두 직선이 이루는 각은 $45°$인데 회전한 각은 $90°$다. 일반적으로 두 직선이 이루는 각이 $\alpha$이면 차례로 뒤집은 결과는 첫째 직선에서 둘째 직선 쪽으로 $2\alpha$만큼 돌린 회전이다.
+
+$n \times n$ 직교행렬을 모두 모은 것을 **직교군**이라고 하고 $O(n)$으로 적는다. 그 가운데 행렬식이 1인 것만 모으면 **회전군** $SO(n)$이 된다. 군이라는 이름은 곱하거나 역행렬을 구해도 결과가 같은 모임 안에 있다는 뜻이다. 대칭 변환만 모으면 군이 되지 않는다. 둘을 곱한 결과가 회전이어서 모임을 벗어나기 때문이다.
+
+## 좌표축의 회전
+
+$Q$를 곱하는 계산은 벡터를 돌리는 것으로도, 좌표축을 바꾸는 것으로도 읽을 수 있다. $Q$의 열을 새 좌표축으로 삼으면 $Q\mathbf{c}$는 새 좌표 $\mathbf{c}$를 원래 좌표로 바꾼 벡터다. 반대로 원래 좌표 $\mathbf{v}$를 새 좌표로 바꾸려면 역행렬을 곱해야 하고, 직교행렬에서는 $Q^\top\mathbf{v}$로 계산한다.
+
+<PlaneMap
+  label="같은 행렬을 벡터 (3, 1)을 (1, 3)으로 돌리는 것으로도, 돌린 좌표축에서 (3, 1)인 벡터의 원래 좌표가 (1, 3)이라는 것으로도 읽을 수 있다"
+  caption="$Q\begin{bmatrix} 3 \\ 1 \end{bmatrix} = \begin{bmatrix} 1 \\ 3 \end{bmatrix}$을 읽는 두 가지 방법. 벡터를 돌리거나(왼쪽), 벡터는 두고 좌표축을 돌린다(오른쪽)."
+  panels={[
+    { x: [-1.3, 3.8], y: [-0.7, 3.8], title: '벡터를 돌리기', vectors: [{ to: [3, 1], label: '$(3, 1)$', at: [-8, -8] }, { to: [1, 3], label: '$(1, 3)$', accent: true }] },
+    { x: [-1.3, 3.8], y: [-0.7, 3.8], title: '좌표축을 돌리기', grid: R, base: true, curves: [{ points: [[0, 0], [1.8, 2.4], [1, 3]], dash: true }], vectors: [{ to: [0.6, 0.8], label: '$\\mathbf{q}_1$', accent: true, at: [2, 14] }, { to: [-0.8, 0.6], label: '$\\mathbf{q}_2$', accent: true }, { to: [1, 3], label: '$\\mathbf{v}$' }] },
+  ]}
+/>
+
+> **예제.** 앞의 예제에서 쓴 $Q$의 두 열을 좌표축으로 삼을 때 $\mathbf{v} = (1, 3)$의 좌표를 구하라.
+>
+> $\mathbf{v}$와 두 열을 내적하면 $0.6 + 2.4 = 3$, ${-0.8} + 1.8 = 1$이므로 $Q^\top\mathbf{v} = (3, 1)$이다.
+
+벡터를 시계 반대 방향으로 돌리는 것과 좌표축을 시계 방향으로 돌리는 것은 숫자로는 구별되지 않는다. 그래서 회전행렬을 주고받을 때는 벡터를 돌리는 행렬인지 좌표를 바꾸는 행렬인지 함께 적어야 한다. 두 가지를 혼동하면 물체가 반대 방향으로 돌아간다. 로봇이나 그래픽스 라이브러리를 연결할 때 자주 생기는 오류이고, 행렬을 전치하면 바로잡을 수 있다.
+
+## 오차와 직교행렬
+
+직교행렬을 곱해도 입력에 섞인 오차는 커지지 않는다. 오차가 $\mathbf{d}$만큼 있는 입력에 $Q$를 곱하면 $Q(\mathbf{x} + \mathbf{d}) - Q\mathbf{x} = Q\mathbf{d}$이고, 이 벡터의 길이는 $\mathbf{d}$의 길이와 같기 때문이다. 수치 계산에서 QR 분해처럼 직교행렬을 곱하는 방법을 선호하는 이유다.
+
+신경망에서도 같은 성질을 쓴다. 층을 지날 때마다 벡터의 길이가 0.9배가 되면 100층 뒤에는 약 0.00003배로 줄고, 1.1배가 되면 약 14,000배로 커진다. 가중치를 직교행렬로 초기화하면 활성화 함수를 빼고 볼 때 층을 아무리 지나도 길이가 바뀌지 않는다.
+
+다만 컴퓨터에 저장한 직교행렬은 반올림 때문에 정확한 직교행렬이 아니다. 32비트 부동소수점으로 $1°$ 회전행렬을 100만 번 곱해 보면 열의 길이가 약 1.014가 된다. 게임이나 로봇에서 자세를 이런 식으로 계속 갱신하면 물체가 조금씩 커지거나 찌그러지므로, 중간중간 그람-슈미트 직교화를 해서 열을 다시 서로 직교하는 단위벡터로 맞춘다.

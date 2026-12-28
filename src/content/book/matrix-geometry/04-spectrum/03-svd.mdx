@@ -1,0 +1,130 @@
+---
+title: 특잇값 분해
+description: 모든 행렬이 원을 타원으로 옮긴다는 사실에서 특잇값 분해를 정의하고, 회전·늘이기·회전으로 읽는 방법, 고윳값과의 관계, 네 부분공간의 기저, 유사역행렬과 최소제곱, 행렬의 노름과 조건수를 설명한다.
+last_modified_at: 2026-12-29
+---
+
+import PlaneMap from "../../../../components/diagrams/PlaneMap.astro";
+import { apply, circle } from "../../../../components/diagrams/plane-shapes.mjs";
+
+export const [c1, s1] = [0.5257, 0.8507];
+export const [g, k] = [1.618, 0.618];
+export const S = [[1, 1], [0, 1]];
+export const Vt = [[c1, s1], [-s1, c1]];
+export const SV = [[g * c1, g * s1], [-k * s1, k * c1]];
+
+사용자 천 명이 영화 오백 편에 매긴 별점을 표로 만들면 $1000 \times 500$ 행렬이 된다. 이 행렬에는 고유벡터가 없다. 500차원 벡터를 1000차원 벡터로 옮기므로 곱하기 전과 뒤의 방향을 비교할 수조차 없다. 정사각행렬이라도 미는 행렬 $S$처럼 고유벡터가 모자랄 수 있다. 특잇값 분해에서는 입력 쪽과 출력 쪽의 기저를 따로 고르기 때문에 어떤 행렬이든 직교하는 축을 따라 늘이는 변환으로 나타낼 수 있다.
+
+## 원을 타원으로 옮기는 행렬
+
+$S = \begin{bmatrix} 1 & 1 \\ 0 & 1 \end{bmatrix}$을 단위원에 곱하면 기울어진 타원이 된다. 타원의 두 축은 직교한다. 각 축의 끝점으로 옮겨진 벡터를 거꾸로 찾아 보면 원 위의 두 벡터도 직교한다. 직교하는 벡터 한 쌍이 직교하는 벡터 한 쌍으로 옮겨진 것이다.
+
+<PlaneMap
+  label="밀기는 단위원의 직교하는 두 벡터를 타원의 직교하는 두 축으로 옮긴다"
+  caption="$S$로 옮긴 단위원. 직교하는 $\mathbf{v}_1$, $\mathbf{v}_2$가 타원의 두 축 $\sigma_1\mathbf{u}_1$, $\sigma_2\mathbf{u}_2$로 간다."
+  panels={[
+    { x: [-1.9, 2.2], y: [-1.5, 1.6], title: '입력', curves: [{ points: circle, closed: true }], vectors: [{ to: [c1, s1], label: '$\\mathbf{v}_1$' }, { to: [-s1, c1], label: '$\\mathbf{v}_2$' }] },
+    { x: [-1.9, 2.2], y: [-1.5, 1.6], title: '출력', arrow: '$S$', grid: S, base: true, curves: [{ points: apply(S, circle), closed: true, accent: true }], vectors: [{ to: [g * s1, g * c1], accent: true, label: '$\\sigma_1\\mathbf{u}_1$', at: [10, 0] }, { to: [-k * c1, k * s1], accent: true, label: '$\\sigma_2\\mathbf{u}_2$', at: [-8, -4] }] },
+  ]}
+/>
+
+모든 행렬에 이런 직교하는 벡터의 쌍이 있다. 입력 쪽의 단위벡터를 $\mathbf{v}_i$, 출력 쪽의 단위벡터를 $\mathbf{u}_i$, 길이의 배율을 $\sigma_i \ge 0$이라고 하면
+
+$$
+A\mathbf{v}_i = \sigma_i\mathbf{u}_i
+$$
+
+이다. $\mathbf{v}_i$를 **오른쪽 특이벡터**, $\mathbf{u}_i$를 **왼쪽 특이벡터**, $\sigma_i$를 **특잇값**이라고 한다. 특잇값은 큰 것부터 차례로 번호를 붙인다. 고유벡터에서는 곱하기 전과 뒤의 방향이 같아야 하지만 여기서는 달라도 되고, 대신 양쪽에서 모두 직교해야 한다.
+
+## 특잇값 분해의 정의
+
+$\mathbf{v}_i$를 열로 놓은 행렬을 $V$, $\mathbf{u}_i$를 열로 놓은 행렬을 $U$, 특잇값을 대각선에 놓은 행렬을 $\Sigma$라고 하면 위의 관계는 $AV = U\Sigma$로 모인다. $V$는 직교행렬이므로 양변의 오른쪽에 $V^\top$을 곱하면 **특잇값 분해**가 된다.
+
+$$
+A = U\Sigma V^\top
+$$
+
+$A$가 $m \times n$ 행렬이면 $U$는 $m \times m$ 직교행렬, $V$는 $n \times n$ 직교행렬, $\Sigma$는 $m \times n$ 행렬이다. 오른쪽부터 차례로 읽으면 모든 행렬은 돌리고, 축마다 늘이고, 다시 돌리는 세 단계로 나누어진다. 직교행렬에는 대칭 변환도 있으므로 돌리는 단계에서 뒤집힐 수도 있다.
+
+<PlaneMap
+  label="밀기 행렬은 회전, 축 방향 늘이기, 회전을 차례로 한 것과 같다"
+  caption="$S = U\Sigma V^\top$의 세 단계. $V^\top$은 $\mathbf{v}_1$을 가로축으로 돌리고, $\Sigma$는 가로로 1.618배, 세로로 0.618배 하고, $U$는 타원을 제자리로 돌린다."
+  panels={[
+    { x: [-1.8, 1.8], y: [-1.6, 1.6], title: '처음', curves: [{ points: circle, closed: true }], vectors: [{ to: [c1, s1] }, { to: [-s1, c1] }] },
+    { x: [-1.8, 1.8], y: [-1.6, 1.6], title: '$V^\\top$', grid: Vt, base: true, curves: [{ points: circle, closed: true, accent: true }], vectors: [{ to: [1, 0], accent: true }, { to: [0, 1], accent: true }] },
+    { x: [-1.8, 1.8], y: [-1.6, 1.6], title: '$\\Sigma V^\\top$', grid: SV, base: true, curves: [{ points: circle.map(([x, y]) => [g * x, k * y]), closed: true, accent: true }], vectors: [{ to: [g, 0], accent: true }, { to: [0, k], accent: true }] },
+    { x: [-1.8, 1.8], y: [-1.6, 1.6], title: '$U\\Sigma V^\\top = S$', grid: S, base: true, curves: [{ points: apply(S, circle), closed: true, accent: true }], vectors: [{ to: [g * s1, g * c1], accent: true }, { to: [-k * c1, k * s1], accent: true }] },
+  ]}
+/>
+
+$S$의 고윳값은 1 하나뿐이지만 특잇값은 $1.618$과 $0.618$이다. 미는 동안 어떤 방향은 1.6배 넘게 늘어난다는 사실은 고윳값만 보아서는 알 수 없다. 두 특잇값의 곱은 1이고, 이는 $S$의 행렬식의 절댓값이다. 정사각행렬에서는 언제나 특잇값을 모두 곱하면 $|\det A|$가 된다.
+
+## 고윳값과의 관계
+
+특잇값 분해를 $A^\top A$에 넣으면 $U$가 사라진다.
+
+$$
+A^\top A = V\Sigma^\top U^\top U\Sigma V^\top = V(\Sigma^\top\Sigma)V^\top
+$$
+
+$A^\top A$는 대칭행렬이고 이 식은 그 스펙트럼 분해다. 따라서 오른쪽 특이벡터는 $A^\top A$의 고유벡터, 특잇값은 $A^\top A$의 고윳값의 제곱근이다. 마찬가지로 왼쪽 특이벡터는 $AA^\top$의 고유벡터다. 어떤 행렬이든 특잇값 분해가 있다는 것도 대칭행렬의 스펙트럼 정리에서 나온다.
+
+> **예제.** $M = \begin{bmatrix} 3 & 0 \\ 4 & 5 \end{bmatrix}$를 특잇값 분해하라.
+>
+> $M^\top M = \begin{bmatrix} 25 & 20 \\ 20 & 25 \end{bmatrix}$의 고윳값은 45와 5이고, 고유벡터는 $(1, 1)$과 $(1, -1)$ 방향이다. 따라서 특잇값은 $\sigma_1 = \sqrt{45} = 3\sqrt{5}$, $\sigma_2 = \sqrt{5}$다. 왼쪽 특이벡터는 $M\mathbf{v}_i$를 $\sigma_i$로 나누어 구한다.
+>
+> $$
+> \mathbf{u}_1 = \frac{1}{3\sqrt{5}} \cdot \frac{1}{\sqrt{2}}\begin{bmatrix} 3 \\ 9 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 1 \\ 3 \end{bmatrix}, \qquad
+> \mathbf{u}_2 = \frac{1}{\sqrt{5}} \cdot \frac{1}{\sqrt{2}}\begin{bmatrix} 3 \\ -1 \end{bmatrix} = \frac{1}{\sqrt{10}}\begin{bmatrix} 3 \\ -1 \end{bmatrix}
+> $$
+>
+> 두 벡터는 직교하고, 특잇값의 곱 $3\sqrt{5} \cdot \sqrt{5} = 15$는 $\det M$과 같다.
+
+양의 준정부호 대칭행렬에서는 특잇값 분해와 스펙트럼 분해가 같다. 대칭행렬이라도 고윳값이 음수이면 특잇값은 그 절댓값이고, 부호는 $\mathbf{u}_i = {-\mathbf{v}_i}$로 나타난다.
+
+실제로 계산할 때는 $A^\top A$를 만들지 않는다. 특잇값을 제곱하면 큰 값과 작은 값의 차이가 더 벌어져서 작은 특잇값이 반올림 오차에 묻히기 때문이다. 수치 계산 라이브러리에서는 $A$를 직접 변형해 특잇값을 구한다.
+
+## 네 부분공간의 기저
+
+0이 아닌 특잇값의 개수는 랭크 $r$과 같다. 특이벡터를 $r$번째에서 나누면 행렬의 네 부분공간마다 정규직교기저가 하나씩 나온다.
+
+| 특이벡터 | 기저가 되는 공간 |
+|---|---|
+| $\mathbf{v}_1, \ldots, \mathbf{v}_r$ | 행공간 $C(A^\top)$ |
+| $\mathbf{v}_{r+1}, \ldots, \mathbf{v}_n$ | 영공간 $N(A)$ |
+| $\mathbf{u}_1, \ldots, \mathbf{u}_r$ | 열공간 $C(A)$ |
+| $\mathbf{u}_{r+1}, \ldots, \mathbf{u}_m$ | $A^\top$의 영공간 $N(A^\top)$ |
+
+$A$는 행공간의 $\mathbf{v}_i$를 열공간의 $\mathbf{u}_i$로 옮기면서 $\sigma_i$배 하고, 영공간의 벡터는 영벡터로 보낸다. 0이 아닌 특잇값만 남겨 $m \times r$ 행렬 $U_r$, $r \times r$ 행렬 $\Sigma_r$, $n \times r$ 행렬 $V_r$로 줄여도 $A = U_r\Sigma_rV_r^\top$이 성립한다. 라이브러리에서는 저장 공간을 아끼려고 줄인 형태를 많이 쓴다.
+
+측정 오차가 섞인 행렬에서는 특잇값이 정확히 0이 되지 않는다. 그래서 가장 큰 특잇값에 아주 작은 수를 곱한 값을 기준으로 정하고, 이보다 큰 특잇값만 헤아려 랭크를 구한다. 소거법으로 피벗을 헤아리는 것보다 반올림 오차의 영향을 덜 받는다.
+
+## 유사역행렬
+
+역행렬이 없는 행렬에서도 특잇값 분해로 역행렬과 비슷한 행렬을 만들 수 있다. 0이 아닌 특잇값은 역수로 바꾸고 0은 0으로 둔 행렬 $\Sigma^+$를 써서
+
+$$
+A^+ = V\Sigma^+U^\top
+$$
+
+로 정의하고 **유사역행렬**이라고 한다. $A$에 역행렬이 있으면 $A^+ = A^{-1}$이다.
+
+$\hat{\mathbf{x}} = A^+\mathbf{b}$는 언제나 최소제곱의 해다. 열이 선형 독립이면 정규방정식의 해와 같고, 해가 무한히 많으면 그 가운데 길이가 가장 짧은 것이 나온다. $A^+\mathbf{b}$는 행공간에 들어 있어서 결과에 영향을 주지 않는 영공간의 성분이 없기 때문이다.
+
+> **예제.** $x_1 + 2x_2 = 5$를 만족하는 해 가운데 길이가 가장 짧은 것을 구하라.
+>
+> $A = \begin{bmatrix} 1 & 2 \end{bmatrix}$의 특잇값은 $\sqrt{5}$이고 $\mathbf{v}_1 = \tfrac{1}{\sqrt{5}}(1, 2)$다. $A^+ = \tfrac{1}{5}\begin{bmatrix} 1 \\ 2 \end{bmatrix}$이므로 해는 $(1, 2)$다. $(5, 0)$이나 $(3, 1)$도 식을 만족하지만 길이는 더 길다.
+
+작은 특잇값의 역수는 매우 크다. 특잇값이 0.001인 방향으로 오차가 조금만 섞여도 해에서는 1000배로 커진다. 그래서 어떤 기준보다 작은 특잇값은 0으로 보고 버린다. 릿지 회귀는 $1/\sigma_i$ 대신 $\sigma_i/(\sigma_i^2 + \lambda)$를 곱해 작은 특잇값의 영향을 부드럽게 줄이는 방법이다.
+
+## 노름과 조건수
+
+행렬이 벡터의 길이를 가장 크게 늘이는 배율은 가장 큰 특잇값이다. 이 값을 **스펙트럼 노름**이라고 한다. 모든 성분을 제곱해 더한 값의 제곱근은 **프로베니우스 노름**이라고 하고, 특잇값의 제곱의 합으로도 계산할 수 있다.
+
+$$
+\lVert A \rVert_2 = \sigma_1, \qquad \lVert A \rVert_F = \sqrt{\sum_{i,j} a_{ij}^2} = \sqrt{\sigma_1^2 + \cdots + \sigma_r^2}
+$$
+
+직교행렬을 곱해도 길이가 바뀌지 않으므로 두 노름 모두 $U$와 $V$에 영향을 받지 않는다. 예제의 $M$에서는 $9 + 16 + 25 = 50$이고 특잇값으로 계산해도 $45 + 5 = 50$이다.
+
+역행렬이 있는 정사각행렬에서 가장 큰 특잇값과 가장 작은 특잇값의 비 $\kappa = \sigma_1/\sigma_n$을 **조건수**라고 한다. $A\mathbf{x} = \mathbf{b}$를 풀 때 $\mathbf{b}$의 상대 오차는 $\mathbf{x}$에서 최대 $\kappa$배까지 커질 수 있다. $\kappa = 10^6$이면 여섯 자리의 정확도를 잃을 수 있으므로, 유효숫자가 일곱 자리쯤인 32비트 부동소수점으로는 믿을 만한 답을 얻기 어렵다. 직교행렬은 특잇값이 모두 1이라 조건수가 1로 가장 작다.

@@ -1,0 +1,213 @@
+---
+/**
+ * 평면 그림. 『행렬 기하학』에서 격자·벡터·도형을 같은 모양으로 그린다.
+ *
+ * 좌표를 그대로 받아 빌드 때 그리므로 런타임 JS가 없다. MDX에서
+ *   <PlaneMap label="…" panels={[{ x: [-1, 4], y: [-1, 3], grid: [[2, 1], [1, 2]], vectors: [{ to: [2, 1], label: '$\\mathbf{a}_1$' }] }]} />
+ * 처럼 쓴다. 패널 여러 개를 주면 가로로 나란히 놓고, 모든 패널의 가로세로 단위 길이를 같게 맞춘다.
+ *
+ * - grid    : 행렬(행 우선). 두 열벡터의 정수배로 만든 격자를 그린다. 생략하면 표준 격자, false면 없음
+ * - base    : 변환 전 표준 격자를 뒤에 옅은 점선으로 깐다
+ * - vectors : 화살표. from을 주면 그 점에서 시작한다. label은 끝점 바깥에 놓이고 at으로 px만큼 옮긴다
+ * - polys   : 다각형 (단위정사각형의 상 등)
+ * - curves  : 꺾은선 (원의 상 등). thin이면 격자선과 같은 굵기, fine이면 가는 회색 선 (직각 표시 등)
+ * - points  : 점
+ * - notes   : 데이터 좌표에 놓는 글자
+ * - arrow   : 패널 앞 간격에 놓는 변환 화살표의 글자 (두 번째 패널부터)
+ *
+ * 색은 사이트 토큰만 쓰고 전부 속성으로 준다. 화살촉은 marker 대신 다각형으로 그린다.
+ */
+import { renderMath } from '../../plugins/math-variant.mjs';
+import PlotLabel from './PlotLabel.astro';
+
+type Pt = [number, number];
+interface Vec { to: Pt; from?: Pt; label?: string; accent?: boolean; dash?: boolean; muted?: boolean; at?: Pt }
+interface Poly { points: Pt[]; accent?: boolean; /** 채우기 농도. 주면 테두리를 그리지 않는다 (픽셀 그림) */ fill?: number }
+interface Curve { points: Pt[]; accent?: boolean; dash?: boolean; closed?: boolean; thin?: boolean; fine?: boolean }
+interface Dot { at: Pt; label?: string; accent?: boolean; shift?: Pt; r?: number }
+interface Note { at: Pt; text: string; accent?: boolean; anchor?: 'start' | 'middle' | 'end' }
+interface Panel {
+  x: Pt;
+  y: Pt;
+  title?: string;
+  grid?: [Pt, Pt] | false;
+  base?: boolean;
+  vectors?: Vec[];
+  polys?: Poly[];
+  curves?: Curve[];
+  points?: Dot[];
+  notes?: Note[];
+  arrow?: string;
+  /** 가로축과 세로축. false면 그리지 않는다 (3차원 그림, 축이 필요 없는 도식) */
+  axes?: boolean;
+}
+interface Props {
+  panels: Panel[];
+  /** 그림이 말하는 결론 한 문장 (aria-label) */
+  label: string;
+  caption?: string;
+  /** 단위 길이의 최댓값(px). 패널이 하나일 때 그림이 지나치게 커지지 않게 한다 */
+  unit?: number;
+}
+
+const { panels, label, caption, unit: maxUnit = 52 } = Astro.props;
+
+const escHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const capHtml = (caption ?? '')
+  .split(/(\$[^$]+\$)/)
+  .map((part) => (part.startsWith('$') && part.endsWith('$')
+    ? renderMath(part.slice(1, -1))
+    : escHtml(part)))
+  .join('');
+
+const W = 672;
+const OUT = 24;
+const gap = panels.some((p) => p.arrow) ? 64 : 28;
+const spans = panels.map((p) => p.x[1] - p.x[0]);
+const free = W - 2 * OUT - gap * (panels.length - 1);
+const u = Math.min(maxUnit, free / spans.reduce((a, b) => a + b, 0));
+const TOP = panels.some((p) => p.title) ? 34 : 12;
+const plotH = Math.max(...panels.map((p) => p.y[1] - p.y[0])) * u;
+const H = TOP + plotH + 12;
+const uid = `pm${Math.random().toString(36).slice(2, 8)}`;
+
+let cursor = (W - (u * spans.reduce((a, b) => a + b, 0) + gap * (panels.length - 1))) / 2;
+
+const drawn = panels.map((p, i) => {
+  const left = cursor;
+  const w = spans[i] * u;
+  cursor += w + gap;
+  const h = (p.y[1] - p.y[0]) * u;
+  const top = TOP + (plotH - h) / 2;
+  const sx = (x: number) => left + (x - p.x[0]) * u;
+  const sy = (y: number) => top + (p.y[1] - y) * u;
+  const pt = ([x, y]: Pt) => `${sx(x).toFixed(1)},${sy(y).toFixed(1)}`;
+
+  // 두 방향의 평행선 묶음. 화면을 덮을 만큼 넉넉히 그리고 clipPath로 자른다
+  const lattice = (m: [Pt, Pt]) => {
+    const a: Pt = [m[0][0], m[1][0]];
+    const b: Pt = [m[0][1], m[1][1]];
+    const N = 24;
+    const seen = new Set<string>();
+    const lines: [Pt, Pt][] = [];
+    for (const [d, s] of [[a, b], [b, a]]) {
+      if (Math.hypot(...d) < 1e-9) continue;
+      // 0, 1, -1, 2, … 순서. 겹치는 직선은 원점에 가장 가까운 것이 남아 화면을 끝까지 지난다
+      for (let j = 0; j <= 2 * N; j++) {
+        const k = j % 2 ? (j + 1) / 2 : -j / 2;
+        const p0: Pt = [k * s[0] - N * d[0], k * s[1] - N * d[1]];
+        const p1: Pt = [k * s[0] + N * d[0], k * s[1] + N * d[1]];
+        // 랭크 1이면 모든 선이 한 직선에 겹친다. 같은 직선은 한 번만 그린다
+        const L = Math.hypot(...d);
+        const n: Pt = [-d[1] / L, d[0] / L];
+        const flip = n[0] < -1e-9 || (Math.abs(n[0]) < 1e-9 && n[1] < 0) ? -1 : 1;
+        const key = [n[0] * flip, n[1] * flip, flip * (n[0] * p0[0] + n[1] * p0[1])].map((v) => (Math.round(v * 1e4) / 1e4 + 0).toFixed(3)).join();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        lines.push([p0, p1]);
+      }
+    }
+    return lines;
+  };
+
+  const vectors = (p.vectors ?? []).map((v) => {
+    const [x0, y0] = v.from ?? [0, 0];
+    const [ax, ay, bx, by] = [sx(x0), sy(y0), sx(v.to[0]), sy(v.to[1])];
+    const len = Math.hypot(bx - ax, by - ay) || 1;
+    const [dx, dy] = [(bx - ax) / len, (by - ay) / len];
+    const head = Math.min(9, len * 0.45);
+    const half = head * 0.46;
+    return {
+      v, ax, ay,
+      ex: bx - dx * head * 0.8, ey: by - dy * head * 0.8,
+      tri: [[bx, by], [bx - dx * head - dy * half, by - dy * head + dx * half], [bx - dx * head + dy * half, by - dy * head - dx * half]]
+        .map((q) => q.map((n) => n.toFixed(1)).join(',')).join(' '),
+      lx: bx + dx * 13 + (v.at?.[0] ?? 0), ly: by + dy * 13 + 4 + (v.at?.[1] ?? 0),
+    };
+  });
+
+  return {
+    p, left, top, w, h, sx, sy, pt, vectors,
+    grid: p.grid === false ? [] : lattice(p.grid ?? [[1, 0], [0, 1]]),
+    base: p.base ? lattice([[1, 0], [0, 1]]) : [],
+  };
+});
+const color = (accent?: boolean) => (accent ? 'var(--accent)' : 'var(--ink)');
+---
+<div class="dg pm">
+<svg viewBox={`0 0 ${W} ${H.toFixed(1)}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img" aria-label={label}>
+<defs>
+  {drawn.map((g, i) => (
+    <clipPath id={`${uid}c${i}`}><rect x={g.left} y={g.top} width={g.w} height={g.h} /></clipPath>
+  ))}
+</defs>
+{drawn.map((g, i) => (
+  <g>
+    {g.p.title && <PlotLabel x={g.left + g.w / 2} y={16} anchor="middle" text={g.p.title} size={12.5} color="var(--muted)" />}
+    {g.p.arrow && (
+      <g>
+        <line x1={g.left - gap + 14} y1={TOP + plotH / 2} x2={g.left - 20} y2={TOP + plotH / 2} stroke="var(--muted)" stroke-width="1.4" />
+        <polygon points={`${g.left - 13},${TOP + plotH / 2} ${g.left - 22},${TOP + plotH / 2 - 4} ${g.left - 22},${TOP + plotH / 2 + 4}`} fill="var(--muted)" />
+        <PlotLabel x={g.left - gap / 2} y={TOP + plotH / 2 - 10} anchor="middle" text={g.p.arrow} size={14} />
+      </g>
+    )}
+    <g clip-path={`url(#${uid}c${i})`}>
+      {g.base.map(([a, b]) => (
+        <line x1={g.sx(a[0])} y1={g.sy(a[1])} x2={g.sx(b[0])} y2={g.sy(b[1])} stroke="var(--rule)" stroke-width="1" stroke-dasharray="2 4" />
+      ))}
+      {g.grid.map(([a, b]) => (
+        <line x1={g.sx(a[0])} y1={g.sy(a[1])} x2={g.sx(b[0])} y2={g.sy(b[1])} stroke={g.base.length ? 'var(--accent)' : 'var(--rule)'} stroke-opacity={g.base.length ? 0.45 : 1} stroke-width="1" />
+      ))}
+      {g.p.axes !== false && (
+        <g>
+          <line x1={g.left} y1={g.sy(0)} x2={g.left + g.w} y2={g.sy(0)} stroke="var(--muted)" stroke-width="1" />
+          <line x1={g.sx(0)} y1={g.top} x2={g.sx(0)} y2={g.top + g.h} stroke="var(--muted)" stroke-width="1" />
+        </g>
+      )}
+      {(g.p.polys ?? []).map((q) => (
+        <polygon points={q.points.map(g.pt).join(' ')} fill={color(q.accent ?? true)} fill-opacity={q.fill ?? 0.16} stroke={q.fill === undefined ? color(q.accent ?? true) : 'none'} stroke-width="1.2" stroke-linejoin="round" />
+      ))}
+      {(g.p.curves ?? []).map((c) => (
+        <path d={`M${c.points.map(g.pt).join('L')}${c.closed ? 'Z' : ''}`} fill="none" stroke={c.dash || c.fine ? 'var(--muted)' : color(c.accent || c.thin)} stroke-opacity={c.thin ? 0.45 : 1} stroke-width={c.thin ? 1 : c.dash || c.fine ? 1.2 : 1.8} stroke-dasharray={c.dash ? '5 4' : undefined} stroke-linejoin="round" />
+      ))}
+    </g>
+    {g.vectors.map(({ v, ax, ay, ex, ey, tri }) => (
+      <g>
+        <line x1={ax} y1={ay} x2={ex} y2={ey} stroke={v.muted ? 'var(--muted)' : color(v.accent)} stroke-width={v.dash || v.muted ? 1.2 : 1.8} stroke-dasharray={v.dash ? '4 3' : undefined} />
+        <polygon points={tri} fill={v.muted ? 'var(--muted)' : color(v.accent)} />
+      </g>
+    ))}
+    {(g.p.points ?? []).map((d) => (
+      <g>
+        <circle cx={g.sx(d.at[0])} cy={g.sy(d.at[1])} r={d.r ?? 3.6} fill={color(d.accent)} />
+        {d.label && <PlotLabel x={g.sx(d.at[0]) + 8 + (d.shift?.[0] ?? 0)} y={g.sy(d.at[1]) - 6 + (d.shift?.[1] ?? 0)} text={d.label} color={d.accent ? 'var(--accent-strong)' : 'var(--ink)'} halo />}
+      </g>
+    ))}
+    {g.vectors.filter(({ v }) => v.label).map(({ v, lx, ly }) => (
+      <PlotLabel x={lx} y={ly} anchor="middle" text={v.label!} size={13} color={v.muted ? 'var(--muted)' : v.accent ? 'var(--accent-strong)' : 'var(--ink)'} halo />
+    ))}
+    {(g.p.notes ?? []).map((n) => (
+      <PlotLabel x={g.sx(n.at[0])} y={g.sy(n.at[1])} anchor={n.anchor ?? 'middle'} text={n.text} color={n.accent ? 'var(--accent-strong)' : 'var(--body)'} halo />
+    ))}
+  </g>
+))}
+</svg>
+{caption && <p class="pm-cap" set:html={capHtml} />}
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.pm-cap {
+  margin: 0.7rem 0 0;
+  font-size: 0.82rem;
+  line-height: 1.5;
+  color: var(--muted);
+  text-align: center;
+}
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

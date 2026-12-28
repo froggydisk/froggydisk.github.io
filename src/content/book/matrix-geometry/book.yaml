@@ -1,0 +1,28 @@
+title: 행렬 기하학
+subtitle: 벡터와 기저에서 행렬의 공간까지
+description: >-
+  행렬을 공간의 변환으로 보고 행렬식, 랭크, 사영, 회전, 고윳값, 특잇값을 그림으로 설명한다.
+  이어서 주성분 분석과 임베딩, LoRA처럼 데이터와 머신러닝에 쓰이는 예를 다루고, 회전행렬과 공분산행렬이 이루는 공간까지 살펴본다.
+author: froggydisk
+status: done
+published: 2026-12-28
+cover: /img/matrix-geometry-cover.webp
+parts:
+  - dir: 01-transformation
+    title: 행렬과 변환
+    icon: lucide:grid-3x3
+  - dir: 02-subspace
+    title: 공간과 사영
+    icon: lucide:layers
+  - dir: 03-rotation
+    title: 회전과 좌표계
+    icon: lucide:rotate-3d
+  - dir: 04-spectrum
+    title: 고윳값과 특잇값
+    icon: lucide:move-diagonal
+  - dir: 05-data
+    title: 데이터의 기하
+    icon: lucide:chart-scatter
+  - dir: 06-manifold
+    title: 행렬의 공간
+    icon: lucide:globe
