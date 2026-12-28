@@ -1,0 +1,57 @@
+---
+// 대표 모델 다섯 개의 입력과 출력. 가운데 이름 아래는 AI 엔지니어에게 익숙한 학습 방식이다
+const rows = [
+  { name: 'ESM-2', kind: '빈칸 맞히기', inT: '일부를 가린 단백질 서열', inS: 'M A _ G', outT: '가린 아미노산', outS: 'K' },
+  { name: 'Evo 2', kind: '다음 글자 맞히기', inT: 'DNA 서열의 앞부분', inS: 'ATGGCTAA', outT: '다음 염기', outS: 'A' },
+  { name: 'AlphaFold 2', kind: '지도 학습', inT: '단백질 서열', inS: 'M A K G', outT: '단백질의 3차원 구조', outS: '(x, y, z) …' },
+  { name: 'scGPT', kind: '사전학습 후 미세조정', inT: '세포의 발현량, 끌 유전자', inS: '[3, 0, 7, …]', outT: '유전자를 끈 뒤의 발현량', outS: '[1, 0, 9, …]' },
+  { name: 'RFdiffusion', kind: '확산 모델', inT: '원하는 조건', inS: 'target, length', outT: '새 단백질의 뼈대', outS: '(x, y, z) …' },
+];
+const TOP = 46, H = 58;
+const X1 = 24, X2 = 256, X3 = 464, WM = 160;
+---
+
+<div class="dg">
+<svg width="100%" viewBox={`0 0 672 ${TOP + rows.length * H + 8}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="대표 모델의 입력과 출력. ESM-2는 일부를 가린 단백질 서열에서 가린 아미노산을, Evo 2는 DNA 서열의 앞부분에서 다음 염기를, AlphaFold 2는 단백질 서열에서 3차원 구조를, scGPT는 세포의 발현량과 끌 유전자에서 바뀐 발현량을 맞히고, RFdiffusion은 원하는 조건에서 새 단백질의 뼈대를 만든다">
+<defs>
+  <marker id="bioIoArrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+    <path d="M 0 0 L 10 5 L 0 10 z" fill="var(--muted)"/>
+  </marker>
+</defs>
+<text class="cap" x={X1} y="24" fill="var(--muted)">입력</text>
+<text class="cap" x={X2 + WM / 2} y="24" text-anchor="middle" fill="var(--muted)">모델</text>
+<text class="cap" x={X3} y="24" fill="var(--muted)">출력</text>
+{rows.map((r, i) => {
+  const y = TOP + i * H;
+  return (
+    <g>
+      <line x1="24" y1={y - 8} x2="648" y2={y - 8} stroke="var(--rule)" stroke-width="1"/>
+      <text class="t" x={X1} y={y + 14}>{r.inT}</text>
+      <text class="m" x={X1} y={y + 33} fill="var(--muted)">{r.inS}</text>
+      <line x1={X2 - 40} y1={y + 20} x2={X2 - 10} y2={y + 20} stroke="var(--muted)" stroke-width="1.2" marker-end="url(#bioIoArrow)"/>
+      <rect x={X2} y={y} width={WM} height="42" rx="3" fill="var(--bg-soft)" stroke="var(--ink)" stroke-width="1.2"/>
+      <text class="nm" x={X2 + WM / 2} y={y + 18} text-anchor="middle" fill="var(--ink)">{r.name}</text>
+      <text class="cap" x={X2 + WM / 2} y={y + 34} text-anchor="middle" fill="var(--muted)">{r.kind}</text>
+      <line x1={X2 + WM + 8} y1={y + 20} x2={X3 - 10} y2={y + 20} stroke="var(--muted)" stroke-width="1.2" marker-end="url(#bioIoArrow)"/>
+      <text class="t" x={X3} y={y + 14}>{r.outT}</text>
+      <text class="m" x={X3} y={y + 33} fill="var(--accent-strong)">{r.outS}</text>
+    </g>
+  );
+})}
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .m { font-family: var(--font-mono); font-size: 12px; }
+.dg .t { font-size: 12.5px; }
+.dg .nm { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 11.5px; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>
