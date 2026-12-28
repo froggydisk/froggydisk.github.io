@@ -51,22 +51,22 @@ const scenes = {
       console.log(name, 'rendered', count, 'frames at', this.fps, 'fps');
     },
   },
-  gaze: { url:'https://gallery-lime-chi.vercel.app/footer-gaze.html', dur:6400, cursor:true,
+  gaze: { url:'https://froggydisk.github.io/gallery/footer-gaze.html', dur:6400, cursor:true,
     async setup(p){ await p.mouse.move(640,120); await sleep(1500); },
     // 눈(640,415)을 중심으로 한 바퀴 반 — 끝이 시작과 같은 자리라 루프가 이어진다
     async frame(p,t){ const a=-Math.PI/2 + (t/6400)*Math.PI*2; await p.mouse.move(640+Math.cos(a)*430, 415+Math.sin(a)*300); } },
-  gc: { url:'https://gallery-lime-chi.vercel.app/gc-logo-intro.html', dur:11000, cursor:false,
+  gc: { url:'https://froggydisk.github.io/gallery/gc-logo-intro.html', dur:11000, cursor:false,
     async setup(p){ await p.mouse.move(640,400); await sleep(2000); },
     async frame(p,t,st){ const target=Math.min(1,t/10500)*5200; const cur=await p.evaluate(()=>scrollY); const d=target-cur; if(d>4) await p.mouse.wheel({deltaY:d}); } },
   // 스크롤 한 번이 다음 정거장까지 미끄러진다. 첫 화면 → 퀘스트 시작 → 비행으로 두 번 굴린다
   // 비행 영상은 24fps라 카드도 24fps로 뽑는다. 30fps로 맞추면 네 장마다 한 장이 겹쳐 덜컥거린다.
   // 비행 15초를 다 담고 퀘스트 완료 카드까지 찍어야 루프가 비행 도중에 잘리지 않는다
-  flight: { url:'https://gallery-lime-chi.vercel.app/flight-quest.html', dur:25000, fps:24, cursor:false, headful:true,
+  flight: { url:'https://froggydisk.github.io/gallery/flight-quest.html', dur:25000, fps:24, cursor:false, headful:true,
     async setup(p){ await p.mouse.move(640,400); await sleep(3000); },
     async frame(p,t,st){ for (const at of [1800, 5200]) if (t>=at && !st[at]) { st[at]=1; await p.mouse.wheel({deltaY:240}); } } },
   // 커서가 얼굴 위를 돌며 HUD를 드러내고, 버튼을 눌러 렌즈를 뒤집었다가 다시 눌러 되돌린다.
   // 끝 상태가 시작과 같아야 루프가 이어진다. 배포 전이면 LENS_URL에 로컬 서버 주소를 준다
-  lens: { url: process.env.LENS_URL || 'https://gallery-lime-chi.vercel.app/augmented-hero.html', dur:10000, cursor:true,
+  lens: { url: process.env.LENS_URL || 'https://froggydisk.github.io/gallery/augmented-hero.html', dur:10000, cursor:true,
     async setup(p){ await p.mouse.move(650,310); await sleep(3200); },
     async frame(p,t,st){
       if (!st.cta) st.cta = await p.evaluate(()=>{ const r=document.getElementById('swap').getBoundingClientRect(); return [r.x+r.width/2, r.y+r.height/2]; });

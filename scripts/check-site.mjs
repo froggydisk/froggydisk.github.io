@@ -22,6 +22,9 @@ const SITE = 'https://froggydisk.github.io';
 /** 검사하지 않는 파일. 서치콘솔 소유 확인 파일은 일반 페이지가 아니다 */
 const SKIP = [/^\/google[0-9a-f]+\.html$/, /^\/pagefind\//];
 
+/** 같은 도메인이지만 다른 레포(froggydisk/gallery)가 배포하는 경로. dist에 없는 게 정상이다 */
+const OTHER_SITES = ['/gallery/'];
+
 const errors = [];
 const warnings = [];
 const err = (rule, msg) => errors.push(`[${rule}] ${msg}`);
@@ -109,6 +112,7 @@ for (const [url, { html, indexable }] of pages) {
     if (!href) continue;
     if (href.startsWith(SITE)) href = href.slice(SITE.length) || '/';
     if (!href.startsWith('/') || href.startsWith('//')) continue;
+    if (OTHER_SITES.some((p) => href.startsWith(p))) continue;
     if (!exists(href)) err('broken-link', `${url} → ${href}`);
     else {
       const p = href.split('#')[0];
