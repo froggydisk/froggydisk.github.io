@@ -367,6 +367,52 @@ function visualVerification(): Art {
   return { p, shapes: s };
 }
 
+/** AI 엔지니어를 위한 생물학 — 글자 띠(서열)가 같은 색 구슬로 이어지며 단백질로 접힌다. 빈 칸은 모델이 맞히는 글자 */
+function biologyPrimer(): Art {
+  const p = { bg: AI.deep, tone: AI.tone, deep: AI.deep };
+  const s: Shape[] = [];
+  const letters = [INK, AI.bg, AI.tone, AI.deep]; // 염기 네 종
+  const order = [0, 1, 2, 1, 3, 0, 2, 3, 1, 0, 2, 2, 3, 1, 0, 3, 2, 1];
+  const cy = 500;
+  // 장식은 뒤에 둔다
+  s.push({ k: 'circle', cx: 330, cy: 230, r: 70, fill: AI.bg });
+  s.push({ k: 'circle', cx: 560, cy: 800, r: 30, fill: AI.tone });
+  // 띠와 접힌 자리는 같은 아이보리라 한 덩어리로 이어진다
+  s.push({ k: 'rect', x: -40, y: cy - 84, w: 1000, h: 168, rx: 0, fill: IVORY, still: true });
+  s.push({ k: 'circle', cx: 1130, cy, r: 352, fill: IVORY, still: true });
+  // 접히는 길: 띠의 끝에서 시작하는 매끄러운 곡선 (Catmull-Rom)
+  const way: [number, number][] = [
+    [700, cy], [840, cy], [930, 420], [985, 300], [1105, 255], [1185, 345], [1120, 450], [1010, 545],
+    [1000, 670], [1110, 745], [1225, 690], [1225, 570], [1270, 460], [1380, 440], [1400, 560], [1340, 660],
+  ];
+  const line: [number, number][] = [];
+  for (let i = 1; i < way.length - 2; i++) {
+    const [a, b, c, d] = [way[i - 1], way[i], way[i + 1], way[i + 2]];
+    for (let t = 0; t < 1; t += 0.02) {
+      const f = (n: 0 | 1) =>
+        0.5 * (2 * b[n] + (c[n] - a[n]) * t + (2 * a[n] - 5 * b[n] + 4 * c[n] - d[n]) * t * t + (3 * b[n] - a[n] - 3 * c[n] + d[n]) * t ** 3);
+      line.push([f(0), f(1)]);
+    }
+  }
+  s.push({ k: 'path', d: `M -40 ${cy} L ${line.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join(' L ')}`, stroke: INK, sw: 9, still: true });
+  // 서열: 네모 칸. 하나는 비어 있다
+  for (let i = 0; i < 7; i++) {
+    const x = 20 + i * 116;
+    const masked = i === 4;
+    s.push({ k: 'rect', x, y: cy - 44, w: 88, h: 88, rx: 16, fill: masked ? IVORY : letters[order[i]], stroke: masked ? AI.bg : undefined, sw: masked ? 9 : undefined, still: true });
+  }
+  // 구조: 같은 간격으로 꿴 구슬
+  let acc = 0, n = 7;
+  for (let i = 1; i < line.length; i++) {
+    acc += Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]);
+    if (acc >= 74) {
+      acc = 0;
+      s.push({ k: 'circle', cx: line[i][0], cy: line[i][1], r: 28, fill: letters[order[n++ % order.length]], still: true });
+    }
+  }
+  return { p, shapes: s };
+}
+
 /** 임베딩 벡터 공간 — 텅 빈 공간, 몇 안 되는 점, 평행한 두 화살표 (왕 - 남자 + 여자 ≈ 여왕) */
 function embeddingSpace(): Art {
   const p = { bg: AI.deep, tone: AI.bg, deep: AI.tone };
@@ -1268,6 +1314,7 @@ function rnCalendar(): Art {
 }
 
 export const COVER_ART: Record<string, () => Art> = {
+  'biology-for-ai-engineers': biologyPrimer,
   'git-hotfix-revert-trap': gitRevert,
   'offset-vs-cursor-pagination': pagination,
   'one-way-hash-migration': oneWayHash,
