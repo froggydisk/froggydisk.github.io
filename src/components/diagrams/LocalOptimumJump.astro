@@ -1,0 +1,58 @@
+---
+// hill climbing이 멈추는 자리. 가로는 구성의 차이, 세로는 점수.
+// 왼쪽의 낮은 꼭대기에서는 조금 바꾸면 떨어지기만 한다. 크게 바꾸면 잠시 점수가 낮아지지만 더 높은 곳으로 이어진다
+const BASE = 236, X0 = 48, X1 = 640;
+const g = (x: number, c: number, w: number) => Math.exp(-(((x - c) / w) ** 2) / 2);
+const f = (x: number) => BASE - 14 - 88 * g(x, 180, 52) - 160 * g(x, 500, 72);
+const pts: string[] = [];
+for (let x = X0 + 6; x <= X1 - 6; x += 4) pts.push(`${x},${f(x).toFixed(1)}`);
+const now = { x: 180, y: f(180) }, land = { x: 398, y: f(398) }, top = { x: 500, y: f(500) };
+const climb = [424, 448, 472].map((x) => ({ x, y: f(x) }));
+---
+
+<div class="dg">
+<svg width="100%" viewBox="0 0 672 272" xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="지금 구성에서는 조금만 바꿔도 점수가 떨어져서 hill climbing이 멈춘다. 구조를 크게 바꾸면 점수가 잠시 지금보다 낮아지지만, 거기서 다시 조금씩 고치면 더 높은 점수에 닿을 수 있다">
+<defs>
+  <marker id="loj-a" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--accent)"/></marker>
+  <marker id="loj-m" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 z" fill="var(--muted)"/></marker>
+</defs>
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">조금씩 고칠 때와 크게 바꿀 때</text>
+
+<line x1={X0} y1="40" x2={X0} y2={BASE} stroke="var(--rule)" stroke-width="1"/>
+<line x1={X0} y1={BASE} x2={X1} y2={BASE} stroke="var(--rule)" stroke-width="1"/>
+<text class="cap" x={X0 - 8} y="48" text-anchor="end" fill="var(--muted)">점수</text>
+<text class="cap" x={X1} y={BASE + 20} text-anchor="end" fill="var(--muted)">구성의 차이</text>
+
+<polyline points={pts.join(' ')} fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+
+<line x1="168" y1={now.y - 9} x2="126" y2={f(126) - 11} stroke="var(--muted)" stroke-width="1.2" marker-end="url(#loj-m)"/>
+<line x1="192" y1={now.y - 9} x2="234" y2={f(234) - 11} stroke="var(--muted)" stroke-width="1.2" marker-end="url(#loj-m)"/>
+<path d={`M${now.x + 6},${now.y - 12} Q290,20 ${land.x - 4},${land.y - 10}`} fill="none" stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4" marker-end="url(#loj-a)"/>
+
+<circle cx={now.x} cy={now.y} r="6" fill="var(--ink)"/>
+<circle cx={land.x} cy={land.y} r="6" fill="var(--bg)" stroke="var(--accent)" stroke-width="1.8"/>
+{climb.map((p) => <circle cx={p.x} cy={p.y} r="3" fill="var(--accent)"/>)}
+<circle cx={top.x} cy={top.y} r="6" fill="var(--accent)"/>
+
+<text class="hd" x={now.x} y={now.y + 28} text-anchor="middle" fill="var(--ink)">지금</text>
+<text class="cap" x={now.x} y={now.y + 60} text-anchor="middle" fill="var(--muted)">조금 바꾸면 떨어진다</text>
+<text class="hd" x="290" y="58" text-anchor="middle" fill="var(--accent-strong)">구조를 크게 바꾼다</text>
+<text class="cap" x={land.x + 14} y={land.y + 20} fill="var(--muted)">잠시 점수가 낮아진다</text>
+<text class="hd" x={top.x} y={top.y + 34} text-anchor="middle" fill="var(--ink)">다시 조금씩</text>
+<text class="hd" x={top.x} y={top.y + 51} text-anchor="middle" fill="var(--ink)">고친다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .cap { font-size: 11.5px; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>

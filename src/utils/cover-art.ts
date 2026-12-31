@@ -367,6 +367,45 @@ function visualVerification(): Art {
   return { p, shapes: s };
 }
 
+/** Human on the loop — 맥워스의 시계. 바늘이 한 칸(빈 점)을 건너뛰는 순간과, 시계 테두리 위에서 지켜보는 사람 */
+function vigilanceClock(): Art {
+  const p = { bg: AI.tone, tone: AI.bg, deep: AI.deep };
+  const s: Shape[] = [];
+  const cx = 800, cy = 500, R = 330, N = 20, dots = 256;
+  const at = (i: number, r: number): [number, number] => {
+    const a = (i / N) * Math.PI * 2 - Math.PI / 2;
+    return [cx + Math.cos(a) * r, cy + Math.sin(a) * r];
+  };
+  // 장식은 뒤에 둔다
+  s.push({ k: 'circle', cx: 1370, cy: 760, r: 96, fill: AI.bg });
+  s.push({ k: 'circle', cx: 1300, cy: 240, r: 30, fill: AI.deep });
+  s.push({ k: 'circle', cx: 220, cy: 720, r: 40, fill: IVORY });
+  // 시계판. 테두리가 곧 루프다
+  s.push({ k: 'circle', cx, cy, r: R, fill: IVORY, stroke: AI.deep, sw: 30, still: true });
+  // 바늘은 5번 점에 있다. 3번 점에서 4번 점을 건너뛰고 왔다
+  const now = 5, skipped = 4, before = 3;
+  for (let i = 0; i < N; i++) {
+    if (i === 17 || i === 18) continue; // 사람에 가려 조각만 삐져나오는 점
+    const [x, y] = at(i, dots);
+    if (i === now) s.push({ k: 'circle', cx: x, cy: y, r: 32, fill: AI.bg, still: true });
+    else if (i === skipped) s.push({ k: 'circle', cx: x, cy: y, r: 20, fill: IVORY, stroke: AI.bg, sw: 9, still: true });
+    else s.push({ k: 'circle', cx: x, cy: y, r: 15, fill: i < now ? INK : AI.tone, still: true });
+  }
+  // 직전 바늘 자리
+  const [gx, gy] = at(before, dots - 56);
+  s.push({ k: 'path', d: `M ${cx} ${cy} L ${gx.toFixed(1)} ${gy.toFixed(1)}`, stroke: AI.tone, sw: 16, still: true });
+  // 바늘
+  const [hx, hy] = at(now, dots - 58), [tx, ty] = at(now + N / 2, 70);
+  s.push({ k: 'path', d: `M ${tx.toFixed(1)} ${ty.toFixed(1)} L ${hx.toFixed(1)} ${hy.toFixed(1)}`, stroke: INK, sw: 18, still: true });
+  s.push({ k: 'circle', cx, cy, r: 30, fill: INK, still: true });
+  // 테두리 위의 사람. orchestrator 커버와 같은 모양이다
+  const [ux, uy] = at(17.2, R);
+  s.push({ k: 'circle', cx: ux, cy: uy, r: 104, fill: AI.bg, stroke: IVORY, sw: 8, still: true });
+  s.push({ k: 'circle', cx: ux, cy: uy - 28, r: 30, fill: IVORY, still: true });
+  s.push({ k: 'path', d: `M ${ux - 56} ${uy + 58} Q ${ux - 56} ${uy + 10} ${ux} ${uy + 10} Q ${ux + 56} ${uy + 10} ${ux + 56} ${uy + 58} Z`, fill: IVORY, still: true });
+  return { p, shapes: s };
+}
+
 /** AI 엔지니어를 위한 생물학 — 글자 띠(서열)가 같은 색 구슬로 이어지며 단백질로 접힌다. 빈 칸은 모델이 맞히는 글자 */
 function biologyPrimer(): Art {
   const p = { bg: AI.deep, tone: AI.tone, deep: AI.deep };
@@ -1314,6 +1353,7 @@ function rnCalendar(): Art {
 }
 
 export const COVER_ART: Record<string, () => Art> = {
+  'human-on-the-loop': vigilanceClock,
   'biology-for-ai-engineers': biologyPrimer,
   'git-hotfix-revert-trap': gitRevert,
   'offset-vs-cursor-pagination': pagination,
