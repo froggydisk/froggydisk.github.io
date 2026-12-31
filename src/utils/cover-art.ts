@@ -406,6 +406,38 @@ function vigilanceClock(): Art {
   return { p, shapes: s };
 }
 
+/** 루프 트랜스포머 — 레인 넷이 토큰, 레인을 가로지르는 판 셋이 레이어. 토큰들이 나란히 같은 레이어를 다시 지난다 */
+function loopTrack(): Art {
+  const p = AI;
+  const s: Shape[] = [];
+  const cx = 800, cy = 500, half = 270;
+  const lanes = [150, 206, 262, 318];
+  // 장식은 뒤에 둔다
+  s.push({ k: 'circle', cx: 170, cy: 210, r: 54, fill: AI.deep });
+  s.push({ k: 'circle', cx: 1450, cy: 800, r: 72, fill: AI.tone });
+  s.push({ k: 'circle', cx: 1440, cy: 190, r: 24, fill: IVORY });
+  // 트랙 바닥과 레인
+  const track = (r: number) =>
+    `M ${cx - half} ${cy - r} L ${cx + half} ${cy - r} A ${r} ${r} 0 0 1 ${cx + half} ${cy + r} L ${cx - half} ${cy + r} A ${r} ${r} 0 0 1 ${cx - half} ${cy - r} Z`;
+  s.push({ k: 'path', d: track(234), stroke: AI.deep, sw: 236, still: true });
+  for (const r of lanes) s.push({ k: 'path', d: track(r), stroke: AI.bg, sw: 8, still: true });
+  // 레이어 셋. 위쪽 직선 구간의 레인을 모두 덮는다
+  for (const x of [640, 800, 960]) s.push({ k: 'rect', x: x - 42, y: cy - 372, w: 84, h: 276, rx: 26, fill: IVORY, still: true });
+  // 토큰 넷. 한 줄로 맞춰 함께 움직인다. 뒤의 옅은 점은 지나온 자리다
+  const col = [AI.tone, IVORY, AI.bg, INK];
+  lanes.forEach((r, i) => {
+    s.push({ k: 'circle', cx: 960, cy: cy + r, r: 8, fill: AI.tone, still: true });
+    s.push({ k: 'circle', cx: 880, cy: cy + r, r: 13, fill: AI.tone, still: true });
+    s.push({ k: 'circle', cx: 780, cy: cy + r, r: 25, fill: col[i], stroke: IVORY, sw: 6, still: true });
+  });
+  // 가운데의 점 넷은 네 번의 반복. 지금 세 번째다
+  for (let i = 0; i < 4; i++) {
+    const x = cx - 120 + i * 80;
+    s.push(i < 3 ? { k: 'circle', cx: x, cy, r: 20, fill: IVORY, still: true } : { k: 'circle', cx: x, cy, r: 17, fill: AI.bg, stroke: IVORY, sw: 6, still: true });
+  }
+  return { p, shapes: s };
+}
+
 /** AI 엔지니어를 위한 생물학 — 글자 띠(서열)가 같은 색 구슬로 이어지며 단백질로 접힌다. 빈 칸은 모델이 맞히는 글자 */
 function biologyPrimer(): Art {
   const p = { bg: AI.deep, tone: AI.tone, deep: AI.deep };
@@ -1353,6 +1385,7 @@ function rnCalendar(): Art {
 }
 
 export const COVER_ART: Record<string, () => Art> = {
+  'looped-transformer': loopTrack,
   'human-on-the-loop': vigilanceClock,
   'biology-for-ai-engineers': biologyPrimer,
   'git-hotfix-revert-trap': gitRevert,
