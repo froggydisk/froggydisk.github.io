@@ -438,6 +438,38 @@ function codeBreakout(): Art {
   return { p, shapes: s };
 }
 
+/** Claude Conjectures — 흩어진 점(실마리) 사이에서 이어본 별자리(추측). 속이 찬 별 넷만 실험으로 확인했다 */
+function conjectureStars(): Art {
+  const p = { bg: AI.bg, tone: AI.tone, deep: AI.deep };
+  const s: Shape[] = [];
+  // 장식은 뒤에 둔다
+  s.push({ k: 'circle', cx: 1400, cy: 250, r: 96, fill: AI.deep });
+  // 별자리. 마지막 값이 true면 속을 채운다
+  const stars: [number, number, boolean][] = [
+    [260, 640, false], [430, 430, true], [640, 520, false], [800, 300, true], [960, 470, false],
+    [1130, 620, true], [1330, 560, false], [860, 720, true], [610, 760, false],
+  ];
+  const links: [number, number][] = [[0, 1], [1, 2], [2, 3], [3, 4], [4, 5], [5, 6], [4, 7], [7, 8]];
+  // 실마리: 별과 선, 장식을 피해 흩뿌린 작은 점
+  const far = (x: number, y: number) =>
+    Math.hypot(x - 1400, y - 250) > 130 &&
+    links.every(([a, b]) => {
+      const [x1, y1] = stars[a], [x2, y2] = stars[b];
+      const t = Math.max(0, Math.min(1, ((x - x1) * (x2 - x1) + (y - y1) * (y2 - y1)) / ((x2 - x1) ** 2 + (y2 - y1) ** 2)));
+      return Math.hypot(x - x1 - t * (x2 - x1), y - y1 - t * (y2 - y1)) > 62;
+    });
+  for (let r = 0; r < 12; r++) {
+    for (let c = 0; c < 19; c++) {
+      const x = 50 + c * 84 + ((r * 37 + c * 53) % 46) - 23;
+      const y = 50 + r * 82 + ((r * 61 + c * 29) % 42) - 21;
+      if (far(x, y)) s.push({ k: 'circle', cx: x, cy: y, r: 5 + ((r * 7 + c * 5) % 3) * 2, fill: AI.tone, still: true });
+    }
+  }
+  for (const [a, b] of links) s.push({ k: 'path', d: `M ${stars[a][0]} ${stars[a][1]} L ${stars[b][0]} ${stars[b][1]}`, stroke: AI.deep, sw: 7, still: true });
+  for (const [x, y, done] of stars) s.push({ k: 'circle', cx: x, cy: y, r: done ? 40 : 30, fill: done ? IVORY : AI.bg, stroke: done ? undefined : IVORY, sw: done ? undefined : 9, still: true });
+  return { p, shapes: s };
+}
+
 /** 루프 트랜스포머 — 레인 넷이 토큰, 레인을 가로지르는 판 셋이 레이어. 토큰들이 나란히 같은 레이어를 다시 지난다 */
 function loopTrack(): Art {
   const p = AI;
@@ -1417,6 +1449,7 @@ function rnCalendar(): Art {
 }
 
 export const COVER_ART: Record<string, () => Art> = {
+  'claude-conjectures': conjectureStars,
   'heuristic-learning': codeBreakout,
   'looped-transformer': loopTrack,
   'human-on-the-loop': vigilanceClock,

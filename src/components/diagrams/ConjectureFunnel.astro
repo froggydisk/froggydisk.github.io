@@ -1,0 +1,57 @@
+---
+// Claude Conjectures: 실마리 230만 개가 추측 270개로, 그중 실험으로 확인한 4개로 줄어드는 과정. 막대 길이는 로그 눈금
+const rows = [
+  { n: 2300000, label: '찾아낸 실마리', val: '약 230만', who: 0 },
+  { n: 331000, label: '유망하다고 표시한 것', val: '약 33만 1,000', who: 0 },
+  { n: 60000, label: '게시판에 올린 것', val: '약 6만', who: 0 },
+  { n: 2000, label: '연구진이 살펴본 것', val: '약 2,000', who: 1 },
+  { n: 270, label: '추측으로 공개한 것', val: '270', who: 1 },
+  { n: 4, label: '실험으로 확인한 것', val: '4', who: 2 },
+];
+const who = ['에이전트', '사람', '실험실'];
+const X = 214, MAX = 250, BH = 22, STEP = 38, TOP = 56, GAP = 22;
+const len = (n: number) => (Math.log10(n) / Math.log10(2300000)) * MAX;
+const y = (i: number) => TOP + i * STEP + rows[i].who * GAP;
+const H = y(rows.length - 1) + BH + 40;
+const firsts = who.map((_, w) => rows.findIndex((r) => r.who === w));
+---
+
+<div class="dg">
+<svg width="100%" viewBox={`0 0 672 ${H}`} xmlns="http://www.w3.org/2000/svg" fill="var(--body)" role="img"
+     aria-label="에이전트가 찾은 실마리 약 230만 개가 에이전트의 선별을 거쳐 6만 개로, 사람의 선별을 거쳐 추측 270개로 줄었고, 그중 실험으로 확인한 것은 4개다">
+<text class="ttl" x="336" y="20" text-anchor="middle" fill="var(--muted)">실마리에서 확인까지</text>
+
+{firsts.map((f, w) => (
+  <g>
+    {w > 0 && <line x1="24" y1={y(f) - (STEP - BH + GAP) / 2} x2="648" y2={y(f) - (STEP - BH + GAP) / 2} stroke="var(--rule)" stroke-width="1"/>}
+    <text class="hd" x="24" y={y(f) + 16} fill={w === 2 ? 'var(--accent-strong)' : 'var(--ink)'}>{who[w]}</text>
+  </g>
+))}
+
+{rows.map((r, i) => (
+  <g>
+    <text class="lb" x={X - 14} y={y(i) + 16} text-anchor="end">{r.label}</text>
+    <rect x={X} y={y(i)} width={len(r.n)} height={BH} rx="3"
+          fill={r.who === 2 ? 'var(--accent)' : 'var(--bg-soft)'} fill-opacity={r.who === 2 ? 0.16 : 1}
+          stroke={r.who === 2 ? 'var(--accent)' : r.who === 1 ? 'var(--ink)' : 'var(--muted)'} stroke-width={r.who === 0 ? 1 : 1.5}/>
+    <text class="val" x={X + len(r.n) + 12} y={y(i) + 16} fill={r.who === 2 ? 'var(--accent-strong)' : 'var(--ink)'}>{r.val}</text>
+  </g>
+))}
+<text class="cap" x="24" y={H - 10} fill="var(--muted)">막대 길이는 로그 눈금이라 실제 차이는 훨씬 크다</text>
+</svg>
+</div>
+
+<style>
+.dg { margin: 2.4rem 0; }
+.dg svg { display: block; width: 100%; height: auto; }
+.dg text { font-family: var(--font-sans); }
+.dg .ttl { font-size: 11.5px; letter-spacing: 0.09em; }
+.dg .hd { font-size: 13px; font-weight: 700; }
+.dg .lb { font-size: 12.5px; }
+.dg .val { font-size: 13px; font-weight: 600; }
+.dg .cap { font-size: 11.5px; }
+@media (max-width: 700px) {
+  .dg { overflow-x: auto; }
+  .dg svg { min-width: 560px; }
+}
+</style>
