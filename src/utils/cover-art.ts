@@ -406,6 +406,38 @@ function vigilanceClock(): Art {
   return { p, shapes: s };
 }
 
+/** 휴리스틱 학습 — 벽돌 깨기의 벽돌이 코드 줄이다. 막대는 공이 떨어질 곳에 미리 가 있다 */
+function codeBreakout(): Art {
+  const p = { bg: AI.deep, tone: AI.bg, deep: INK };
+  const s: Shape[] = [];
+  // 장식은 뒤에 둔다
+  s.push({ k: 'circle', cx: 1420, cy: 690, r: 84, fill: AI.bg });
+  s.push({ k: 'circle', cx: 170, cy: 640, r: 34, fill: AI.tone });
+  // 코드 줄. 줄마다 [들여쓰기, 토막 길이들]. 색이 ''이면 공이 깨고 지나간 자리다
+  const rows: [number, [number, string][]][] = [
+    [0, [[150, AI.bg], [300, IVORY], [110, AI.tone], [230, IVORY]]],
+    [1, [[210, IVORY], [120, AI.bg], [330, AI.tone], [170, IVORY]]],
+    [2, [[120, AI.bg], [260, IVORY], [190, ''], [240, AI.tone]]],
+    [2, [[300, AI.tone], [150, ''], [150, ''], [180, IVORY]]],
+    [1, [[130, AI.bg], [240, IVORY]]],
+  ];
+  const h = 50, gap = 18, y0 = 150;
+  rows.forEach(([indent, parts], r) => {
+    let x = 270 + indent * 84;
+    for (const [w, fill] of parts) {
+      if (fill) s.push({ k: 'rect', x, y: y0 + r * (h + gap), w, h, rx: 14, fill, still: true });
+      x += w + gap;
+    }
+  });
+  // 공이 온 길과 떨어질 길
+  s.push({ k: 'path', d: 'M 905 420 L 1010 560', stroke: AI.tone, sw: 9, still: true });
+  for (let i = 1; i <= 4; i++) s.push({ k: 'circle', cx: 1040 + i * 30, cy: 600 + i * 40, r: 8, fill: AI.tone, still: true });
+  s.push({ k: 'circle', cx: 1034, cy: 592, r: 34, fill: IVORY, still: true });
+  // 막대
+  s.push({ k: 'rect', x: 1060, y: 800, w: 270, h: 40, rx: 20, fill: IVORY, still: true });
+  return { p, shapes: s };
+}
+
 /** 루프 트랜스포머 — 레인 넷이 토큰, 레인을 가로지르는 판 셋이 레이어. 토큰들이 나란히 같은 레이어를 다시 지난다 */
 function loopTrack(): Art {
   const p = AI;
@@ -1385,6 +1417,7 @@ function rnCalendar(): Art {
 }
 
 export const COVER_ART: Record<string, () => Art> = {
+  'heuristic-learning': codeBreakout,
   'looped-transformer': loopTrack,
   'human-on-the-loop': vigilanceClock,
   'biology-for-ai-engineers': biologyPrimer,
